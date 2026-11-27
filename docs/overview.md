@@ -952,6 +952,32 @@ Note that `write_env` affects the sender passed as first argument or, when using
 <a id='spawn'></a>
 </details>
 
+## Schedulers
+
+- `inline_scheduler`
+- `parallel_scheduler`
+
+<details>
+<summary><code>parallel_scheduler_replacement::parallel_scheduler_backend</code></summary>
+The class <code>parallel_scheduler_replacement::parallel_scheduler_backend</code> defines an
+abstract interface to a <code>parallel_scheduler</code>. It has the following members:
+
+<dl>
+  <dt><code>virtual ~parallel_scheduler_backend() = default</code></dt>
+  <dd>A <code>virtual</code> destructor</dd>
+  <dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp;, span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function TODO</dd>
+  <dt><code>virtual void schedule_bulk_chunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
+                                       span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function TODO</dd>
+  <dt><code>virtual void schedule_bulk_unchunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
+                                         span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function TODO</dd>
+</dl>
+</details>
+
+- `task_scheduler`
+
 ## Helpers
 
 - `apply_sender`
