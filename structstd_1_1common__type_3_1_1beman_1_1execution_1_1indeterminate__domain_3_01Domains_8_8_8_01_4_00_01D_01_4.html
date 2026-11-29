@@ -95,7 +95,7 @@ $(function(){initNavTree('structstd_1_1common__type_3_1_1beman_1_1execution_1_1i
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">std::common_type&lt;::beman::execution::indeterminate_domain&lt; Domains... &gt;, D &gt; Struct Template Reference</div></div>
+  <div class="headertitle"><div class="title">std::common_type&lt;::beman::execution::indeterminate_domain&lt; Domains... &gt;, D &gt; Struct Template Reference<span class="mlabels"><span class="mlabel abstract">abstract</span></span></div></div>
 </div><!--header-->
 <div class="contents">
 <div class="dynheader">
@@ -111,8 +111,15 @@ Inheritance diagram for std::common_type&lt;::beman::execution::indeterminate_do
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:aac60fe0b5123de780b020b1f55908bd3" id="r_aac60fe0b5123de780b020b1f55908bd3"><td class="memItemLeft" align="right" valign="top"><a id="aac60fe0b5123de780b020b1f55908bd3" name="aac60fe0b5123de780b020b1f55908bd3"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>type</b> = ::beman::execution::detail::meta::unique&lt;<a class="el" href="structbeman_1_1execution_1_1indeterminate__domain.html">::beman::execution::indeterminate_domain</a>&lt;Domains..., D&gt;&gt;</td></tr>
+<tr class="memitem:a8328d03a6abc954b7e8add864a46f616" id="r_a8328d03a6abc954b7e8add864a46f616"><td class="memItemLeft" align="right" valign="top"><a id="a8328d03a6abc954b7e8add864a46f616" name="a8328d03a6abc954b7e8add864a46f616"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>type</b> = decltype(get_common_domain())</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:ab58682459c69525c8abe4652d449f44b" id="r_ab58682459c69525c8abe4652d449f44b"><td class="memItemLeft" align="right" valign="top"><a id="ab58682459c69525c8abe4652d449f44b" name="ab58682459c69525c8abe4652d449f44b"></a>
+static auto&#160;</td><td class="memItemRight" valign="bottom"><b>get_common_domain</b> () noexcept -&gt; D requires(sizeof...(Domains)==0uz)</td></tr>
+<tr class="memitem:a6dcd170e644a4de4dd9ea40c5ac5e825" id="r_a6dcd170e644a4de4dd9ea40c5ac5e825"><td class="memItemLeft" align="right" valign="top"><a id="a6dcd170e644a4de4dd9ea40c5ac5e825" name="a6dcd170e644a4de4dd9ea40c5ac5e825"></a>
+static auto&#160;</td><td class="memItemRight" valign="bottom"><b>get_common_domain</b> () noexcept -&gt; ::beman::execution::detail::meta::unique&lt;<a class="el" href="structbeman_1_1execution_1_1indeterminate__domain.html">::beman::execution::indeterminate_domain</a>&lt; Domains..., D &gt; &gt;</td></tr>
 </table>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/beman/execution/detail/<a class="el" href="indeterminate__domain_8hpp_source.html">indeterminate_domain.hpp</a></li>

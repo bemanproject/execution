@@ -144,6 +144,7 @@ var dir_79a9bf21e7d1060cf0c7b66341aa9f76 =
     [ "read_env.hpp", "read__env_8hpp_source.html", null ],
     [ "receiver.hpp", "receiver_8hpp_source.html", null ],
     [ "receiver_of.hpp", "receiver__of_8hpp_source.html", null ],
+    [ "remap_attrs.hpp", "remap__attrs_8hpp_source.html", null ],
     [ "run_loop.hpp", "run__loop_8hpp_source.html", null ],
     [ "sched_env.hpp", "sched__env_8hpp_source.html", null ],
     [ "schedule.hpp", "schedule_8hpp_source.html", null ],
