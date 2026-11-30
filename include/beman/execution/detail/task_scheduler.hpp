@@ -41,6 +41,7 @@ import beman.execution.detail.psched_bulk_sender;
 import beman.execution.detail.parallel_scheduler_replacement;
 import beman.execution.detail.prop;
 import beman.execution.detail.query_with_default;
+import beman.execution.detail.rcvr_proxy_base;
 import beman.execution.detail.receiver;
 import beman.execution.detail.schedule;
 import beman.execution.detail.schedule_result_t;
@@ -82,6 +83,7 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
 #include <beman/execution/detail/prop.hpp>
 #include <beman/execution/detail/query_with_default.hpp>
+#include <beman/execution/detail/rcvr_proxy_base.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/schedule.hpp>
 #include <beman/execution/detail/schedule_result_t.hpp>
@@ -431,31 +433,16 @@ class task_scheduler::sender {
     };
 
     template <typename Rcvr>
-    struct rcvr_proxy : ::beman::execution::parallel_scheduler_replacement::receiver_proxy {
-        using stop_token_t = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<Rcvr>>;
+    struct rcvr_proxy : ::beman::execution::detail::rcvr_proxy_base<Rcvr, false> {
+        using base = ::beman::execution::detail::rcvr_proxy_base<Rcvr, false>;
 
-        explicit rcvr_proxy(Rcvr rcvr) noexcept
-            : sp_(::beman::execution::get_stop_token(::beman::execution::get_env(rcvr))), rcvr_(::std::move(rcvr)) {}
+        explicit rcvr_proxy(Rcvr rcvr) noexcept : base(::std::move(rcvr)) {}
 
         auto set_value() noexcept -> void final { ::beman::execution::set_value(::std::move(this->rcvr_)); }
 
-        auto set_error(::std::exception_ptr) noexcept -> void final { ::beman::execution::detail::unreachable(); }
-
-        auto set_stopped() noexcept -> void final {
-            if constexpr (::beman::execution::unstoppable_token<stop_token_t>) {
-                ::beman::execution::detail::unreachable();
-            } else {
-                ::beman::execution::set_stopped(::std::move(this->rcvr_));
-            }
+        auto set_error(::std::exception_ptr) noexcept -> void final {
+            ::beman::execution::detail::unreachable();
         }
-
-      private:
-        auto query_stop_token() const noexcept -> ::std::optional<::beman::execution::inplace_stop_token> final {
-            return sp_.get_token();
-        }
-
-        [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] ::beman::execution::detail::stop_propagator<stop_token_t> sp_;
-        Rcvr                                                                                            rcvr_;
     };
 
     template <::beman::execution::receiver Rcvr>

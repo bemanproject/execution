@@ -56,6 +56,7 @@ import beman.execution.detail.simple_allocator;
 import beman.execution.detail.stoppable_source;
 import beman.execution.detail.stoppable_token;
 import beman.execution.detail.stop_callback_for_t;
+import beman.execution.detail.stop_propagator;
 import beman.execution.detail.stop_token_of_t;
 import beman.execution.detail.sub_visit;
 import beman.execution.detail.task_scheduler;
@@ -97,6 +98,7 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/stoppable_source.hpp>
 #include <beman/execution/detail/stoppable_token.hpp>
 #include <beman/execution/detail/stop_callback_for_t.hpp>
+#include <beman/execution/detail/stop_propagator.hpp>
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/sub_visit.hpp>
 #include <beman/execution/detail/task_scheduler.hpp>
@@ -461,39 +463,6 @@ struct env_holder {
     Environment environment;
 };
 
-template <typename StopSource, typename StopToken>
-class propagator {
-  public:
-    template <typename... Args>
-        requires ::std::constructible_from<StopSource, Args...>
-    explicit propagator(StopToken stop_token, Args&&... args)
-        : stop_source_(::std::forward<Args>(args)...),
-          stop_callback_(::std::move(stop_token), ::std::bind_front(&propagator::propagate, this)) {}
-
-    auto get_token() const noexcept { return stop_source_.get_token(); }
-
-  private:
-    auto propagate() -> void { stop_source_.request_stop(); }
-
-  private:
-    using stop_cb_t = decltype(::std::bind_front(&propagator::propagate, ::std::declval<propagator*>()));
-
-    StopSource                                                    stop_source_;
-    ::beman::execution::stop_callback_for_t<StopToken, stop_cb_t> stop_callback_;
-};
-
-template <typename StopSource, typename StopToken>
-    requires ::std::same_as<::std::decay_t<decltype(::std::declval<StopSource>().get_token())>, StopToken>
-class propagator<StopSource, StopToken> {
-  public:
-    explicit propagator(StopToken stop_token) noexcept : stop_token_(::std::move(stop_token)) {}
-
-    auto get_token() const noexcept -> StopToken { return stop_token_; }
-
-  private:
-    StopToken stop_token_;
-};
-
 template <typename Sched, typename Env>
 auto make_sched(const Env& env) noexcept -> Sched {
     if constexpr (requires {
@@ -564,7 +533,7 @@ struct state : state_base<Value, Environment> {
     using stop_source_type         = typename state_base<Value, Environment>::stop_source_type;
     using stop_token_type          = typename state_base<Value, Environment>::stop_token_type;
     using upstream_stop_token_type = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<Receiver>>;
-    using propagator_type = ::beman::execution::detail::task::propagator<stop_source_type, upstream_stop_token_type>;
+    using propagator_type = ::beman::execution::detail::stop_propagator<upstream_stop_token_type, stop_source_type>;
 
     template <typename H, typename Env>
     state(Receiver r, H h, const Env& env) noexcept
@@ -623,7 +592,7 @@ class awaiter : public state_base<Value, Environment> {
     using stop_source_type         = typename state_base<Value, Environment>::stop_source_type;
     using stop_token_type          = typename state_base<Value, Environment>::stop_token_type;
     using upstream_stop_token_type = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<ParentPromise>>;
-    using propagator_type = ::beman::execution::detail::task::propagator<stop_source_type, upstream_stop_token_type>;
+    using propagator_type = ::beman::execution::detail::stop_propagator<upstream_stop_token_type, stop_source_type>;
 
     explicit awaiter(::std::coroutine_handle<ParentPromise> parent, handle<OwnPromise> h, const auto& env) noexcept
         : parent(parent), handle(::std::move(h)), holder(env), scheduler(), propagator() {}
