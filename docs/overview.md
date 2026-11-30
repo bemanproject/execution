@@ -769,6 +769,7 @@ The primary use of <code>affine</code> is implementing scheduler affinity for <c
 <details>
 <summary><code>bulk(<i>sndr</i>, <i>policy</i>, <i>shape</i>, <i>fun</i>) -&gt; <i>sender</i></code></summary>
 <a id='bulk'></a>
+The algorithm <code>bulk</code> is used to execute <code>fun</code>
 </details>
 
 <details>

@@ -268,8 +268,8 @@ target_compile_definitions(
 
 if(BEMAN_USE_MODULES)
     target_sources(
-        ${BEMAN_EXECUTION_TARGET_NAME}
-        PRIVATE execution.cpp
+        ${BEMAN_EXECUTION_TARGET_PREFIX}
+        PRIVATE execution.cpp # TODO(CK): check if really needed!
         PUBLIC
             FILE_SET CXX_MODULES
                 FILES
