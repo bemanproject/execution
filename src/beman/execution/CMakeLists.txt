@@ -5,7 +5,10 @@
 
 add_library(${BEMAN_EXECUTION_TARGET_NAME})
 add_library(beman::execution_headers ALIAS ${BEMAN_EXECUTION_TARGET_NAME})
-target_compile_features(${BEMAN_EXECUTION_TARGET_NAME} PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
+target_compile_features(
+    ${BEMAN_EXECUTION_TARGET_NAME}
+    PUBLIC cxx_std_${CMAKE_CXX_STANDARD}
+)
 find_package(Threads REQUIRED)
 target_link_libraries(${BEMAN_EXECUTION_TARGET_NAME} PUBLIC Threads::Threads)
 
