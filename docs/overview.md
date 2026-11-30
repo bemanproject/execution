@@ -965,8 +965,9 @@ abstract interface to a <code>parallel_scheduler</code>. It has the following me
 <dl>
   <dt><code>virtual ~parallel_scheduler_backend() = default</code></dt>
   <dd>A <code>virtual</code> destructor</dd>
-  <dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp;, span&lt;byte&gt;) noexcept = 0</code></dt>
-  <dd>A pure <code>virtual</code> member function TODO</dd>
+  <dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp; <i>rcvr</i>, span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function used to call <code><i>rcvr</i>.set_value()</code> on the corresponding execution and
+  <code><i>rcvr</i>.set_error(<i>ex_ptr</i>)</code> upon error or <code><i>rcvr</i>.set_stopped()</code> upon cancellation of the operation.</dd>
   <dt><code>virtual void schedule_bulk_chunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
                                        span&lt;byte&gt;) noexcept = 0</code></dt>
   <dd>A pure <code>virtual</code> member function TODO</dd>

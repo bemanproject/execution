@@ -21,12 +21,13 @@ set(TODO suspend_never) #-dk:TODO including that causes ASAN errors
 
 set(EXAMPLES
     allocator
+    bulk
     doc_just
     doc_just_error
     doc_just_stopped
     inspect
     intro_1_hello_world
-    intro_2_hello_async
+    # intro_2_hello_async
     intro_5_consumer
     playground
     sender_demo
