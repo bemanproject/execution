@@ -440,9 +440,7 @@ class task_scheduler::sender {
 
         auto set_value() noexcept -> void final { ::beman::execution::set_value(::std::move(this->rcvr_)); }
 
-        auto set_error(::std::exception_ptr) noexcept -> void final {
-            ::beman::execution::detail::unreachable();
-        }
+        auto set_error(::std::exception_ptr) noexcept -> void final { ::beman::execution::detail::unreachable(); }
     };
 
     template <::beman::execution::receiver Rcvr>

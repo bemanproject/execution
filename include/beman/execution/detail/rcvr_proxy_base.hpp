@@ -15,6 +15,7 @@ import std;
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.env_of_t;
 import beman.execution.detail.get_env;
+import beman.execution.detail.get_stop_token;
 import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.parallel_scheduler_replacement;
 import beman.execution.detail.stop_propagator;
@@ -25,6 +26,7 @@ import beman.execution.detail.unstoppable_token;
 #else
 #include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/get_env.hpp>
+#include <beman/execution/detail/get_stop_token.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
 #include <beman/execution/detail/stop_propagator.hpp>
