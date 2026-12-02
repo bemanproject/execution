@@ -26,7 +26,8 @@ import std;
 import beman.execution;
 import beman.execution.detail.simple_allocator;
 #else
-#include <beman/execution/execution.hpp>
+#include <beman/execution.hpp>
+#include <beman/stop_token.hpp>
 #endif
 #include <test/lifetime.hpp>
 
@@ -367,13 +368,29 @@ auto test_task_allocator_arg_unrelated_to_allocator_type() -> void {
 }
 
 auto test_task_propagates_stop_token() -> void {
-    test_std::inplace_stop_source source;
-    ASSERT(source.request_stop());
+    {
+        test_std::inplace_stop_source source;
+        ASSERT(source.request_stop());
 
-    bool value{};
-    auto operation = test_std::connect(stop_token_task(), stop_token_receiver{source.get_token(), &value});
-    test_std::start(operation);
-    ASSERT(value);
+        bool value{};
+        auto operation = test_std::connect(stop_token_task(), stop_token_receiver{source.get_token(), &value});
+        test_std::start(operation);
+        ASSERT(value);
+    }
+    {
+        test_std::stop_source source;
+        ASSERT(source.request_stop());
+
+        auto [value] =
+            test_std::sync_wait(stop_token_task() |
+                                test_std::write_env(test_std::prop{test_std::get_stop_token, source.get_token()}))
+                .value();
+        ASSERT(value);
+    }
+    {
+        auto [value] = test_std::sync_wait(stop_token_task()).value();
+        ASSERT(!value);
+    }
 }
 
 auto test_lifetimes() -> void {

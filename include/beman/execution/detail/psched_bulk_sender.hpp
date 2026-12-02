@@ -27,6 +27,7 @@ import beman.execution.detail.completion_signatures;
 import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.env_of_t;
 import beman.execution.detail.execution_policy;
+import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_stop_token;
@@ -36,6 +37,7 @@ import beman.execution.detail.meta.prepend;
 import beman.execution.detail.meta.unique;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.parallel_scheduler_replacement;
+import beman.execution.detail.rcvr_proxy_base;
 import beman.execution.detail.receiver;
 import beman.execution.detail.remap_attrs;
 import beman.execution.detail.sender;
@@ -54,6 +56,7 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
+#include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
@@ -63,6 +66,7 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
+#include <beman/execution/detail/rcvr_proxy_base.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/remap_attrs.hpp>
 #include <beman/execution/detail/sender.hpp>
@@ -89,20 +93,18 @@ struct psched_bulk_sender {
     static constexpr bool is_parallel_policy = ::std::same_as<Policy, ::beman::execution::parallel_policy> ||
                                                ::std::same_as<Policy, ::beman::execution::parallel_unsequenced_policy>;
     template <typename Rcvr>
-    struct rcvr_proxy : ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy {
+    struct rcvr_proxy : ::beman::execution::detail::rcvr_proxy_base<Rcvr, true> {
+        using base        = ::beman::execution::detail::rcvr_proxy_base<Rcvr, true>;
         using result_type = ::beman::execution::detail::meta::
             prepend<::std::monostate, ::beman::execution::value_types_of_t<Child, ::beman::execution::env_of_t<Rcvr>>>;
         using stop_token_t = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<Rcvr>>;
 
-        rcvr_proxy(::std::shared_ptr<backend_type> backend, Rcvr rcvr, Policy policy, Shape shape, Fn fn) noexcept
-            : backend(::std::move(backend)),
-              sp(::beman::execution::get_stop_token(::beman::execution::get_env(rcvr))),
-              rcvr(::std::move(rcvr)),
-              policy(::std::move(policy)),
-              shape(::std::move(shape)),
-              fn(::std::move(fn)) {}
+        rcvr_proxy(::std::shared_ptr<backend_type> backend, Rcvr rcvr, Shape shape, Fn fn) noexcept
+            : base(::std::move(rcvr)), backend(::std::move(backend)), shape(::std::move(shape)), fn(::std::move(fn)) {}
 
-        auto get_env() const noexcept { return ::beman::execution::get_env(rcvr); }
+        auto get_env() const noexcept {
+            return ::beman::execution::detail::fwd_env(::beman::execution::get_env(this->rcvr_));
+        }
 
         auto execute(::std::size_t begin, ::std::size_t end) noexcept -> void final {
             assert(begin < end);
@@ -144,7 +146,7 @@ struct psched_bulk_sender {
                 return;
             }
             const auto call_set_value = [this]<typename... Args>(Args&&... args) {
-                ::beman::execution::set_value(::std::move(rcvr), ::std::forward<Args>(args)...);
+                ::beman::execution::set_value(::std::move(this->rcvr_), ::std::forward<Args>(args)...);
             };
             BEMAN_EXECUTION_TRY {
                 ::std::visit(
@@ -162,29 +164,19 @@ struct psched_bulk_sender {
 
         template <typename E>
         auto set_error(E e) noexcept -> void {
-            ::beman::execution::set_error(::std::move(rcvr), ::std::move(e));
+            ::beman::execution::set_error(::std::move(this->rcvr_), ::std::move(e));
         }
 
         auto set_error(::std::exception_ptr e) noexcept -> void final { this->set_error<>(::std::move(e)); }
 
-        auto set_stopped() noexcept -> void final { ::beman::execution::set_stopped(::std::move(rcvr)); }
-
-      private:
-        auto query_stop_token() const noexcept -> ::std::optional<::beman::execution::inplace_stop_token> final {
-            return sp.get_token();
-        }
-
       public:
         alignas(psched_storage_alignment)::std::byte storage[psched_storage_size];
-        ::std::shared_ptr<backend_type>                                                                 backend;
-        result_type                                                                                     result;
-        [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] ::beman::execution::detail::stop_propagator<stop_token_t> sp;
-        Rcvr                                                                                            rcvr;
-        Policy                                                                                          policy;
-        Shape                                                                                           shape;
-        Fn                                                                                              fn;
-        ::std::atomic<bool>  has_exception{false};
-        ::std::exception_ptr exception;
+        ::std::shared_ptr<backend_type> backend;
+        result_type                     result;
+        Shape                           shape;
+        Fn                              fn;
+        ::std::atomic<bool>             has_exception{false};
+        ::std::exception_ptr            exception;
     };
 
     template <typename Rcvr>
@@ -227,8 +219,8 @@ struct psched_bulk_sender {
         };
         using sub_state_t = ::beman::execution::connect_result_t<Child, receiver_ref>;
 
-        state(::std::shared_ptr<backend_type> backend, Child child, Rcvr rcvr, Policy policy, Shape shape, Fn fn)
-            : proxy(::std::move(backend), ::std::move(rcvr), ::std::move(policy), ::std::move(shape), ::std::move(fn)),
+        state(::std::shared_ptr<backend_type> backend, Child child, Rcvr rcvr, const Policy&, Shape shape, Fn fn)
+            : proxy(::std::move(backend), ::std::move(rcvr), ::std::move(shape), ::std::move(fn)),
               sub_state(::beman::execution::connect(::std::move(child), receiver_ref{&proxy})) {}
 
         auto start() & noexcept -> void { ::beman::execution::start(sub_state); }

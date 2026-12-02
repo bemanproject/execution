@@ -14,34 +14,40 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.connect;
+import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_stop_token;
-import beman.execution.detail.inplace_stop_source;
+import beman.execution.detail.join_env;
 import beman.execution.detail.operation_state;
+import beman.execution.detail.prop;
 import beman.execution.detail.receiver;
 import beman.execution.detail.sender;
+import beman.execution.detail.sender_in;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.start;
-import beman.execution.detail.stop_callback_for_t;
+import beman.execution.detail.stop_combiner;
 import beman.execution.detail.stoppable_token;
 import beman.execution.detail.unstoppable_token;
 #else
 #include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
-#include <beman/execution/detail/inplace_stop_source.hpp>
+#include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/operation_state.hpp>
+#include <beman/execution/detail/prop.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/sender.hpp>
+#include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/start.hpp>
-#include <beman/execution/detail/stop_callback_for_t.hpp>
+#include <beman/execution/detail/stop_combiner.hpp>
 #include <beman/execution/detail/stoppable_token.hpp>
 #include <beman/execution/detail/unstoppable_token.hpp>
 #endif
@@ -69,90 +75,74 @@ struct beman::execution::detail::stop_when_t::sender {
     std::remove_cvref_t<Sndr> sndr;
 
     template <::beman::execution::receiver Rcvr>
-    struct base_state {
-        using rcvr_t = ::std::remove_cvref_t<Rcvr>;
-        rcvr_t                                  rcvr;
-        ::beman::execution::inplace_stop_source source{};
-        base_state(Rcvr&& r) : rcvr(::std::forward<Rcvr>(r)) {}
-        virtual ~base_state() noexcept          = default;
-        virtual auto reset() & noexcept -> void = 0;
-    };
-    template <::beman::execution::receiver Rcvr>
-    struct state : base_state<Rcvr> {
+    struct state {
         using operation_state_concept = ::beman::execution::operation_state_tag;
-        using rcvr_t                  = base_state<Rcvr>::rcvr_t;
+        using rcvr_t                  = ::std::remove_cvref_t<Rcvr>;
         using token1_t                = ::std::remove_cvref_t<Tok>;
         using token2_t =
             decltype(::beman::execution::get_stop_token(::beman::execution::get_env(::std::declval<rcvr_t>())));
 
-        struct cb_t {
-            ::beman::execution::inplace_stop_source& source;
-            auto                                     operator()() const noexcept { this->source.request_stop(); }
-        };
-        struct env {
-            base_state<Rcvr>* st;
-            auto              query(const ::beman::execution::get_stop_token_t&) const noexcept {
-                return this->st->source.get_token();
-            }
-            template <typename Q, typename... A>
-                requires requires(const Q& q, A&&... a, const rcvr_t& r) {
-                    q(::beman::execution::get_env(r), ::std::forward<A>(a)...);
-                }
-            auto query(const Q& q, A&&... a) const noexcept {
-                return q(::beman::execution::get_env(this->st->rcvr), ::std::forward<A>(a)...);
-            }
+        struct data_t {
+            token1_t tok;
+            rcvr_t   rcvr;
         };
 
         struct receiver {
             using receiver_concept = ::beman::execution::receiver_tag;
-            base_state<Rcvr>* st;
 
-            auto get_env() const noexcept -> env { return env{this->st}; }
+            auto get_env() const noexcept {
+                auto                                      rcvr_env = ::beman::execution::get_env(data->rcvr);
+                ::beman::execution::detail::stop_combiner token{data->tok,
+                                                                ::beman::execution::get_stop_token(rcvr_env)};
+                return ::beman::execution::detail::join_env(
+                    ::beman::execution::prop{::beman::execution::get_stop_token, ::std::move(token)},
+                    ::std::move(rcvr_env));
+            }
             template <typename... A>
             auto set_value(A&&... a) const noexcept -> void {
-                this->st->reset();
-                ::beman::execution::set_value(::std::move(this->st->rcvr), ::std::forward<A>(a)...);
+                ::beman::execution::set_value(::std::move(this->data->rcvr), ::std::forward<A>(a)...);
             }
             template <typename E>
             auto set_error(E&& e) const noexcept -> void {
-                this->st->reset();
-                ::beman::execution::set_error(::std::move(this->st->rcvr), ::std::forward<E>(e));
+                ::beman::execution::set_error(::std::move(this->data->rcvr), ::std::forward<E>(e));
             }
             auto set_stopped() const noexcept -> void {
-                this->st->reset();
-                ::beman::execution::set_stopped(::std::move(this->st->rcvr));
+                ::beman::execution::set_stopped(::std::move(this->data->rcvr));
             }
+
+            data_t* data;
         };
+
         using inner_state_t =
             decltype(::beman::execution::connect(::std::declval<Sndr>(), ::std::declval<receiver>()));
 
-        token1_t                                                               tok;
-        std::optional<::beman::execution::stop_callback_for_t<token1_t, cb_t>> cb1;
-        std::optional<::beman::execution::stop_callback_for_t<token2_t, cb_t>> cb2;
-        inner_state_t                                                          inner_state;
-
         template <::beman::execution::sender S, ::beman::execution::stoppable_token T, ::beman::execution::receiver R>
         state(S&& s, T&& t, R&& r)
-            : base_state<Rcvr>{::std::forward<R>(r)},
-              tok(::std::forward<T>(t)),
-              inner_state(::beman::execution::connect(::std::forward<S>(s), receiver{this})) {}
+            : data(::std::forward<T>(t), ::std::forward<R>(r)),
+              inner_state(::beman::execution::connect(::std::forward<S>(s), receiver{&data})) {}
 
-        auto start() & noexcept {
-            this->cb1.emplace(this->tok, cb_t{this->source});
-            this->cb2.emplace(::beman::execution::get_stop_token(::beman::execution::get_env(this->rcvr)),
-                              cb_t{this->source});
-            ::beman::execution::start(this->inner_state);
-        }
-        auto reset() & noexcept -> void override {
-            this->cb1.reset();
-            this->cb2.reset();
-        }
+        state(const state&) = delete;
+
+        ~state() = default;
+
+        auto operator=(const state&) -> state& = delete;
+
+        auto start() & noexcept { ::beman::execution::start(this->inner_state); }
+
+        data_t        data;
+        inner_state_t inner_state;
     };
 
     template <typename, typename... E>
-    static consteval auto get_completion_signatures() noexcept {
-        return ::beman::execution::get_completion_signatures<std::remove_cvref_t<Sndr>, E...>();
+        requires ::beman::execution::sender_in<::std::remove_cvref_t<Sndr>, E...>
+    static consteval auto get_completion_signatures() {
+        return ::beman::execution::get_completion_signatures<::std::remove_cvref_t<Sndr>, E...>();
     }
+
+    auto get_env() const noexcept {
+        return ::beman::execution::detail::fwd_env(::beman::execution::get_env(this->sndr));
+    }
+
     template <::beman::execution::receiver Rcvr>
     auto connect(Rcvr&& rcvr) && -> state<Rcvr> {
         return state<Rcvr>{std::move(this->sndr), ::std::move(this->tok), ::std::forward<Rcvr>(rcvr)};

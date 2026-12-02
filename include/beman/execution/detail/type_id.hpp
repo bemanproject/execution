@@ -31,7 +31,7 @@ consteval auto type_id_impl() -> type_info {
     auto               start  = func_sig.find(prefix);
     if (start != ::std::string_view::npos) {
         start += prefix.size();
-        auto end = func_sig.find(']', start);
+        auto end = func_sig.rfind(']');
         if (end != ::std::string_view::npos) {
             return {func_sig.substr(start, end - start)};
         }
@@ -55,7 +55,10 @@ consteval auto type_id_impl() -> type_info {
     auto               start  = func_sig.find(prefix);
     if (start != ::std::string_view::npos) {
         start += prefix.size();
-        auto end = func_sig.find_first_of(";]", start);
+        auto end = func_sig.find(';', start);
+        if (end == ::std::string_view::npos) {
+            end = func_sig.rfind(']');
+        }
         if (end != ::std::string_view::npos) {
             return {func_sig.substr(start, end - start)};
         }
