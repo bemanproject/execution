@@ -57,8 +57,8 @@ struct sender_env {
         return {};
     }
     template <test_std::receiver Receiver>
-    auto connect(Receiver&&) && noexcept {
-        return test_std::connect(test_std::just(), std::forward<Receiver>(Receiver{}));
+    auto connect(Receiver&& rcvr) && noexcept {
+        return test_std::connect(test_std::just(), std::forward<Receiver>(rcvr));
     }
 };
 

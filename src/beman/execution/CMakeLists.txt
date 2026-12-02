@@ -172,6 +172,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/prop.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/query_with_default.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/queryable.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/rcvr_proxy_base.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/read_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/receiver.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/receiver_of.hpp
@@ -210,6 +211,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/starts_on.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/state_type.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_callback_for_t.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_combiner.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_propagator.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_source.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_token_of_t.hpp
@@ -418,6 +420,7 @@ if(BEMAN_USE_MODULES)
                     psched_bulk_sender.cppm
                     query_with_default.cppm
                     queryable.cppm
+                    rcvr_proxy_base.cppm
                     read_env.cppm
                     receiver_of.cppm
                     receiver.cppm
@@ -457,6 +460,7 @@ if(BEMAN_USE_MODULES)
                     state_type.cppm
                     stoppable_callback_for.cppm
                     stop_callback_for_t.cppm
+                    stop_combiner.cppm
                     stop_propagator.cppm
                     stop_source.cppm
                     stop_token_of_t.cppm
