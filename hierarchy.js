@@ -102,18 +102,10 @@ var hierarchy =
     [ "beman::execution::prop&lt; Query, Value &gt;", "structbeman_1_1execution_1_1prop.html", null ],
     [ "receiver", "structreceiver.html", null ],
     [ "beman::execution26::parallel_scheduler_replacement::receiver_proxy", "structbeman_1_1execution26_1_1parallel__scheduler__replacement_1_1receiver__proxy.html", [
-      [ "beman::execution::parallel_scheduler::sender::rcvr_proxy<::std::remove_cvref_t< Rcvr > >", "structbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
-      [ "beman::execution::task_scheduler::sender::rcvr_proxy<::std::remove_cvref_t< Rcvr > >", "structbeman_1_1execution_1_1task__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
-      [ "beman::execution::parallel_scheduler::sender::rcvr_proxy< Rcvr >", "structbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
-      [ "beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy", "structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html", null ],
-      [ "beman::execution::task_scheduler::sender::rcvr_proxy< Rcvr >", "structbeman_1_1execution_1_1task__scheduler_1_1sender_1_1rcvr__proxy.html", null ]
+      [ "beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy", "structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html", null ]
     ] ],
     [ "beman::execution::parallel_scheduler_replacement::receiver_proxy", "structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1receiver__proxy.html", [
-      [ "beman::execution::parallel_scheduler::sender::rcvr_proxy<::std::remove_cvref_t< Rcvr > >", "structbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
-      [ "beman::execution::task_scheduler::sender::rcvr_proxy<::std::remove_cvref_t< Rcvr > >", "structbeman_1_1execution_1_1task__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
-      [ "beman::execution::parallel_scheduler::sender::rcvr_proxy< Rcvr >", "structbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
-      [ "beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy", "structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html", null ],
-      [ "beman::execution::task_scheduler::sender::rcvr_proxy< Rcvr >", "structbeman_1_1execution_1_1task__scheduler_1_1sender_1_1rcvr__proxy.html", null ]
+      [ "beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy", "structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html", null ]
     ] ],
     [ "beman::execution26::receiver_tag", "structbeman_1_1execution26_1_1receiver__tag.html", null ],
     [ "beman::execution::receiver_tag", "structbeman_1_1execution_1_1receiver__tag.html", null ],
@@ -126,6 +118,14 @@ var hierarchy =
     [ "beman::execution::schedule_t", "structbeman_1_1execution_1_1schedule__t.html", null ],
     [ "beman::execution26::scheduler_tag", "structbeman_1_1execution26_1_1scheduler__tag.html", null ],
     [ "beman::execution::scheduler_tag", "structbeman_1_1execution_1_1scheduler__tag.html", null ],
+    [ "select_rcvr_proxy_base", null, [
+      [ "beman::execution::detail::rcvr_proxy_base< Rcvr, false >", null, [
+        [ "beman::execution::parallel_scheduler::sender::rcvr_proxy<::std::remove_cvref_t< Rcvr > >", "structbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
+        [ "beman::execution::task_scheduler::sender::rcvr_proxy<::std::remove_cvref_t< Rcvr > >", "structbeman_1_1execution_1_1task__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
+        [ "beman::execution::parallel_scheduler::sender::rcvr_proxy< Rcvr >", "structbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1rcvr__proxy.html", null ],
+        [ "beman::execution::task_scheduler::sender::rcvr_proxy< Rcvr >", "structbeman_1_1execution_1_1task__scheduler_1_1sender_1_1rcvr__proxy.html", null ]
+      ] ]
+    ] ],
     [ "beman::execution26::parallel_scheduler::sender", "classbeman_1_1execution26_1_1parallel__scheduler_1_1sender.html", null ],
     [ "beman::execution::inline_scheduler::sender", "structbeman_1_1execution_1_1inline__scheduler_1_1sender.html", null ],
     [ "beman::execution::parallel_scheduler::sender", "classbeman_1_1execution_1_1parallel__scheduler_1_1sender.html", null ],
