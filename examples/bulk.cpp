@@ -56,6 +56,7 @@ class backend : public ex::parallel_scheduler_replacement::parallel_scheduler_ba
         scope.request_stop();
         ex::sync_wait(scope.join());
         loop.finish();
+        thread.join();
         std::cout << "backend destroyed\n";
     }
 
@@ -63,7 +64,7 @@ class backend : public ex::parallel_scheduler_replacement::parallel_scheduler_ba
     void               run() { loop.run(); }
     ex::counting_scope scope;
     ex::run_loop       loop;
-    std::jthread       thread{[this] { run(); }};
+    std::thread        thread{[this] { run(); }};
 };
 } // namespace
 
