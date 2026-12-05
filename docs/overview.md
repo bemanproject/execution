@@ -769,6 +769,7 @@ The primary use of <code>affine</code> is implementing scheduler affinity for <c
 <details>
 <summary><code>bulk(<i>sndr</i>, <i>policy</i>, <i>shape</i>, <i>fun</i>) -&gt; <i>sender</i></code></summary>
 <a id='bulk'></a>
+The algorithm <code>bulk</code> is used to execute <code>fun</code>
 </details>
 
 <details>
@@ -951,6 +952,33 @@ Note that `write_env` affects the sender passed as first argument or, when using
 <summary><code>spawn(<i>sndr</i>, <i>token</i>) -&gt; void</code></summary>
 <a id='spawn'></a>
 </details>
+
+## Schedulers
+
+- `inline_scheduler`
+- `parallel_scheduler`
+
+<details>
+<summary><code>parallel_scheduler_replacement::parallel_scheduler_backend</code></summary>
+The class <code>parallel_scheduler_replacement::parallel_scheduler_backend</code> defines an
+abstract interface to a <code>parallel_scheduler</code>. It has the following members:
+
+<dl>
+  <dt><code>virtual ~parallel_scheduler_backend() = default</code></dt>
+  <dd>A <code>virtual</code> destructor</dd>
+  <dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp; <i>rcvr</i>, span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function used to call <code><i>rcvr</i>.set_value()</code> on the corresponding execution and
+  <code><i>rcvr</i>.set_error(<i>ex_ptr</i>)</code> upon error or <code><i>rcvr</i>.set_stopped()</code> upon cancellation of the operation.</dd>
+  <dt><code>virtual void schedule_bulk_chunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
+                                       span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function TODO</dd>
+  <dt><code>virtual void schedule_bulk_unchunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
+                                         span&lt;byte&gt;) noexcept = 0</code></dt>
+  <dd>A pure <code>virtual</code> member function TODO</dd>
+</dl>
+</details>
+
+- `task_scheduler`
 
 ## Helpers
 

@@ -70,6 +70,7 @@ import beman.execution.detail.stop_token_of_t;
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
 #endif
+#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // note: unconditional!
 
 // ----------------------------------------------------------------------------
 

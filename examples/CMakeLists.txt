@@ -21,6 +21,7 @@ set(TODO suspend_never) #-dk:TODO including that causes ASAN errors
 
 set(EXAMPLES
     allocator
+    bulk
     doc_just
     doc_just_error
     doc_just_stopped
