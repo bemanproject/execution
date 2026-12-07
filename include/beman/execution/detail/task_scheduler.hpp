@@ -107,10 +107,13 @@ import beman.execution.detail.unstoppable_token;
 
 namespace beman::execution::detail {
 struct task_scheduler_backend : ::beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend {
-    // ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
     struct state_holder_base {
-        virtual ~state_holder_base()            = default;
-        virtual auto destroy() noexcept -> void = 0;
+        state_holder_base()                                                    = default;
+        state_holder_base(const state_holder_base&)                            = delete;
+        virtual ~state_holder_base()                                           = default;
+        auto         operator=(const state_holder_base&) -> state_holder_base& = delete;
+        virtual auto destroy() noexcept -> void                                = 0;
+        virtual auto do_start() noexcept -> void                               = 0;
     };
 
     struct rcvr_wrapper {
@@ -146,7 +149,6 @@ struct task_scheduler_backend : ::beman::execution::parallel_scheduler_replaceme
     };
 
     template <typename Sndr, typename Alloc>
-    // ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
     struct allocated_state_holder : state_holder_base {
         using op_t = ::beman::execution::connect_result_t<Sndr, rcvr_wrapper>;
 
@@ -156,25 +158,24 @@ struct task_scheduler_backend : ::beman::execution::parallel_scheduler_replaceme
             : alloc(::std::move(alloc)),
               op(::beman::execution::connect(::std::move(sndr), rcvr_wrapper{proxy, *this})) {}
 
-        auto destroy() noexcept -> void override { ::beman::execution::detail::delete_object(alloc, this); }
+        auto destroy() noexcept -> void final { ::beman::execution::detail::delete_object(alloc, this); }
 
-        auto do_start() noexcept -> void { ::beman::execution::start(op); }
+        auto do_start() noexcept -> void final { ::beman::execution::start(op); }
 
         [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] Alloc alloc;
         op_t                                        op;
     };
 
     template <typename Sndr>
-    // ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
     struct inlined_state_holder : state_holder_base {
         using op_t = ::beman::execution::connect_result_t<Sndr, rcvr_wrapper>;
 
         inlined_state_holder(Sndr sndr, ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy)
             : op(::beman::execution::connect(::std::move(sndr), rcvr_wrapper{proxy, *this})) {}
 
-        auto destroy() noexcept -> void override { ::std::destroy_at(this); }
+        auto destroy() noexcept -> void final { ::std::destroy_at(this); }
 
-        auto do_start() noexcept -> void { ::beman::execution::start(op); }
+        auto do_start() noexcept -> void final { ::beman::execution::start(op); }
 
         op_t op;
     };
@@ -186,6 +187,15 @@ struct task_scheduler_backend : ::beman::execution::parallel_scheduler_replaceme
     virtual auto get_forward_progress_guarantee() const noexcept -> ::beman::execution::forward_progress_guarantee = 0;
 
     virtual auto do_equals(const task_scheduler_backend&) const noexcept -> bool = 0;
+
+    auto schedule(::beman::execution::parallel_scheduler_replacement::receiver_proxy&,
+                  ::std::span<::std::byte>) noexcept -> void final {
+        /// NOTE: This function will never be called.
+        ::beman::execution::detail::unreachable();
+    }
+
+    virtual auto make_schedule_sender_state(::beman::execution::parallel_scheduler_replacement::receiver_proxy&,
+                                            ::std::span<::std::byte>) -> state_holder_base* = 0;
 };
 
 template <typename Sched>
@@ -241,16 +251,16 @@ struct task_scheduler_backend_sched : task_scheduler_backend {
     }
 
 #ifndef __cpp_rtti
-    auto sched_type() const noexcept -> ::beman::execution::detail::type_info override {
+    auto sched_type() const noexcept -> ::beman::execution::detail::type_info final {
         return ::beman::execution::detail::type_id<Sched>();
     }
 #endif
 
-    auto get_forward_progress_guarantee() const noexcept -> ::beman::execution::forward_progress_guarantee override {
+    auto get_forward_progress_guarantee() const noexcept -> ::beman::execution::forward_progress_guarantee final {
         return ::beman::execution::get_forward_progress_guarantee(sched);
     }
 
-    auto do_equals(const task_scheduler_backend& other) const noexcept -> bool override {
+    auto do_equals(const task_scheduler_backend& other) const noexcept -> bool final {
         if (auto o = cast_from(&other)) {
             return o->sched == sched;
         }
@@ -264,24 +274,20 @@ template <typename Sched, typename Alloc>
 struct task_scheduler_backend_for : task_scheduler_backend_sched<Sched> {
     using base = task_scheduler_backend_sched<Sched>;
     using typename base::just_sndr_like;
+    using typename base::state_holder_base;
 
     task_scheduler_backend_for(Sched sched, Alloc alloc) noexcept
         : base(::std::move(sched)), alloc(::std::move(alloc)) {}
 
     task_scheduler_backend_for(const task_scheduler_backend_for&) = delete;
 
-    ~task_scheduler_backend_for() override = default;
+    ~task_scheduler_backend_for() final = default;
 
     auto operator=(const task_scheduler_backend_for&) -> task_scheduler_backend_for& = delete;
 
-    auto schedule(::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
-                  ::std::span<::std::byte> storage) noexcept -> void override {
-        this->fire_and_forget(storage, ::beman::execution::schedule(this->sched), proxy);
-    }
-
     auto schedule_bulk_chunked(::std::size_t                                                                 shape,
                                ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy& proxy,
-                               ::std::span<::std::byte> storage) noexcept -> void override {
+                               ::std::span<::std::byte> storage) noexcept -> void final {
         this->fire_and_forget(storage,
                               ::beman::execution::bulk_chunked(
                                   just_sndr_like{this->sched},
@@ -293,7 +299,7 @@ struct task_scheduler_backend_for : task_scheduler_backend_sched<Sched> {
 
     auto schedule_bulk_unchunked(::std::size_t                                                                 shape,
                                  ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy& proxy,
-                                 ::std::span<::std::byte> storage) noexcept -> void override {
+                                 ::std::span<::std::byte> storage) noexcept -> void final {
         this->fire_and_forget(
             storage,
             ::beman::execution::bulk_unchunked(just_sndr_like{this->sched},
@@ -323,6 +329,19 @@ struct task_scheduler_backend_for : task_scheduler_backend_sched<Sched> {
             }
         }
         BEMAN_EXECUTION_CATCH(...) { proxy.set_error(::std::current_exception()); }
+    }
+
+    auto make_schedule_sender_state(::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
+                                    ::std::span<::std::byte> storage) -> state_holder_base* final {
+        auto sndr              = ::beman::execution::schedule(this->sched);
+        using inlined_holder   = typename base::template inlined_state_holder<decltype(sndr)>;
+        using allocated_holder = typename base::template allocated_state_holder<decltype(sndr), Alloc>;
+        if constexpr (sizeof(inlined_holder) <= psched_storage_size &&
+                      alignof(inlined_holder) <= psched_storage_alignment) {
+            return ::new (static_cast<void*>(storage.data())) inlined_holder(::std::move(sndr), proxy);
+        } else {
+            return ::beman::execution::detail::new_object<allocated_holder>(alloc, ::std::move(sndr), proxy, alloc);
+        }
     }
 
     [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] Alloc alloc;
@@ -447,20 +466,32 @@ class task_scheduler::sender {
     class state {
       public:
         using operation_state_concept = ::beman::execution::operation_state_tag;
-        using stop_token_t            = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<Rcvr>>;
 
-        state(::std::shared_ptr<backend_type> backend,
-              Rcvr&& rcvr) noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Rcvr>, Rcvr>)
-            : backend_(::std::move(backend)), proxy_(::std::forward<Rcvr>(rcvr)) {}
+        state(::std::shared_ptr<backend_type> backend, Rcvr&& rcvr)
+            : backend_(::std::move(backend)),
+              proxy_(::std::forward<Rcvr>(rcvr)),
+              holder_(backend_->make_schedule_sender_state(proxy_, ::std::span<::std::byte>{storage_})) {}
+
+        state(const state&) = delete;
+
+        ~state() {
+            if (holder_) {
+                holder_->destroy();
+            }
+        }
+
+        auto operator=(const state&) -> state& = delete;
 
         auto start() & noexcept -> void {
+            auto holder = ::std::exchange(holder_, nullptr);
             auto stop_token =
                 proxy_.template try_query<::beman::execution::inplace_stop_token>(::beman::execution::get_stop_token);
             if (stop_token.has_value() && stop_token->stop_requested()) {
+                holder->destroy();
                 proxy_.set_stopped();
                 return;
             }
-            this->backend_->schedule(proxy_, ::std::span<::std::byte>{this->storage_});
+            holder->do_start();
         }
 
       private:
@@ -468,6 +499,7 @@ class task_scheduler::sender {
         rcvr_proxy<::std::remove_cvref_t<Rcvr>> proxy_;
         alignas(::beman::execution::detail::psched_storage_alignment)::std::byte
             storage_[::beman::execution::detail::psched_storage_size];
+        backend_type::state_holder_base* holder_;
     };
 
     explicit sender(::std::shared_ptr<backend_type> backend) noexcept : backend_(::std::move(backend)) {}
@@ -485,8 +517,7 @@ class task_scheduler::sender {
     auto get_env() const noexcept -> env { return env{this->backend_}; }
 
     template <::beman::execution::receiver Rcvr>
-    auto connect(Rcvr&& rcvr) && noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Rcvr>, Rcvr>)
-        -> state<Rcvr> {
+    auto connect(Rcvr&& rcvr) && -> state<Rcvr> {
         return state<Rcvr>{::std::move(this->backend_), ::std::forward<Rcvr>(rcvr)};
     }
 
