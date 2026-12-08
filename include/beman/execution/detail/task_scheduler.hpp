@@ -468,9 +468,8 @@ class task_scheduler::sender {
         using operation_state_concept = ::beman::execution::operation_state_tag;
 
         state(::std::shared_ptr<backend_type> backend, Rcvr&& rcvr)
-            : backend_(::std::move(backend)),
-              proxy_(::std::forward<Rcvr>(rcvr)),
-              holder_(backend_->make_schedule_sender_state(proxy_, ::std::span<::std::byte>{storage_})) {}
+            : proxy_(::std::forward<Rcvr>(rcvr)),
+              holder_(backend->make_schedule_sender_state(proxy_, ::std::span<::std::byte>{storage_})) {}
 
         state(const state&) = delete;
 
@@ -495,7 +494,6 @@ class task_scheduler::sender {
         }
 
       private:
-        ::std::shared_ptr<backend_type>         backend_;
         rcvr_proxy<::std::remove_cvref_t<Rcvr>> proxy_;
         alignas(::beman::execution::detail::psched_storage_alignment)::std::byte
             storage_[::beman::execution::detail::psched_storage_size];
