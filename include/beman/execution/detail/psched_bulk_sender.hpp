@@ -31,9 +31,9 @@ import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_stop_token;
-import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.meta.combine;
 import beman.execution.detail.meta.prepend;
+import beman.execution.detail.meta.transform;
 import beman.execution.detail.meta.unique;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.parallel_scheduler_replacement;
@@ -45,7 +45,6 @@ import beman.execution.detail.start;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
-import beman.execution.detail.stop_propagator;
 import beman.execution.detail.stop_token_of_t;
 import beman.execution.detail.unreachable;
 import beman.execution.detail.value_types_of_t;
@@ -60,9 +59,9 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
-#include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
 #include <beman/execution/detail/meta_prepend.hpp>
+#include <beman/execution/detail/meta_transform.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
@@ -74,7 +73,6 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/start.hpp>
-#include <beman/execution/detail/stop_propagator.hpp>
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/unreachable.hpp>
 #include <beman/execution/detail/value_types_of_t.hpp>
@@ -83,6 +81,19 @@ import beman.execution.detail.value_types_of_t;
 // ----------------------------------------------------------------------------
 
 namespace beman::execution::detail {
+template <typename T>
+struct psched_bulk_decay_sig {
+    using type = T;
+};
+
+template <typename... Args>
+struct psched_bulk_decay_sig<::beman::execution::set_value_t(Args...)> {
+    using type = ::beman::execution::set_value_t(::std::decay_t<Args>...);
+};
+
+template <typename T>
+using psched_bulk_decay_sig_t = typename psched_bulk_decay_sig<T>::type;
+
 inline constexpr ::std::size_t psched_storage_alignment = alignof(::std::max_align_t);
 inline constexpr ::std::size_t psched_storage_size      = 6uz * sizeof(void*);
 template <bool IsChunked, typename Policy, typename Shape, typename Fn, typename Child>
@@ -231,9 +242,11 @@ struct psched_bulk_sender {
 
     template <typename, typename... Env>
     static consteval auto get_completion_signatures() {
-        constexpr auto compl_sigs = ::beman::execution::get_completion_signatures<Child, Env...>();
+        [[maybe_unused]] auto compl_sigs = ::beman::execution::get_completion_signatures<Child, Env...>();
+        using child_sigs_t               = decltype(compl_sigs);
         return ::beman::execution::detail::meta::unique<::beman::execution::detail::meta::combine<
-            ::std::remove_cvref_t<decltype(compl_sigs)>,
+            ::beman::execution::detail::meta::transform<::beman::execution::detail::psched_bulk_decay_sig_t,
+                                                        child_sigs_t>,
             ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::exception_ptr),
                                                       ::beman::execution::set_stopped_t()>>>{};
     }
