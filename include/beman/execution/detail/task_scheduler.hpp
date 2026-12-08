@@ -148,36 +148,32 @@ struct task_scheduler_backend : ::beman::execution::parallel_scheduler_replaceme
         state_holder_base&                                                  holder;
     };
 
-    template <typename Sndr, typename Alloc>
-    struct allocated_state_holder : state_holder_base {
-        using op_t = ::beman::execution::connect_result_t<Sndr, rcvr_wrapper>;
-
-        allocated_state_holder(Sndr                                                                sndr,
-                               ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
-                               Alloc                                                               alloc)
-            : alloc(::std::move(alloc)),
-              op(::beman::execution::connect(::std::move(sndr), rcvr_wrapper{proxy, *this})) {}
-
-        auto destroy() noexcept -> void final { ::beman::execution::detail::delete_object(alloc, this); }
-
-        auto do_start() noexcept -> void final { ::beman::execution::start(op); }
-
-        [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] Alloc alloc;
-        op_t                                        op;
-    };
-
     template <typename Sndr>
-    struct inlined_state_holder : state_holder_base {
+    struct state_holder : state_holder_base {
         using op_t = ::beman::execution::connect_result_t<Sndr, rcvr_wrapper>;
 
-        inlined_state_holder(Sndr sndr, ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy)
+        state_holder(Sndr sndr, ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy)
             : op(::beman::execution::connect(::std::move(sndr), rcvr_wrapper{proxy, *this})) {}
 
-        auto destroy() noexcept -> void final { ::std::destroy_at(this); }
+        auto destroy() noexcept -> void override { ::std::destroy_at(this); }
 
         auto do_start() noexcept -> void final { ::beman::execution::start(op); }
 
         op_t op;
+    };
+
+    template <typename Sndr, typename Alloc>
+    struct allocated_state_holder : state_holder<Sndr> {
+        using base = state_holder<Sndr>;
+
+        allocated_state_holder(Sndr                                                                sndr,
+                               ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
+                               Alloc                                                               alloc)
+            : base(::std::move(sndr), proxy), alloc(::std::move(alloc)) {}
+
+        auto destroy() noexcept -> void final { ::beman::execution::detail::delete_object(alloc, this); }
+
+        [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] Alloc alloc;
     };
 
 #ifndef __cpp_rtti
@@ -314,7 +310,7 @@ struct task_scheduler_backend_for : task_scheduler_backend_sched<Sched> {
                          Sndr                                                                sndr,
                          ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy) const noexcept
         -> void {
-        using inlined_holder   = typename base::template inlined_state_holder<Sndr>;
+        using inlined_holder   = typename base::template state_holder<Sndr>;
         using allocated_holder = typename base::template allocated_state_holder<Sndr, Alloc>;
         constexpr bool inlined =
             sizeof(inlined_holder) <= psched_storage_size && alignof(inlined_holder) <= psched_storage_alignment;
@@ -334,7 +330,7 @@ struct task_scheduler_backend_for : task_scheduler_backend_sched<Sched> {
     auto make_schedule_sender_state(::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
                                     ::std::span<::std::byte> storage) -> state_holder_base* final {
         auto sndr              = ::beman::execution::schedule(this->sched);
-        using inlined_holder   = typename base::template inlined_state_holder<decltype(sndr)>;
+        using inlined_holder   = typename base::template state_holder<decltype(sndr)>;
         using allocated_holder = typename base::template allocated_state_holder<decltype(sndr), Alloc>;
         if constexpr (sizeof(inlined_holder) <= psched_storage_size &&
                       alignof(inlined_holder) <= psched_storage_alignment) {
