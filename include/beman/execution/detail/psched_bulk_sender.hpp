@@ -96,13 +96,11 @@ using psched_bulk_decay_sig_t = typename psched_bulk_decay_sig<T>::type;
 
 inline constexpr ::std::size_t psched_storage_alignment = alignof(::std::max_align_t);
 inline constexpr ::std::size_t psched_storage_size      = 6uz * sizeof(void*);
-template <bool IsChunked, typename Policy, typename Shape, typename Fn, typename Child>
+template <bool IsChunked, bool IsParallelPolicy, typename Shape, typename Fn, typename Child>
 struct psched_bulk_sender {
     using sender_concept = ::beman::execution::sender_tag;
     using backend_type   = ::beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend;
 
-    static constexpr bool is_parallel_policy = ::std::same_as<Policy, ::beman::execution::parallel_policy> ||
-                                               ::std::same_as<Policy, ::beman::execution::parallel_unsequenced_policy>;
     template <typename Rcvr>
     struct rcvr_proxy : ::beman::execution::detail::rcvr_proxy_base<Rcvr, true> {
         using base        = ::beman::execution::detail::rcvr_proxy_base<Rcvr, true>;
@@ -119,9 +117,9 @@ struct psched_bulk_sender {
 
         auto execute(::std::size_t begin, ::std::size_t end) noexcept -> void final {
             assert(begin < end);
-            assert(IsChunked || !is_parallel_policy || end - begin == 1uz);
-            const Shape first   = is_parallel_policy ? static_cast<Shape>(begin) : Shape(0);
-            const Shape last    = is_parallel_policy ? static_cast<Shape>(end) : shape;
+            assert(IsChunked || !IsParallelPolicy || end - begin == 1uz);
+            const Shape first   = IsParallelPolicy ? static_cast<Shape>(begin) : Shape(0);
+            const Shape last    = IsParallelPolicy ? static_cast<Shape>(end) : shape;
             const auto  call_fn = [=, this]<typename... Args>(Args&... args) {
                 BEMAN_EXECUTION_TRY {
                     if constexpr (IsChunked) {
@@ -207,7 +205,7 @@ struct psched_bulk_sender {
                     if (!proxy->backend) [[unlikely]] {
                         ::std::terminate();
                     }
-                    const ::std::size_t s = is_parallel_policy ? proxy->shape : 1uz;
+                    const ::std::size_t s = IsParallelPolicy ? proxy->shape : 1uz;
                     if constexpr (IsChunked) {
                         proxy->backend->schedule_bulk_chunked(s, *proxy, proxy->storage);
                     } else {
@@ -230,7 +228,7 @@ struct psched_bulk_sender {
         };
         using sub_state_t = ::beman::execution::connect_result_t<Child, receiver_ref>;
 
-        state(::std::shared_ptr<backend_type> backend, Child child, Rcvr rcvr, const Policy&, Shape shape, Fn fn)
+        state(::std::shared_ptr<backend_type> backend, Child child, Rcvr rcvr, Shape shape, Fn fn)
             : proxy(::std::move(backend), ::std::move(rcvr), ::std::move(shape), ::std::move(fn)),
               sub_state(::beman::execution::connect(::std::move(child), receiver_ref{&proxy})) {}
 
@@ -253,12 +251,8 @@ struct psched_bulk_sender {
 
     template <typename Rcvr>
     auto connect(Rcvr rcvr) && noexcept {
-        return state<Rcvr>{::std::move(backend),
-                           ::std::move(child),
-                           ::std::move(rcvr),
-                           ::std::move(policy),
-                           ::std::move(shape),
-                           ::std::move(fn)};
+        return state<Rcvr>{
+            ::std::move(backend), ::std::move(child), ::std::move(rcvr), ::std::move(shape), ::std::move(fn)};
     }
 
     // After a value completion of the child the work is handed to the backend, which can also
@@ -271,13 +265,21 @@ struct psched_bulk_sender {
                 redirect_completion<::beman::execution::set_value_t, ::beman::execution::set_stopped_t, true>>(child);
     }
 
-    [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] ::std::bool_constant<IsChunked> _;
-    ::std::shared_ptr<backend_type>                                       backend;
-    Policy                                                                policy;
-    Shape                                                                 shape;
-    Fn                                                                    fn;
-    Child                                                                 child;
+    ::std::shared_ptr<backend_type> backend;
+    Shape                           shape;
+    Fn                              fn;
+    Child                           child;
 };
+
+template <bool IsChunked, bool IsParallelPolicy, typename Shape, typename Fn, typename Child>
+auto make_psched_bulk_sender(
+    ::std::shared_ptr<::beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend> backend,
+    Shape                                                                                             shape,
+    Fn                                                                                                fn,
+    Child                                                                                             child) {
+    return ::beman::execution::detail::psched_bulk_sender<IsChunked, IsParallelPolicy, Shape, Fn, Child>{
+        ::std::move(backend), ::std::move(shape), ::std::move(fn), ::std::move(child)};
+}
 } // namespace beman::execution::detail
 
 // ----------------------------------------------------------------------------

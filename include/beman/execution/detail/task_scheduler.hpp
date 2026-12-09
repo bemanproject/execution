@@ -190,8 +190,8 @@ struct task_scheduler_backend : ::beman::execution::parallel_scheduler_replaceme
         ::beman::execution::detail::unreachable();
     }
 
-    virtual auto make_schedule_sender_state(::beman::execution::parallel_scheduler_replacement::receiver_proxy&,
-                                            ::std::span<::std::byte>) -> state_holder_base* = 0;
+    virtual auto connect_schedule_sender(::beman::execution::parallel_scheduler_replacement::receiver_proxy&,
+                                         ::std::span<::std::byte>) -> state_holder_base* = 0;
 };
 
 template <typename Sched>
@@ -284,60 +284,55 @@ struct task_scheduler_backend_for : task_scheduler_backend_sched<Sched> {
     auto schedule_bulk_chunked(::std::size_t                                                                 shape,
                                ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy& proxy,
                                ::std::span<::std::byte> storage) noexcept -> void final {
-        this->fire_and_forget(storage,
-                              ::beman::execution::bulk_chunked(
+        this->fire_and_forget(::beman::execution::bulk_chunked(
                                   just_sndr_like{this->sched},
                                   ::beman::execution::par,
                                   shape,
                                   [&proxy](::std::size_t i, ::std::size_t j) noexcept { proxy.execute(i, j); }),
-                              proxy);
+                              proxy,
+                              storage);
     }
 
     auto schedule_bulk_unchunked(::std::size_t                                                                 shape,
                                  ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy& proxy,
                                  ::std::span<::std::byte> storage) noexcept -> void final {
         this->fire_and_forget(
-            storage,
             ::beman::execution::bulk_unchunked(just_sndr_like{this->sched},
                                                ::beman::execution::par,
                                                shape,
                                                [&proxy](::std::size_t i) noexcept { proxy.execute(i, i + 1uz); }),
-            proxy);
+            proxy,
+            storage);
     }
 
     template <typename Sndr>
-    auto fire_and_forget(::std::span<::std::byte>                                            storage,
-                         Sndr                                                                sndr,
-                         ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy) const noexcept
-        -> void {
+    auto make_state_holder(Sndr                                                                sndr,
+                           ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
+                           ::std::span<::std::byte> storage) const -> state_holder_base* {
         using inlined_holder   = typename base::template state_holder<Sndr>;
         using allocated_holder = typename base::template allocated_state_holder<Sndr, Alloc>;
-        constexpr bool inlined =
-            sizeof(inlined_holder) <= psched_storage_size && alignof(inlined_holder) <= psched_storage_alignment;
-        BEMAN_EXECUTION_TRY {
-            if constexpr (inlined) {
-                auto holder = ::new (static_cast<void*>(storage.data())) inlined_holder(::std::move(sndr), proxy);
-                holder->do_start();
-            } else {
-                auto holder =
-                    ::beman::execution::detail::new_object<allocated_holder>(alloc, ::std::move(sndr), proxy, alloc);
-                holder->do_start();
-            }
-        }
-        BEMAN_EXECUTION_CATCH(...) { proxy.set_error(::std::current_exception()); }
-    }
-
-    auto make_schedule_sender_state(::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
-                                    ::std::span<::std::byte> storage) -> state_holder_base* final {
-        auto sndr              = ::beman::execution::schedule(this->sched);
-        using inlined_holder   = typename base::template state_holder<decltype(sndr)>;
-        using allocated_holder = typename base::template allocated_state_holder<decltype(sndr), Alloc>;
         if constexpr (sizeof(inlined_holder) <= psched_storage_size &&
                       alignof(inlined_holder) <= psched_storage_alignment) {
             return ::new (static_cast<void*>(storage.data())) inlined_holder(::std::move(sndr), proxy);
         } else {
             return ::beman::execution::detail::new_object<allocated_holder>(alloc, ::std::move(sndr), proxy, alloc);
         }
+    }
+
+    template <typename Sndr>
+    auto fire_and_forget(Sndr                                                                sndr,
+                         ::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
+                         ::std::span<::std::byte> storage) const noexcept -> void {
+        BEMAN_EXECUTION_TRY {
+            auto holder = this->make_state_holder(::std::move(sndr), proxy, storage);
+            holder->do_start();
+        }
+        BEMAN_EXECUTION_CATCH(...) { proxy.set_error(::std::current_exception()); }
+    }
+
+    auto connect_schedule_sender(::beman::execution::parallel_scheduler_replacement::receiver_proxy& proxy,
+                                 ::std::span<::std::byte> storage) -> state_holder_base* final {
+        return this->make_state_holder(::beman::execution::schedule(this->sched), proxy, storage);
     }
 
     [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] Alloc alloc;
@@ -366,14 +361,17 @@ class task_scheduler {
             static_assert(::std::same_as<decltype(sch), task_scheduler>,
                           "the completion scheduler of `sndr` shall be a `task_scheduler`.");
 
-            return ::beman::execution::detail::psched_bulk_sender{
-                ::std::bool_constant<
-                    ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>>{},
+            using policy_type = ::std::remove_cvref_t<decltype(policy)>;
+            static constexpr bool is_chunked =
+                ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>;
+            static constexpr bool is_parallel_policy =
+                ::std::same_as<policy_type, ::beman::execution::parallel_policy> ||
+                ::std::same_as<policy_type, ::beman::execution::parallel_unsequenced_policy>;
+            return ::beman::execution::detail::make_psched_bulk_sender<is_chunked, is_parallel_policy>(
                 sch.backend_,
-                ::std::move(policy),
                 ::std::move(shape),
                 ::std::move(fn),
-                ::beman::execution::detail::forward_like<Sndr>(child)};
+                ::beman::execution::detail::forward_like<Sndr>(child));
         }
     };
 
@@ -465,7 +463,7 @@ class task_scheduler::sender {
 
         state(::std::shared_ptr<backend_type> backend, Rcvr&& rcvr)
             : proxy_(::std::forward<Rcvr>(rcvr)),
-              holder_(backend->make_schedule_sender_state(proxy_, ::std::span<::std::byte>{storage_})) {}
+              holder_(backend->connect_schedule_sender(proxy_, ::std::span<::std::byte>{storage_})) {}
 
         state(const state&) = delete;
 

@@ -81,14 +81,17 @@ struct parallel_scheduler_domain {
     static auto transform_sender(::beman::execution::set_value_t, Sndr&& sndr, const auto&) {
         auto&& [_, data, child]  = ::std::forward<Sndr>(sndr);
         auto [policy, shape, fn] = ::beman::execution::detail::forward_like<Sndr>(data);
-        return ::beman::execution::detail::psched_bulk_sender{
-            ::std::bool_constant<
-                ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>>{},
+        using policy_type        = ::std::remove_cvref_t<decltype(policy)>;
+        static constexpr bool is_chunked =
+            ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>;
+        static constexpr bool is_parallel_policy =
+            ::std::same_as<policy_type, ::beman::execution::parallel_policy> ||
+            ::std::same_as<policy_type, ::beman::execution::parallel_unsequenced_policy>;
+        return ::beman::execution::detail::make_psched_bulk_sender<is_chunked, is_parallel_policy>(
             ::beman::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend(),
-            ::std::move(policy),
             ::std::move(shape),
             ::std::move(fn),
-            ::beman::execution::detail::forward_like<Sndr>(child)};
+            ::beman::execution::detail::forward_like<Sndr>(child));
     }
 };
 } // namespace beman::execution::detail
