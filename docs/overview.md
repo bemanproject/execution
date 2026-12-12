@@ -768,18 +768,56 @@ The primary use of <code>affine</code> is implementing scheduler affinity for <c
 
 <details>
 <summary><code>bulk(<i>sndr</i>, <i>policy</i>, <i>shape</i>, <i>fun</i>) -&gt; <i>sender</i></code></summary>
+
 <a id='bulk'></a>
-The algorithm <code>bulk</code> is used to execute <code>fun</code>
+When <code><i>sndr</i></code> completes successfully, the algorithm <code>bulk</code> invokes <code><i>fun</i>(<i>index</i>, <i>args...</i>)</code> with each value in the range <code>[0...<i>shape</i>)</code>:
+
+<ol>
+   <li><code><i>index</i></code> is the index to process.</li>
+  <li><code>args...</code></i> are the values <code><i>sndr</i></code> completed with.
+</ol>
+
+The paramter <code><i>policy</i></code> indicates whether the invocations of <code><i>fun</i></code> can be concurrent. When <code><i>sndr</i></code> completes with <code>set_error</code> or <code>set_stopped</code>, <code>bulk</code> completes correspondingly.  
+
+The default implementation of <code>bulk</code> is identical to <code>bulk_chunked</code>: it invokes <code><i>fun</i></code> without any scheduling where <code><i>sndr</i></code> completed. Schedulers may customize <code>bulk</code> to suit the needs of the scheduler.
+
+<b>Completions</b>
+<ul>
+   <li>The completions of <code><i>sndr</i></code>.</li>
+   <li>[<code>set_error</code>](#set-error) with an error argument for any errors the scheduler may produce.</li>
+   <li><code>[set_error](#set-error)(std::exception_ptr)</code> if any of invocations of <code><i>fun</i></code> isn't <code>noexcept</code>.</li>
+</ul>
+<details>
+<summary>Example</summary>
+
+The example defines a <code>print</code> function used as argument to <code>bulk</code> which prints its arguments and the thread ID where it executes. The work graph constructed starts work on a parallel schedule. The work consists of a value send to <code>bulk</code>. The <code>std::par</code> argument indicates that the <code>10</code> invocations can be concurrent.
+
+```c++
+auto print([](auto&&... v){
+        std::println("idx={} arg={} thread={}", v..., std::this_thread::get_id());
+    });
+ex::sync_wait(
+    ex:starts_on(
+        ex::get_parallel_scheduler(),
+        ex::just(42) | ex::bulk(std::par, 10, print)
+    )
+);
+```
+</details>
 </details>
 
 <details>
 <summary><code>bulk_chunked(<i>sndr</i>, <i>policy</i>, <i>shape</i>, <i>fun</i>) -&gt; <i>sender</i></code></summary>
 <a id='bulk_chunked'></a>
+
+The algorithm <code>bulk_chunked</code> behaves like [<code>bulk</code>](#bulk). The “<code>chunked</code>” indicates that a scheduler specializing this algorithm should process the indices in chunks.
 </details>
 
 <details>
 <summary><code>bulk_unchunked(<i>sndr</i>, <i>policy</i>, <i>shape</i>, <i>fun</i>) -&gt; <i>sender</i></code></summary>
 <a id='bulk_unchunked'></a>
+
+The algorithm <code>bulk_unchunked</code> behaves like [<code>bulk</code>](#bulk). The “<code>unchunked</code>” indicates that a scheduler specializing this algorithm should process the indices individually.
 </details>
 
 <details>
@@ -959,22 +997,96 @@ Note that `write_env` affects the sender passed as first argument or, when using
 - `parallel_scheduler`
 
 <details>
+<summary><code>parallel_scheduler_replacement::bulk_item_receiver_proxy</code></summary>
+<a id=“bulk_item_receiver_proxy”></a>
+</details
+
+<details>
 <summary><code>parallel_scheduler_replacement::parallel_scheduler_backend</code></summary>
-The class <code>parallel_scheduler_replacement::parallel_scheduler_backend</code> defines an
-abstract interface to a <code>parallel_scheduler</code>. It has the following members:
+<a id=“parallel_scheduler_backend”></a>
+
+The class <code>parallel_scheduler_replacement::parallel_scheduler_backend</code> defines an abstract interface used to implement [<code>parallel_scheduler</code>](#parallel_scheduler). Implementations of its member functions invoke members on a [<code>receiver_proxy</code>](#receiver_proxy) or a [<code>bulk_item_receiver_proxy</code>](#bulk_item_receiver_proxy) on the execution context represented by the <code>paralle_scheduler_backend</code> object. It has the following members:
 
 <dl>
   <dt><code>virtual ~parallel_scheduler_backend() = default</code></dt>
-  <dd>A <code>virtual</code> destructor</dd>
-  <dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp; <i>rcvr</i>, span&lt;byte&gt;) noexcept = 0</code></dt>
-  <dd>A pure <code>virtual</code> member function used to call <code><i>rcvr</i>.set_value()</code> on the corresponding execution and
-  <code><i>rcvr</i>.set_error(<i>ex_ptr</i>)</code> upon error or <code><i>rcvr</i>.set_stopped()</code> upon cancellation of the operation.</dd>
-  <dt><code>virtual void schedule_bulk_chunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
-                                       span&lt;byte&gt;) noexcept = 0</code></dt>
-  <dd>A pure <code>virtual</code> member function TODO</dd>
-  <dt><code>virtual void schedule_bulk_unchunked(size_t, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;,
-                                         span&lt;byte&gt;) noexcept = 0</code></dt>
-  <dd>A pure <code>virtual</code> member function TODO</dd>
+  <dd>It has a <code>virtual</code> destructor.</dd>
+  <dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp; <i>rcvr</i>, span&lt;byte&gt; <i>buffer</i>) noexcept = 0</code></dt>
+  <dd>The member <code>schedule</code> is a pure <code>virtual</code> member function used to invoke <code><i>rcvr</i>.set_value()</code> on the corresponding execution context when successful,
+  <code><i>rcvr</i>.set_error(<i>ex_ptr</i>)</code> upon error, or <code><i>rcvr</i>.set_stopped()</code> upon cancellation of the operation. Use the memory referenced by <code><i>buffer</i></code> instead of allocating to hold any necessary data (if it fits).</dd>
+  <dt><code>virtual void schedule_bulk_chunked(size_t <i>shape</i>, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp; <i>rcvr</i>, span&lt;byte&gt; <i>buffer</i>) noexcept = 0</code></dt>
+  <dd>The member <code>schedule_bulk_chunked</code is a pure <code>virtual</code> member function to start processing <code><i>n</i></code> chunks of indices on the execution context. The number of chunks <code><i>n</i><code> is chosen by the implementation. This member is invoked on the corresponding execution context, i.e., the caller needs to use <code>schedule</code>. For each <code><i>k</i></code> in the range of <code>[0, <i>n</i>)</code> the implementation invokes <code><i>rcvr</i>.execute(<i>i<sub>k</sub></i>, <i>i<sub>k</sub></i> + <i>s<sub>k</sub></i>)</code> on the corresponding execution context such that the union of the ranges <code>[<i>i<sub>k</sub></i>, <i>i<sub>k</sub></i> + <i>s<sub>k</sub></i>)</code> is <code>[0, <i>shape</i>)</code>. The invocations can be concurrent. When successful the function completes with an invocation of <code><i>rcvr</i>.set_value()</code> on the corresponding execution context. Upon encountering an error the function invokes <code><i>rcvr</i>.set_error(ex_ptr)</code> on some execution context. Upon cancellation the function invokes<code><i>rcvr</i>.set_stopped()</code> on some execution context. Use the memory referenced by <code><i>buffer</i></code> instead of allocating to hold any necessary data (if it fits).</dd>
+  <dt><code>virtual void schedule_bulk_unchunked(size_t <i>shape</i>, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;, span&lt;byte&gt; <i>buffer</i>) noexcept = 0</code></dt>
+<dd>The member <code>schedule_bulk_unchunked</code is a pure <code>virtual</code> member function to start processing <code><i>shape</i></code> indices on the execution context. It is invoked on the corresponding execution context, i.e., the caller needs to use <code>schedule</code>. For each <code><i>k</i></code> in the range of <code>[0, <i>shape</i>)</code> implementations invoke <code><i>rcvr</i>.execute(<i>i<sub>k</sub></i>, <i>i<sub>k</sub></i> + 1)</code> on the corresponding execution context. The invocations can be concurrent. When successful the function completes with an invocation of <code><i>rcvr</i>.set_value()</code> on the corresponding execution context. Upon encountering an error the function invokes <code><i>rcvr</i>.set_error(ex_ptr)</code> on some execution context. Upon cancellation the function invokes<code><i>rcvr</i>.set_stopped()</code> on some execution context. Use the memory referenced by <code><i>buffer</i></code> instead of allocating to hold any necessary data (if it fits).</dd></dl>
+<details>
+The example defines a specialization of <code>parallel_scheduler_backend</code> using one thread. It replaces the [<code>std::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend</code>]
+
+```c++
+namespace {
+class backend : public ex::parallel_scheduler_replacement::parallel_scheduler_backend {
+    using receiver_proxy           = ex::parallel_scheduler_replacement::receiver_proxy;
+    using bulk_item_receiver_proxy = ex::parallel_scheduler_replacement::bulk_item_receiver_proxy;
+
+  public:
+    // This parallel scheduler isn't particularly parallel; it uses a single thread for scheduled
+    // work. The std::span<std::byte> is a buffer used by scheduled work to store temporary data:
+    // it could be used to hold an operation state and avoid the spawn.
+    auto schedule(receiver_proxy& rcvr, std::span<std::byte>) noexcept -> void override {
+        std::println("scheduling");
+        ex::spawn(
+            ex::starts_on(this->loop.get_scheduler(), ex::just() | ex::then([&]() noexcept { rcvr.set_value(); })) |
+                ex::upon_stopped([&]() noexcept { rcvr.set_stopped(); }),
+            scope.get_token());
+        std::println("scheduling done");
+    }
+    auto schedule_bulk_chunked(std::size_t shape, bulk_item_receiver_proxy& rcvr, std::span<std::byte>) noexcept
+        -> void override {
+        rcvr.execute(0, shape);
+        rcvr.set_value();
+    }
+    auto schedule_bulk_unchunked(std::size_t shape, bulk_item_receiver_proxy& rcvr, std::span<std::byte>) noexcept
+        -> void override {
+        for (std::size_t i{}; i != shape; ++i)
+            rcvr.execute(i, i + 1u);
+        rcvr.set_value();
+    }
+    ~backend() override {
+        std::println("destroying backend");
+        scope.request_stop();
+        ex::sync_wait(scope.join());
+        loop.finish();
+        thread.join();
+        std::println("backend destroyed");
+    }
+
+  private:
+    void               run() { loop.run(); }
+    ex::counting_scope scope;
+    ex::run_loop       loop;
+    std::thread        thread{[this] { run(); }};
+};
+} // namespace
+
+namespace beman::execution::parallel_scheduler_replacement {
+auto query_parallel_scheduler_backend() -> std::shared_ptr<parallel_scheduler_backend> {
+    static auto rc = std::make_shared<backend>();
+    return rc;
+}
+} // namespace beman::execution::parallel_scheduler_replacement
+```
+</details>
+</details>
+
+<details>
+<summary><code>parallel_scheduler_replacement::receiver_proxy</code></summary>
+<a id=“receiver_proxy”></a>
+
+The class <code>receiver_proxy</code> defines an interface used by type-erased scheduler like [<code>parallel_scheduler</code>](#parallel_scheduler) and [<code>task_scheduler</code>](#task_scheduler) via the [<code>parallel_scheduler_backend</code>](#parallel_scheduler_backend). It has the following members:
+
+<dl>
+<dt><code>virtual ~receiver_proxy() = default</code></dt>
+<dd></dd>
+<dt><code>virtual void set_value() noexcept = 0</dt>
+<dd><
 </dl>
 </details>
 
