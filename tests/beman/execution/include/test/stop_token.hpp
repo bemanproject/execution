@@ -13,6 +13,7 @@ import std;
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <barrier>
 #include <cassert>
 #include <chrono>
 #include <concepts>
@@ -46,6 +47,8 @@ template <::test_std::stoppable_token Token, ::std::invocable Stop>
 auto stop_callback_dtor_other_thread(const Token&, Stop) -> void;
 template <::test_std::stoppable_token Token, ::std::invocable Stop>
 auto stop_callback_dtor_same_thread(Token, Stop) -> void;
+template <typename MakeStopSource>
+auto stop_callback_concurrent_registration(MakeStopSource) -> void;
 
 template <typename MakeStopSource>
 auto stop_source(MakeStopSource) -> void;
@@ -257,6 +260,48 @@ inline auto test::stop_callback_dtor_same_thread(Token token, Stop stop) -> void
 // ----------------------------------------------------------------------------
 
 template <typename MakeStopSource>
+inline auto test::stop_callback_concurrent_registration(MakeStopSource factory) -> void {
+    // Plan:
+    // - Given a factory function to create a stoppable-source.
+    // - When repeatedly registering a callback while another thread
+    //   concurrently requests stop.
+    // - Then the callback is invoked exactly once every time: either it is
+    //   registered before the stop request and invoked by the stop request,
+    //   or the registration observes the stop request and invokes it.
+    // Reference: [stoptoken.concepts] p2
+    using Source = decltype(factory());
+    using Token  = decltype(factory().get_token());
+    struct Callback {
+        int* calls;
+        auto operator()() { ++*this->calls; }
+    };
+
+    constexpr int  rounds{10'000};
+    Source*        source{};
+    ::std::barrier sync{2};
+    ::std::thread  stopper([&] {
+        for (int i{}; i != rounds; ++i) {
+            sync.arrive_and_wait();
+            source->request_stop();
+            sync.arrive_and_wait();
+        }
+    });
+
+    for (int i{}; i != rounds; ++i) {
+        auto current{factory()};
+        source = &current;
+        int calls{};
+        sync.arrive_and_wait();
+        ::test_std::stop_callback_for_t<Token, Callback> cb(current.get_token(), Callback{&calls});
+        sync.arrive_and_wait();
+        ASSERT(calls == 1);
+    }
+    stopper.join();
+}
+
+// ----------------------------------------------------------------------------
+
+template <typename MakeStopSource>
 inline auto test::stop_source(MakeStopSource factory) -> void {
     // Plan:
     // - Given a factory function create a stoppable-source.
@@ -287,6 +332,7 @@ inline auto test::stop_source(MakeStopSource factory) -> void {
         auto source{factory()};
         ::test::stop_callback_dtor_same_thread(source.get_token(), [&source] { source.request_stop(); });
     }
+    ::test::stop_callback_concurrent_registration(factory);
 }
 
 // ----------------------------------------------------------------------------
