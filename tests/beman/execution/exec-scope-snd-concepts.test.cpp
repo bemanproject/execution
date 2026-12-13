@@ -8,7 +8,9 @@ import beman.execution;
 #else
 #include <beman/execution/detail/enter_scope_sender.hpp>
 #include <beman/execution/detail/enter_scope_sender_in.hpp>
+#include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/exit_scope_sender_in.hpp>
+#include <beman/execution/detail/exit_scope_sender_of_t.hpp>
 #include <beman/execution/detail/exit_scope_sender.hpp>
 #include <beman/execution/detail/just.hpp>
 #endif
@@ -25,6 +27,39 @@ struct sender {
         return {};
     }
 };
+
+template <typename... Values>
+struct dependent_sender {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename Env>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(Values...)>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept {
+        return test_std::connect(test_std::just(Values{}...), std::move(receiver));
+    }
+};
+
+struct throwing_connect : sender<test_std::set_value_t()> {
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept(false) {
+        return test_std::connect(test_std::just(), std::move(receiver));
+    }
+};
+
+struct throwing_move : sender<test_std::set_value_t()> {
+    throwing_move(throwing_move&&) noexcept(false) {}
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept {
+        return test_std::connect(test_std::just(), std::move(receiver));
+    }
+};
+
+template <typename Sender, typename... Env>
+concept has_exit_sender = requires { typename test_std::exit_scope_sender_of_t<Sender, Env...>; };
 } // namespace
 
 TEST(exec_scope_snd_concepts) {
@@ -81,4 +116,48 @@ TEST(exec_scope_snd_concepts) {
 
     using t5 = sender<test_std::set_value_t(int), test_std::set_error_t(int), test_std::set_stopped_t()>;
     static_assert(!test_std::enter_scope_sender_in<t5, test_std::env<>>);
+
+    // Without an environment, only non-dependent signatures are available.
+    using env   = test_std::env<>;
+    using scope = decltype(test_std::just(test_std::just()));
+    static_assert(test_std::exit_scope_sender_in<just_sender_t>);
+    static_assert(!test_std::exit_scope_sender_in<decltype(test_std::just(1))>);
+    static_assert(!test_std::exit_scope_sender_in<decltype(test_std::just_error(1))>);
+    static_assert(!test_std::exit_scope_sender_in<decltype(test_std::just_error(1)), env>);
+    static_assert(!test_std::exit_scope_sender_in<decltype(test_std::just_stopped())>);
+    static_assert(!test_std::exit_scope_sender_in<decltype(test_std::just_stopped()), env>);
+    static_assert(test_std::enter_scope_sender_in<scope>);
+    static_assert(!test_std::enter_scope_sender_in<decltype(test_std::just(test_std::just(1)))>);
+    static_assert(std::same_as<test_std::exit_scope_sender_of_t<scope>, just_sender_t>);
+
+    // Check nothrow connection only when an environment is supplied.
+    static_assert(test_std::exit_scope_sender_in<throwing_connect>);
+    static_assert(!test_std::exit_scope_sender_in<throwing_connect, env>);
+    static_assert(!test_std::exit_scope_sender_in<throwing_move>);
+    static_assert(!test_std::exit_scope_sender_in<throwing_move, env>);
+
+    using dependent_enter = dependent_sender<just_sender_t>;
+    static_assert(!test_std::enter_scope_sender_in<dependent_enter>);
+    static_assert(!has_exit_sender<dependent_enter>);
+    static_assert(test_std::enter_scope_sender_in<dependent_enter, env>);
+    static_assert(std::same_as<test_std::exit_scope_sender_of_t<dependent_enter, env>, just_sender_t>);
+
+    using dependent_exit            = dependent_sender<>;
+    using scope_with_dependent_exit = decltype(test_std::just(dependent_exit{}));
+    static_assert(!test_std::exit_scope_sender_in<dependent_exit>);
+    static_assert(test_std::exit_scope_sender_in<dependent_exit, env>);
+    static_assert(!test_std::enter_scope_sender_in<scope_with_dependent_exit>);
+    static_assert(test_std::enter_scope_sender_in<scope_with_dependent_exit, env>);
+
+    // Extraction requires exactly one unary value completion and decays its argument.
+    static_assert(!has_exit_sender<t1>);
+    static_assert(!has_exit_sender<t4>);
+    static_assert(!has_exit_sender<sender<test_std::set_value_t()>>);
+    static_assert(!has_exit_sender<sender<test_std::set_value_t(just_sender_t, just_sender_t)>>);
+    using ref_scope = sender<test_std::set_value_t(const just_sender_t&)>;
+    static_assert(std::same_as<test_std::exit_scope_sender_of_t<ref_scope>, just_sender_t>);
+
+    static_assert(!test_std::exit_scope_sender_in<just_sender_t, env, env>);
+    static_assert(!test_std::enter_scope_sender_in<scope, env, env>);
+    static_assert(!has_exit_sender<scope, env, env>);
 }
