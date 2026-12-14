@@ -794,17 +794,55 @@ Sender Adaptors</h3>
 <details >
 <summary >
 <code>bulk(<em>sndr</em>, <em>policy</em>, <em>shape</em>, <em>fun</em>) -&gt; <em>sender</em></code></summary>
-<p><a class="anchor" id="bulk"></a> </p>
+<p></p>
+<p><a class="anchor" id="bulk"></a> When <code><em>sndr</em></code> completes successfully, the algorithm <code>bulk</code> invokes <code><em>fun</em>(<em>index</em>, <em>args...</em>)</code> with each value in the range <code>[0...<em>shape</em>)</code>:</p>
+<ol>
+<li>
+<code><em>index</em></code> is the index to process. </li>
+<li>
+<code>args...</code> are the values <code><em>sndr</em></code> completed with. </li>
+</ol>
+<p>The paramter <code><em>policy</em></code> indicates whether the invocations of <code><em>fun</em></code> can be concurrent. When <code><em>sndr</em></code> completes with <code>set_error</code> or <code>set_stopped</code>, <code>bulk</code> completes correspondingly. <br  />
+</p>
+<p>The default implementation of <code>bulk</code> is identical to <code>bulk_chunked</code>: it invokes <code><em>fun</em></code> without any scheduling where <code><em>sndr</em></code> completed. Schedulers may customize <code>bulk</code> to suit the needs of the scheduler.</p>
+<p><b>Completions</b> </p><ul>
+<li>
+The completions of <code><em>sndr</em></code>. </li>
+<li>
+<code>set_error</code> with an error argument for any errors the scheduler may produce. </li>
+<li>
+<code>set_error(std::exception_ptr)</code> if any of invocations of <code><em>fun</em></code> isn't <code>noexcept</code>. </li>
+</ul>
+<details >
+<summary >
+Example</summary>
+<p></p>
+<p>The example defines a <code>print</code> function used as argument to <code>bulk</code> which prints its arguments and the thread ID where it executes. The work graph constructed starts work on a parallel schedule. The work consists of a value send to <code>bulk</code>. The <code>std::par</code> argument indicates that the <code>10</code> invocations can be concurrent.</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> print([](<span class="keyword">auto</span>&amp;&amp;... v){</div>
+<div class="line">        std::println(<span class="stringliteral">&quot;idx={} arg={} thread={}&quot;</span>, v..., std::this_thread::get_id());</div>
+<div class="line">    });</div>
+<div class="line"><a class="code hl_variable" href="namespacebeman_1_1execution.html#a43774ecef52b77ef5d3f668bfcc51519">ex::sync_wait</a>(</div>
+<div class="line">    <a class="code hl_namespace" href="namespacebeman_1_1execution.html">ex</a>:starts_on(</div>
+<div class="line">        ex::get_parallel_scheduler(),</div>
+<div class="line">        <a class="code hl_variable" href="namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da">ex::just</a>(42) | ex::bulk(std::par, 10, print)</div>
+<div class="line">    )</div>
+<div class="line">);</div>
+<div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:72</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_a43774ecef52b77ef5d3f668bfcc51519"><div class="ttname"><a href="namespacebeman_1_1execution.html#a43774ecef52b77ef5d3f668bfcc51519">beman::execution::sync_wait</a></div><div class="ttdeci">constexpr ::beman::execution::sync_wait_t sync_wait</div><div class="ttdoc">sync_wait(sender) starts sender and waits for its completion.</div><div class="ttdef"><b>Definition</b> sync_wait.hpp:183</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_acdbad94bfa3d61a849a61c99a753d5da"><div class="ttname"><a href="namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da">beman::execution::just</a></div><div class="ttdeci">constexpr ::beman::execution::just_t just</div><div class="ttdoc">just(arg...) yields a sender completing with set_value_t(Arg...)</div><div class="ttdef"><b>Definition</b> just.hpp:161</div></div>
+</div><!-- fragment --> </details>
 </details>
 <details >
 <summary >
 <code>bulk_chunked(<em>sndr</em>, <em>policy</em>, <em>shape</em>, <em>fun</em>) -&gt; <em>sender</em></code></summary>
-<p><a class="anchor" id="bulk_chunked"></a> </p>
+<p><a class="anchor" id="bulk_chunked"></a></p>
+<p>The algorithm <code>bulk_chunked</code> behaves like <a class="el" href="#bulk"><code>bulk</code></a>. The "&lt;code&gt;chunked&lt;/code&gt;" indicates that a scheduler specializing this algorithm should process the indices in chunks. </p>
 </details>
 <details >
 <summary >
 <code>bulk_unchunked(<em>sndr</em>, <em>policy</em>, <em>shape</em>, <em>fun</em>) -&gt; <em>sender</em></code></summary>
-<p><a class="anchor" id="bulk_unchunked"></a> </p>
+<p><a class="anchor" id="bulk_unchunked"></a></p>
+<p>The algorithm <code>bulk_unchunked</code> behaves like <a class="el" href="#bulk"><code>bulk</code></a>. The "&lt;code&gt;unchunked&lt;/code&gt;" indicates that a scheduler specializing this algorithm should process the indices individually. </p>
 </details>
 <details >
 <summary >
@@ -946,6 +984,138 @@ Sender Consumers</h3>
 <p><a class="anchor" id="spawn"></a> </p>
 </details>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
+Schedulers</h2>
+<ul>
+<li><span class="tt">inline_scheduler</span></li>
+<li><span class="tt">parallel_scheduler</span></li>
+</ul>
+<details >
+<summary >
+<code>parallel_scheduler_replacement::bulk_item_receiver_proxy</code></summary>
+<p><a class="anchor" id="bulk_item_receiver_proxy"></a></p>
+<p>The class <code>bulk_item_receiver_proxy</code> publicly derives from <a href="#receiver_proxy"><code>receiver_proxy</code></a>. It adds one member:</p>
+<dl>
+<dt><code>virtual void execute(std::size_t begin, std::size_t end) noexcept = 0</code> </dt>
+<dd>The member <code>execute</code> is invoked on the corresponding execution context to process the indices in the range <code>[begin, end)</code>. This member may be invoked concurrently on the same object.  </dd>
+</dl>
+</details>
+<details >
+<summary >
+<code>parallel_scheduler_replacement::parallel_scheduler_backend</code></summary>
+<p></p>
+<p><a class="anchor" id="parallel_scheduler_backend"></a> The class <code>parallel_scheduler_replacement::parallel_scheduler_backend</code> defines an abstract interface used to implement <a href="#parallel_scheduler"><code>parallel_scheduler</code></a>. Implementations of its member functions invoke members on a <a href="#receiver_proxy"><code>receiver_proxy</code></a> or a <a href="#bulk_item_receiver_proxy"><code>bulk_item_receiver_proxy</code></a> on the execution context represented by the <code>parallel_scheduler_backend</code> object. It has the following members:</p>
+<dl>
+<dt><code>virtual ~parallel_scheduler_backend() = default</code> </dt>
+<dd>It has a <code>virtual</code> destructor. </dd>
+<dt><code>virtual void schedule(<a href="#receiver_proxy">receiver_proxy</a>&amp; <em>rcvr</em>, span&lt;byte&gt; <em>buffer</em>) noexcept = 0</code> </dt>
+<dd>The member <code>schedule</code> is a pure <code>virtual</code> member function used to invoke <code><em>rcvr</em>.set_value()</code> on the corresponding execution context when successful, <code><em>rcvr</em>.set_error(<em>ex_ptr</em>)</code> upon error, or <code><em>rcvr</em>.set_stopped()</code> upon cancellation of the operation. Exactly one of the completion functions is invoked. The object referenced by <code><em>rcvr</em></code> and the memory referenced by <code><em>buffer</em></code> remain valid until the completion function is called. The memory referenced by <code><em>buffer</em></code> may be used to avoid allocating memory if it provides enough memory. </dd>
+<dt><code>virtual void schedule_bulk_chunked(size_t <em>n</em>, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp; <em>rcvr</em>, span&lt;byte&gt; <em>buffer</em>) noexcept = 0</code> </dt>
+<dd>The member <code>schedule_bulk_chunked</code> is a pure <code>virtual</code> member function to start processing <code><em>c</em></code> chunks of indices on the execution context. The number of chunks <code><em>c</em></code> is chosen by the implementation. For each <code><em>k</em></code> in the range of <code>[0, <em>c</em>)</code> the implementation invokes <code><em>rcvr</em>.execute(<em>i<sub>k</sub></em>, <em>i<sub>k</sub></em> + <em>s<sub>k</sub></em>)</code> with <code>0 &lt; <em>s<sub>k</sub></em></code> on the corresponding execution context such that the union of the non-overlapping ranges <code>[<em>i<sub>k</sub></em>, <em>i<sub>k</sub></em> + <em>s<sub>k</sub></em>)</code> is a subset of <code>[0, <em>n</em>)</code>. If the call completes successfully, i.e., it completes with <code><em>rcvr</em>.set_value()</code> it is exactly the set <code>[0, <em>n</em>)</code>. The invocations can be concurrent. When successful the function completes with an invocation of <code><em>rcvr</em>.set_value()</code> on the corresponding execution context. Upon encountering an error the function invokes <code><em>rcvr</em>.set_error(ex_ptr)</code> on some execution context. Upon cancellation the function invokes <code><em>rcvr</em>.set_stopped()</code> on some execution context. Exactly one of the completion functions is invoked. The object referenced by <code><em>rcvr</em></code> and the memory referenced by <code><em>buffer</em></code> remain valid until the completion function is called (i.e., any invocation of <code>execute</code> happens before any invocation of a completion function). The memory referenced by <code><em>buffer</em></code> may be used to avoid allocating memory if it provides enough memory. </dd>
+<dt><code>virtual void schedule_bulk_unchunked(size_t <em>n</em>, <a href="#bulk_item_receiver_proxy">bulk_item_receiver_proxy</a>&amp;, span&lt;byte&gt; <em>buffer</em>) noexcept = 0</code> </dt>
+<dd>The member <code>schedule_bulk_unchunked</code> is a pure <code>virtual</code> member function to start processing <code><em>n</em></code> indices on the execution context. For each <code><em>k</em></code> in the range of <code>[0, <em>n</em>)</code> implementations invoke <code><em>rcvr</em>.execute(<em>k</em>, <em>k</em> + 1)</code> at most once. The invocations happen on the corresponding execution context. The invocations can be concurrent. When successful the function invokes <code>execute(<em>k</em>, <em>k</em> + 1)</code> exactly once for each <code><em>k</em></code> in the range <code>[0, n)</code> and completes with an invocation of <code><em>rcvr</em>.set_value()</code> on the corresponding execution context. Upon encountering an error the function invokes <code><em>rcvr</em>.set_error(ex_ptr)</code> on some execution context. Upon cancellation the function invokes <code><em>rcvr</em>.set_stopped()</code> on some execution context. Exactly one of the completion functions is invoked. The object referenced by <code><em>rcvr</em></code> and the memory referenced by <code><em>buffer</em></code> remain valid until the completion function is called (i.e., any invocation of <code>execute</code> happens before any invocation of a completion function). The memory referenced by <code><em>buffer</em></code> may be used to avoid allocating memory if it provides enough memory. </dd>
+</dl>
+<details >
+<summary >
+Example</summary>
+<p>The example defines a specialization of <code>parallel_scheduler_backend</code> using one thread. It replaces the <a href="#query_parallel_scheduler_backend"><code>std::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend</code></a> causing <a href="#get_parallel_scheduler"><code>get_parallel_scheduler()</code></a> to return a <a href="#parallel_scheduler"><code>parallel_scheduler</code></a> backed by an object of the custom <code>backend</code> class.</p>
+<div class="fragment"><div class="line"><span class="keyword">namespace </span>{</div>
+<div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Args&gt;</div>
+<div class="line"><span class="keyword">auto</span> trace(std::format_string&lt;Args...&gt; fmt, Args&amp;&amp;... args) -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line">    <span class="keyword">auto</span> line(std::format(fmt, std::forward&lt;Args&gt;(args)...));</div>
+<div class="line">    line += <span class="charliteral">&#39;\n&#39;</span>;</div>
+<div class="line">    std::cout.write(line.data(), std::streamsize(line.size())).flush();</div>
+<div class="line">}</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">class </span>backend final: <span class="keyword">public</span> <a class="code hl_struct" href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1parallel__scheduler__backend.html">ex::parallel_scheduler_replacement::parallel_scheduler_backend</a> {</div>
+<div class="line">    <span class="keyword">using </span>receiver_proxy           = <a class="code hl_struct" href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1receiver__proxy.html">ex::parallel_scheduler_replacement::receiver_proxy</a>;</div>
+<div class="line">    <span class="keyword">using </span>bulk_item_receiver_proxy = <a class="code hl_struct" href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html">ex::parallel_scheduler_replacement::bulk_item_receiver_proxy</a>;</div>
+<div class="line"> </div>
+<div class="line">  <span class="keyword">public</span>:</div>
+<div class="line">    <span class="comment">// This parallel scheduler isn&#39;t particularly parallel; it uses a single thread for scheduled</span></div>
+<div class="line">    <span class="comment">// work. The std::span&lt;std::byte&gt; is a buffer used by scheduled work to store temporary data:</span></div>
+<div class="line">    <span class="comment">// it could be used to hold an operation state and avoid the spawn.</span></div>
+<div class="line">    <span class="keyword">auto</span> schedule(receiver_proxy&amp; rcvr, std::span&lt;std::byte&gt;) <span class="keyword">noexcept</span> -&gt; <span class="keywordtype">void</span> <span class="keyword">override</span> <span class="keyword">final</span> {</div>
+<div class="line">        submit(rcvr, []() <span class="keyword">noexcept</span> {});</div>
+<div class="line">    }</div>
+<div class="line">    <span class="keyword">auto</span> schedule_bulk_chunked(std::size_t shape, bulk_item_receiver_proxy&amp; rcvr, std::span&lt;std::byte&gt;) <span class="keyword">noexcept</span></div>
+<div class="line">        -&gt; <span class="keywordtype">void</span> <span class="keyword">override</span> <span class="keyword">final</span> {</div>
+<div class="line">        submit(rcvr, [&amp;rcvr, shape]() <span class="keyword">noexcept</span> { <span class="keywordflow">if</span> (0u &lt; shape) { rcvr.execute(0, shape); } });</div>
+<div class="line">    }</div>
+<div class="line">    <span class="keyword">auto</span> schedule_bulk_unchunked(std::size_t shape, bulk_item_receiver_proxy&amp; rcvr, std::span&lt;std::byte&gt;) <span class="keyword">noexcept</span></div>
+<div class="line">        -&gt; <span class="keywordtype">void</span> <span class="keyword">override</span> <span class="keyword">final</span> {</div>
+<div class="line">        submit(rcvr, [&amp;rcvr, shape]() <span class="keyword">noexcept</span> {</div>
+<div class="line">            <span class="keywordflow">for</span> (std::size_t i{}; i != shape; ++i) {</div>
+<div class="line">                rcvr.execute(i, i + 1u);</div>
+<div class="line">            }</div>
+<div class="line">        });</div>
+<div class="line">    }</div>
+<div class="line">    ~backend() override final {</div>
+<div class="line">        trace(<span class="stringliteral">&quot;destroying backend&quot;</span>);</div>
+<div class="line">        scope.request_stop();</div>
+<div class="line">        <a class="code hl_variable" href="namespacebeman_1_1execution.html#a43774ecef52b77ef5d3f668bfcc51519">ex::sync_wait</a>(scope.join());</div>
+<div class="line">        loop.finish();</div>
+<div class="line">        thread.join();</div>
+<div class="line">        trace(<span class="stringliteral">&quot;backend destroyed&quot;</span>);</div>
+<div class="line">    }</div>
+<div class="line"> </div>
+<div class="line">  <span class="keyword">private</span>:</div>
+<div class="line">    <span class="keyword">auto</span> submit(receiver_proxy&amp; rcvr, <span class="keyword">auto</span> work) -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line">        ex::spawn(ex::starts_on(this-&gt;loop.get_scheduler(),</div>
+<div class="line">                                <a class="code hl_variable" href="namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da">ex::just</a>() | <a class="code hl_variable" href="namespacebeman_1_1execution.html#a67398f7901010156ad6b008f62fa9ba3">ex::then</a>([&amp;rcvr, work = std::move(work)]() <span class="keyword">noexcept</span> {</div>
+<div class="line">                                    work();</div>
+<div class="line">                                    rcvr.set_value();</div>
+<div class="line">                                })) |</div>
+<div class="line">                      <a class="code hl_variable" href="namespacebeman_1_1execution.html#a7e12a82c294cbf0775945930a63025d4">ex::upon_stopped</a>([&amp;rcvr]() <span class="keyword">noexcept</span> { rcvr.set_stopped(); }),</div>
+<div class="line">                  scope.get_token());</div>
+<div class="line">    }</div>
+<div class="line">    <span class="keywordtype">void</span>               run() { loop.run(); }</div>
+<div class="line">    ex::counting_scope scope;</div>
+<div class="line">    ex::run_loop       loop;</div>
+<div class="line">    std::thread        thread{[<span class="keyword">this</span>] { run(); }};</div>
+<div class="line">};</div>
+<div class="line">} <span class="comment">// namespace</span></div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">namespace </span>beman::execution::parallel_scheduler_replacement {</div>
+<div class="line"><span class="keyword">auto</span> query_parallel_scheduler_backend() -&gt; std::shared_ptr&lt;parallel_scheduler_backend&gt; {</div>
+<div class="line">    <span class="keyword">static</span> <span class="keyword">auto</span> rc{std::make_shared&lt;backend&gt;()};</div>
+<div class="line">    <span class="keywordflow">return</span> rc;</div>
+<div class="line">}</div>
+<div class="line">} <span class="comment">// namespace beman::execution::parallel_scheduler_replacement</span></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_a67398f7901010156ad6b008f62fa9ba3"><div class="ttname"><a href="namespacebeman_1_1execution.html#a67398f7901010156ad6b008f62fa9ba3">beman::execution::then</a></div><div class="ttdeci">constexpr ::beman::execution::then_t then</div><div class="ttdoc">then(sender, fun) yields a sender transforming a set_value_t(A...) completion</div><div class="ttdef"><b>Definition</b> then.hpp:285</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_a7e12a82c294cbf0775945930a63025d4"><div class="ttname"><a href="namespacebeman_1_1execution.html#a7e12a82c294cbf0775945930a63025d4">beman::execution::upon_stopped</a></div><div class="ttdeci">constexpr ::beman::execution::upon_stopped_t upon_stopped</div><div class="ttdoc">upon_stopped(sender, fun) yields a sender transforming a set_stopped_t() completion</div><div class="ttdef"><b>Definition</b> then.hpp:390</div></div>
+<div class="ttc" id="astructbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy_html"><div class="ttname"><a href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html">beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy</a></div><div class="ttdef"><b>Definition</b> parallel_scheduler_replacement.hpp:56</div></div>
+<div class="ttc" id="astructbeman_1_1execution_1_1parallel__scheduler__replacement_1_1parallel__scheduler__backend_html"><div class="ttname"><a href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1parallel__scheduler__backend.html">beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend</a></div><div class="ttdef"><b>Definition</b> parallel_scheduler_replacement.hpp:60</div></div>
+<div class="ttc" id="astructbeman_1_1execution_1_1parallel__scheduler__replacement_1_1receiver__proxy_html"><div class="ttname"><a href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1receiver__proxy.html">beman::execution::parallel_scheduler_replacement::receiver_proxy</a></div><div class="ttdef"><b>Definition</b> parallel_scheduler_replacement.hpp:32</div></div>
+</div><!-- fragment --> </details>
+</details>
+<details >
+<summary >
+<code>std::shared_ptr&lt;parallel_scheduler_backend&gt; parallel_scheduler_replacement::query_parallel_scheduler_backend()</code></summary>
+<p><a class="anchor" id="query_parallel_scheduler_backend"></a></p>
+<p>The function <code>query_parallel_scheduler_backend</code> is a replaceable function, similar to <code>::operator new</code> and <code>::operator delete</code>. It can be customized to cause <a href="#get_parallel_scheduler"><code>get_parallel_scheduler()</code></a> to return a <a href="#parallel_scheduler"><code>parallel_scheduler</code></a> which is backed by a custom backend. </p>
+</details>
+<details >
+<summary >
+<code>parallel_scheduler_replacement::receiver_proxy</code></summary>
+<p></p>
+<p><a class="anchor" id="receiver_proxy"></a> The class <code>receiver_proxy</code> defines an interface used by type-erased schedulers like <a href="#parallel_scheduler"><code>parallel_scheduler</code></a> and <a href="#task_scheduler"><code>task_scheduler</code></a> via the <a href="#parallel_scheduler_backend"><code>parallel_scheduler_backend</code></a>. It has the following members:</p>
+<dl>
+<dt><code>virtual ~receiver_proxy() = default</code> </dt>
+<dd>The class defines a <code>virtual</code> destructor. </dd>
+<dt><code>virtual void set_value() noexcept = 0</code> </dt>
+<dd>This member is used by the caller to complete successfully. </dd>
+<dt><code>virtual void set_error(std::exception_ptr ep) noexcept = 0</code> </dt>
+<dd>This member is used by the caller to complete with an error signal. The argument <code>ep</code> can be used to indicate the error.  </dd>
+<dt><code>virtual void set_stopped() noexcept = 0</code> </dt>
+<dd>This member is used by the caller to complete with a stopped signal. </dd>
+<dt><code>template &lt;typename P, typename Q&gt; std::optional&lt;P&gt; try_query(Q) const noexcept</code> </dt>
+<dd>The member <code>try_query</code> can be used to access environment properties associated with a <code>receiver_proxy</code> object: if the object supports the query <code>Q</code> with the type <code>P</code> an <code>std::optional&lt;P&gt;</code> with a corresponding value is returned. Otherwise the <code>std::optional&lt;P&gt;</code> is empty. The set of supported properties and their types is implementation defined. The only guaranteed property is <a href="#get_stop_token"><code>get_stop_token_t</code></a> with type <a href="#inplace_stop_token"><code>inplace_stop_token</code></a>.  </dd>
+</dl>
+</details>
+<ul>
+<li><span class="tt">task_scheduler</span></li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
 Helpers</h2>
 <ul>
 <li><span class="tt">apply_sender</span></li>
@@ -1057,7 +1227,7 @@ otherwise ill-formed. </li>
 <ul>
 <li><span class="tt">with_awaitable_senders</span></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
 Stop Token</h2>
 <ul>
 <li><a class="anchor" id="never_stop_token"></a></li>
@@ -1066,7 +1236,7 @@ Stop Token</h2>
 <li><span class="tt">stop_token</span></li>
 <li><span class="tt">inplace_stop_token</span></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
 Exposition Only</h2>
 <details >
 <summary >

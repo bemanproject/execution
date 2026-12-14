@@ -182,14 +182,15 @@ var NAVTREE =
           [ "Sender Adaptors", "md_docs_2overview.html#autotoc_md126", null ],
           [ "Sender Consumers", "md_docs_2overview.html#autotoc_md127", null ]
         ] ],
-        [ "Helpers", "md_docs_2overview.html#autotoc_md128", null ],
-        [ "Stop Token", "md_docs_2overview.html#autotoc_md129", null ],
-        [ "Exposition Only", "md_docs_2overview.html#autotoc_md130", null ]
+        [ "Schedulers", "md_docs_2overview.html#autotoc_md128", null ],
+        [ "Helpers", "md_docs_2overview.html#autotoc_md129", null ],
+        [ "Stop Token", "md_docs_2overview.html#autotoc_md130", null ],
+        [ "Exposition Only", "md_docs_2overview.html#autotoc_md131", null ]
       ] ]
     ] ],
     [ "Questions", "md_docs_2questions.html", null ],
     [ "resources", "md_docs_2resources.html", [
-      [ "Resources Related to <span class=\"tt\">beman::execution</span>", "md_docs_2resources.html#autotoc_md132", null ]
+      [ "Resources Related to <span class=\"tt\">beman::execution</span>", "md_docs_2resources.html#autotoc_md133", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -216,7 +217,7 @@ var NAVTREEINDEX =
 [
 "affine_8hpp_source.html",
 "md_docs_2implementation-status.html#autotoc_md27",
-"structbeman_1_1execution26_1_1with__awaitable__senders.html"
+"structbeman_1_1execution26_1_1start__t.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
