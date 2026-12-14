@@ -34,6 +34,7 @@ import beman.execution.detail.thread_pool_backend;
 #include <beman/execution.hpp>
 #include <beman/execution/detail/thread_pool_backend.hpp>
 #endif
+#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // note: unconditional!
 
 namespace {
 namespace replaceability = test_std::parallel_scheduler_replacement;

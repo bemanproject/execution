@@ -67,8 +67,6 @@ struct parallel_scheduler_backend {
         -> void = 0;
 };
 
-auto query_parallel_scheduler_backend() -> ::std::shared_ptr<parallel_scheduler_backend>;
-
 } // namespace beman::execution::parallel_scheduler_replacement
 
 // ----------------------------------------------------------------------------

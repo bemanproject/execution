@@ -3,8 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # gersemi: on
 
-add_library(${BEMAN_EXECUTION_TARGET_NAME} INTERFACE)
+add_library(${BEMAN_EXECUTION_TARGET_NAME})
 add_library(beman::execution_headers ALIAS ${BEMAN_EXECUTION_TARGET_NAME})
+target_compile_features(
+    ${BEMAN_EXECUTION_TARGET_NAME}
+    PUBLIC cxx_std_${CMAKE_CXX_STANDARD}
+)
+find_package(Threads REQUIRED)
+target_link_libraries(${BEMAN_EXECUTION_TARGET_NAME} PUBLIC Threads::Threads)
 
 target_sources(
     ${BEMAN_EXECUTION_TARGET_NAME}
@@ -250,6 +256,13 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/within.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/write_env.hpp
 )
+
+if(BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND)
+    target_sources(
+        ${BEMAN_EXECUTION_TARGET_NAME}
+        PRIVATE default_parallel_scheduler_backend.cpp
+    )
+endif()
 
 target_compile_definitions(
     ${BEMAN_EXECUTION_TARGET_NAME}
