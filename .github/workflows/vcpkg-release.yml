@@ -4,9 +4,13 @@ name: vcpkg registry release
 on:
   release:
     types: [published]
+
+permissions:
+  contents: read
+
 jobs:
   vcpkg-release:
-    uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-vcpkg-release.yml@1.7.5
+    uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-vcpkg-release.yml@1.7.6
     with:
       port_name: beman-execution
     secrets:
