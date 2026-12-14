@@ -777,7 +777,7 @@ When <code><i>sndr</i></code> completes successfully, the algorithm <code>bulk</
   <li><code>args...</code></i> are the values <code><i>sndr</i></code> completed with.
 </ol>
 
-The paramter <code><i>policy</i></code> indicates whether the invocations of <code><i>fun</i></code> can be concurrent. When <code><i>sndr</i></code> completes with <code>set_error</code> or <code>set_stopped</code>, <code>bulk</code> completes correspondingly.  
+The parameter <code><i>policy</i></code> indicates whether the invocations of <code><i>fun</i></code> can be concurrent. When <code><i>sndr</i></code> completes with <code>set_error</code> or <code>set_stopped</code>, <code>bulk</code> completes correspondingly.
 
 The default implementation of <code>bulk</code> is identical to <code>bulk_chunked</code>: it invokes <code><i>fun</i></code> without any scheduling where <code><i>sndr</i></code> completed. Schedulers may customize <code>bulk</code> to suit the needs of the scheduler.
 
