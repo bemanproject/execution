@@ -267,7 +267,7 @@ struct task_scheduler_backend_sched : task_scheduler_backend {
 };
 
 template <typename Sched, typename Alloc>
-struct task_scheduler_backend_for final: task_scheduler_backend_sched<Sched> {
+struct task_scheduler_backend_for final : task_scheduler_backend_sched<Sched> {
     using base = task_scheduler_backend_sched<Sched>;
     using typename base::just_sndr_like;
     using typename base::state_holder_base;
