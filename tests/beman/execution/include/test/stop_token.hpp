@@ -13,7 +13,6 @@ import std;
 #include <algorithm>
 #include <array>
 #include <atomic>
-#include <barrier>
 #include <cassert>
 #include <chrono>
 #include <concepts>
@@ -276,24 +275,27 @@ inline auto test::stop_callback_concurrent_registration(MakeStopSource factory) 
         auto operator()() { ++*this->calls; }
     };
 
-    constexpr int  rounds{10'000};
-    Source*        source{};
-    ::std::barrier sync{2};
-    ::std::thread  stopper([&] {
+    constexpr int          rounds{10'000};
+    ::std::atomic<Source*> pending{};
+    ::std::thread          stopper([&] {
         for (int i{}; i != rounds; ++i) {
-            sync.arrive_and_wait();
+            Source* source{};
+            while (!(source = pending.load(::std::memory_order_acquire))) {
+                ::std::this_thread::yield();
+            }
             source->request_stop();
-            sync.arrive_and_wait();
+            pending.store(nullptr, ::std::memory_order_release);
         }
     });
 
     for (int i{}; i != rounds; ++i) {
         auto current{factory()};
-        source = &current;
-        int calls{};
-        sync.arrive_and_wait();
+        int  calls{};
+        pending.store(&current, ::std::memory_order_release);
         ::test_std::stop_callback_for_t<Token, Callback> cb(current.get_token(), Callback{&calls});
-        sync.arrive_and_wait();
+        while (pending.load(::std::memory_order_acquire)) {
+            ::std::this_thread::yield();
+        }
         ASSERT(calls == 1);
     }
     stopper.join();
