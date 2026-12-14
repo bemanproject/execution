@@ -19,6 +19,9 @@ import beman.execution;
 #include <beman/execution/detail/then.hpp>
 #include <beman/execution/detail/sync_wait.hpp>
 #include <beman/execution/detail/enter_scope_sender_in.hpp>
+#include <beman/execution/detail/exit_scope_sender_of_t.hpp>
+#include <beman/execution/detail/exit_scope_sender_in.hpp>
+#include <beman/execution/detail/sender_in.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -265,7 +268,99 @@ auto test_scope_enter_completes_with_stopped() -> void {
     ASSERT(work_stopped);
 }
 
+namespace {
+/// The only receiver environment in which `conditional_exit` guarantees a non-throwing connection.
+struct exit_env {};
+
+/// An exit sender with environment-independent completion signatures whose `connect` is non-throwing only in
+/// `exit_env`.
+struct conditional_exit {
+    using sender_concept = test_std::sender_tag;
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept(std::same_as<test_std::env_of_t<Receiver>, exit_env>) {
+        return test_std::connect(test_std::just(), std::move(receiver));
+    }
+};
+
+/// An exit sender with the same connection requirements as `conditional_exit` that requires an environment to
+/// determine its completion signatures.
+struct dependent_exit : conditional_exit {
+    template <typename, typename Env>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+};
+
+/// The type of a `within` sender whose scope yields `Exit` and whose work completes immediately with no values.
+template <typename Exit>
+using within_scope = decltype(test_std::within(test_std::just(Exit{}), test_std::just()));
+
+/// True if `Sender` accepts a direct completion signature query for `Env`, without falling back to an environment-free
+/// query.
+template <typename Sender, typename Env>
+concept has_signatures_in = requires { Sender::template get_completion_signatures<Sender, Env>(); };
+
+/// Checks that an enter sender can yield an exit sender that is invalid in the enter environment and that `within`
+/// checks the exit sender in the environment where it will run.
+auto test_exit_validation() -> void {
+    // Arrange
+    using env   = test_std::env<>;
+    using scope = decltype(test_std::just(conditional_exit{}));
+
+    // Act
+    using exit         = test_std::exit_scope_sender_of_t<scope, env>;
+    using operation    = within_scope<exit>;
+    using dependent    = within_scope<dependent_exit>;
+    using with_value   = within_scope<decltype(test_std::just(1))>;
+    using with_error   = within_scope<decltype(test_std::just_error(1))>;
+    using with_stopped = within_scope<decltype(test_std::just_stopped())>;
+
+    // Assert
+    static_assert(!test_std::sender_in<with_value, env>);
+    static_assert(!test_std::sender_in<with_error, env>);
+    static_assert(!test_std::sender_in<with_stopped, env>);
+
+    static_assert(!test_std::sender_in<dependent>);
+    static_assert(test_std::sender_in<dependent, exit_env>);
+
+    static_assert(test_std::enter_scope_sender_in<scope, env>);
+    static_assert(!test_std::exit_scope_sender_in<exit, env>);
+    static_assert(test_std::exit_scope_sender_in<exit, exit_env>);
+
+    // Query the sender directly because sender_in can fall back to the environment-free overload.
+    static_assert(test_std::sender_in<operation>);
+    static_assert(!has_signatures_in<operation, env>);
+    static_assert(has_signatures_in<operation, exit_env>);
+}
+
+/// Checks that `within` runs the exit sender even when the enter operation yields a reference to an object it owns.
+auto test_exit_by_reference() -> void {
+    // Arrange
+    bool exited = false;
+    auto exit   = test_std::just() | test_std::then([&]() noexcept { exited = true; });
+    // The returned reference points into the enter operation.
+    auto scope = test_std::just() | test_std::then([exit]() noexcept -> const auto& { return exit; });
+    auto work  = test_std::just();
+
+    // Act
+    using result = test_std::exit_scope_sender_of_t<decltype(scope)>;
+    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
+
+    // Assert
+    static_assert(std::same_as<result, const decltype(exit)&>);
+    ASSERT(exited);
+}
+} // namespace
+
 TEST(exec_within) {
+    test_exit_validation();
+    test_exit_by_reference();
     static_assert(std::same_as<const test_std::within_t, decltype(test_std::within)>);
 
     test_trivial_invocation();

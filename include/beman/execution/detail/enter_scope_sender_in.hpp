@@ -26,8 +26,8 @@ namespace beman::execution {
  * Requirements:
  *   - `Sender` models `enter_scope_sender`.
  *   - `Sender` models `sender_in<Env...>`.
- *   - There is exactly one value completion signature. It has one argument whose decayed type
- *     models `exit_scope_sender_in<Env...>`.
+ *   - There is exactly one value completion signature. It has one argument whose type
+ *     models `exit_scope_sender`. The exit sender may run in a different environment.
  *   - Semantic: The above exit sender undoes the action of the enter scope sender which sent it.
  */
 template <typename Sender, typename... Env>
