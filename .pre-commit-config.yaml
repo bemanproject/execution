@@ -33,7 +33,7 @@ repos:
 
   # CMake linting and formatting
   - repo: https://github.com/BlankSpruce/gersemi-pre-commit
-    rev: 28010ddd6016e1a0f7bd232acb6536ef996ae897  # frozen: 0.29.2
+    rev: e74e5d577a68ce7c68a01cdfa4ef78c1eae55073  # frozen: 0.30.0
     hooks:
       - id: gersemi
         name: CMake linting
