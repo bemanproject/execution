@@ -124,7 +124,10 @@ struct within_t {
     template <typename Scope, typename Work, typename... Env>
         requires ::beman::execution::enter_scope_sender_in<Scope, Env...> &&
                  ::beman::execution::exit_scope_sender_in<owned_exit_t<Scope, Env...>, Env...> &&
-                 ::beman::execution::sender_in<Work, Env...>
+                 ::beman::execution::sender_in<Work, Env...> && requires {
+                     typename ::beman::execution::detail::completion_storage<
+                         ::beman::execution::completion_signatures_of_t<Work, Env...>>;
+                 }
     struct get_signatures<
         ::beman::execution::detail::basic_sender<::beman::execution::detail::within_t,
                                                  ::beman::execution::detail::product_type<Scope, Work>>,
@@ -143,10 +146,10 @@ struct within_t {
             requires ::beman::execution::detail::nothrow_connectable<Work, Env...>;
         };
 
-        /// The completion signatures of `within` combine the work completions, including setup errors, with the error
-        /// and stopped completions of `Scope`, without duplicates.
-        using type = ::beman::execution::detail::meta::unique<
-            ::beman::execution::detail::meta::combine<work_completions<Work, nothrow_setup, Env...>, scope_failures>>;
+        /// Only work completions and setup errors pass through storage. Entry failures are forwarded directly.
+        using storage = ::beman::execution::detail::completion_storage<work_completions<Work, nothrow_setup, Env...>>;
+        using type    = ::beman::execution::detail::meta::unique<
+            ::beman::execution::detail::meta::combine<typename storage::completion_signatures, scope_failures>>;
     };
 
   public:

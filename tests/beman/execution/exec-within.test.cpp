@@ -460,9 +460,100 @@ auto test_exit_by_reference() -> void {
     static_assert(std::same_as<result, const decltype(exit)&>);
     ASSERT(exited);
 }
+
+struct immovable_result {
+    immovable_result()                   = default;
+    immovable_result(immovable_result&&) = delete;
+};
+
+template <typename... Sigs>
+struct signature_only_work {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<Sigs...>{};
+    }
+};
+
+/// Checks that `within` rejects ambiguous completions and immovable values.
+auto test_work_storage_constraints() -> void {
+    // Arrange
+    using ambiguous_work = signature_only_work<test_std::set_value_t(int), test_std::set_value_t(int&&)>;
+    using immovable_work = signature_only_work<test_std::set_value_t(immovable_result)>;
+
+    // Act
+    using ambiguous = decltype(test_std::within(empty_scope(), ambiguous_work{}));
+    using immovable = decltype(test_std::within(empty_scope(), immovable_work{}));
+
+    // Assert
+    static_assert(!test_std::sender_in<ambiguous, test_std::env<>>);
+    static_assert(!test_std::sender_in<immovable, test_std::env<>>);
+}
+
+/// The object is owned by the caller and outlives asynchronous exit.
+auto test_work_by_reference() -> void {
+    // Arrange
+    immovable_result  result;
+    immovable_result* received = nullptr;
+    auto              work = test_std::just() | test_std::then([&]() noexcept -> immovable_result& { return result; });
+
+    // Act
+    auto sender      = test_std::within(empty_scope(), std::move(work));
+    using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
+    test_std::sync_wait(std::move(sender) |
+                        test_std::then([&](immovable_result& value) noexcept { received = &value; }));
+
+    // Assert
+    static_assert(std::same_as<signatures, test_std::completion_signatures<test_std::set_value_t(immovable_result&)>>);
+    ASSERT(received == &result);
+}
+
+#ifdef __cpp_exceptions
+enum class storage_failure { store_result, move_into_exit_state };
+
+/// The first move stores the result. The second moves the stored completion into the exit state.
+template <storage_failure Failure>
+struct throwing_result {
+    bool stored{false};
+    throwing_result() noexcept = default;
+    throwing_result(throwing_result&& other) : stored(true) {
+        const auto step = other.stored ? storage_failure::move_into_exit_state : storage_failure::store_result;
+        if (step == Failure)
+            throw step;
+    }
+};
+
+/// Checks that `within` exits the scope before reporting the exception thrown at the step selected by `Failure`.
+template <storage_failure Failure>
+auto test_work_storage_failure() -> void {
+    // Arrange
+    bool entered                 = false;
+    bool exited                  = false;
+    bool caught_expected_failure = false;
+    auto work = test_std::just() | test_std::then([]() noexcept { return throwing_result<Failure>{}; });
+
+    // Act
+    auto sender      = test_std::within(tracing_scope(entered, exited), std::move(work));
+    using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
+    try {
+        test_std::sync_wait(std::move(sender));
+    } catch (storage_failure failure) {
+        caught_expected_failure = failure == Failure;
+    }
+
+    // Assert
+    static_assert(std::same_as<signatures,
+                               test_std::completion_signatures<test_std::set_value_t(throwing_result<Failure>),
+                                                               test_std::set_error_t(std::exception_ptr)>>);
+    ASSERT(entered && exited);
+    ASSERT(caught_expected_failure);
+}
+#endif
 } // namespace
 
 TEST(exec_within) {
+    test_work_storage_constraints();
+    test_work_by_reference();
     test_exit_validation();
     test_exit_by_reference();
     static_assert(std::same_as<const test_std::within_t, decltype(test_std::within)>);
@@ -475,6 +566,8 @@ TEST(exec_within) {
     test_work_completes_with_error();
     test_work_completes_with_stopped();
 #ifdef __cpp_exceptions
+    test_work_storage_failure<storage_failure::store_result>();
+    test_work_storage_failure<storage_failure::move_into_exit_state>();
     test_scope_enter_completes_with_error();
     test_work_setup_failure<setup_failure::move>();
     test_work_setup_failure<setup_failure::connect>();

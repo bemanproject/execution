@@ -222,11 +222,23 @@ auto test_throw_on_move_when_completing() -> void {
 }
 #endif // __cpp_exceptions
 
+/// Checks that storage moves without throwing and advertises a storage failure exactly once.
+auto test_throw_on_move_signatures() -> void {
+    using error     = test_std::set_error_t(throw_on_move);
+    using exception = test_std::set_error_t(std::exception_ptr);
+    using expected  = test_std::completion_signatures<error, exception>;
+    using storage   = test_detail::completion_storage<test_std::completion_signatures<error>>;
+    static_assert(std::same_as<storage::completion_signatures, expected>);
+    static_assert(std::same_as<test_detail::completion_storage<expected>::completion_signatures, expected>);
+    static_assert(std::is_nothrow_move_constructible_v<storage>);
+}
+
 TEST(exec_completion_storage) {
     test_store_trivial_set_value();
     test_store_trivial_set_error();
     test_store_trivial_set_stopped();
     test_store_with_complex_signatures();
+    test_throw_on_move_signatures();
 #ifdef __cpp_exceptions
     test_throw_on_move_when_storing();
     test_throw_on_move_when_completing();
