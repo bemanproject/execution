@@ -19,6 +19,7 @@ import std;
 import beman.execution.detail.basic_sender;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.completion_signature;
+import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_storage;
 import beman.execution.detail.connect;
 import beman.execution.detail.connect_result_t;
@@ -35,6 +36,7 @@ import beman.execution.detail.meta.combine;
 import beman.execution.detail.meta.filter;
 import beman.execution.detail.meta.unique;
 import beman.execution.detail.nothrow_callable;
+import beman.execution.detail.nothrow_connectable;
 import beman.execution.detail.product_type;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.receiver;
@@ -44,11 +46,11 @@ import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.start;
-import beman.execution.detail.unreachable;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/completion_signature.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_storage.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/connect_result_t.hpp>
@@ -65,6 +67,7 @@ import beman.execution.detail.unreachable;
 #include <beman/execution/detail/meta_filter.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/nothrow_callable.hpp>
+#include <beman/execution/detail/nothrow_connectable.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/receiver.hpp>
@@ -74,7 +77,6 @@ import beman.execution.detail.unreachable;
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/start.hpp>
-#include <beman/execution/detail/unreachable.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -104,6 +106,15 @@ struct within_t {
     template <typename Signature>
     using non_value = ::std::negation<::beman::execution::detail::is_set_value<Signature>>;
 
+    /// The completions that must be saved until scope exit, including any exception raised while preparing `Work`.
+    template <typename Work, bool NothrowSetup, typename... Env>
+    using work_completions = ::std::conditional_t<
+        NothrowSetup,
+        ::beman::execution::completion_signatures_of_t<Work, Env...>,
+        ::beman::execution::detail::meta::unique<::beman::execution::detail::meta::combine<
+            ::beman::execution::completion_signatures_of_t<Work, Env...>,
+            ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::exception_ptr)>>>>;
+
     /// Yields the completion signatures of the `within` sender `Sender` in `Env...`. The nested `type` is defined only
     /// if the enter sender, the owned exit sender, and the work sender satisfy their respective requirements in
     /// `Env...`.
@@ -123,11 +134,19 @@ struct within_t {
         using scope_failures =
             ::beman::execution::detail::meta::filter<non_value,
                                                      ::beman::execution::completion_signatures_of_t<Scope, Env...>>;
-        /// The completion signatures of `within` combine all completions of `Work` with the error and stopped
-        /// completions of `Scope`, without duplicates.
+
+        /// Determines whether the setup of the work sender is nothrow, given the environment.
+        /// Without an environment we cannot rule out a throwing connection.
+        static constexpr bool nothrow_setup = requires {
+            requires sizeof...(Env) != 0;
+            requires ::std::is_nothrow_move_constructible_v<Work>;
+            requires ::beman::execution::detail::nothrow_connectable<Work, Env...>;
+        };
+
+        /// The completion signatures of `within` combine the work completions, including setup errors, with the error
+        /// and stopped completions of `Scope`, without duplicates.
         using type = ::beman::execution::detail::meta::unique<
-            ::beman::execution::detail::meta::combine<::beman::execution::completion_signatures_of_t<Work, Env...>,
-                                                      scope_failures>>;
+            ::beman::execution::detail::meta::combine<work_completions<Work, nothrow_setup, Env...>, scope_failures>>;
     };
 
   public:
@@ -243,7 +262,12 @@ struct within_t::state {
     using enter_op_t              = ::beman::execution::connect_result_t<scope_t, enter_receiver_t>;
     using work_op_t               = ::beman::execution::connect_result_t<work_t, work_receiver_t>;
     using exit_op_t               = ::beman::execution::connect_result_t<exit_scope_sender_t, exit_receiver_t>;
-    using work_completions_t      = ::beman::execution::completion_signatures_of_t<work_t, env_t>;
+
+    /// Whether setting up the work operation with its actual receiver is non-throwing.
+    static constexpr bool nothrow_setup =
+        ::std::is_nothrow_move_constructible_v<work_t> &&
+        ::beman::execution::detail::nothrow_callable<::beman::execution::connect_t, work_t, work_receiver_t>;
+    using work_completions_t = work_completions<work_t, nothrow_setup, env_t>;
 
     // Direct connection need not have queried completion signatures first.
     static_assert(::beman::execution::exit_scope_sender_in<exit_scope_sender_t, env_t>);
@@ -260,7 +284,7 @@ struct within_t::state {
     struct work_state {
         /// The operation state of the "work" async operation.
         work_op_t op;
-        /// The exit scope sender that will be executed after the "work" async operation completes successfully.
+        /// The exit sender to run after any completion of the work operation.
         exit_scope_sender_t exit_sender;
     };
 
@@ -268,7 +292,7 @@ struct within_t::state {
     struct exit_state {
         /// The operation state of the "exit" async operation.
         exit_op_t op;
-        /// The completion signals produced by "work" operation, which will be used to complete our operation.
+        /// The work completion or setup error to deliver once the scope has been exited.
         ::beman::execution::detail::completion_storage<work_completions_t> work_completion;
     };
 
@@ -303,25 +327,20 @@ struct within_t::state {
     void on_enter_set_value(::beman::execution::exit_scope_sender_of_t<scope_t, env_t>&& result) noexcept {
         exit_scope_sender_t exit_sender(::std::forward<decltype(result)>(result));
 
-        constexpr auto nothrow =
-            ::beman::execution::detail::nothrow_callable<::beman::execution::connect_t, work_t, work_receiver_t>;
-
         const auto p = std::get_if<enter_state>(&state_);
         assert(p);
         BEMAN_EXECUTION_TRY {
-            auto  work_sender = ::std::move(p->work);
-            auto& new_state =
-                this->state_.template emplace<work_state>(::beman::execution::detail::elide([&]() noexcept {
-                    return work_state{::beman::execution::connect(::std::move(work_sender), work_receiver_t{{*this}}),
-                                      ::std::move(exit_sender)};
-                }));
+            auto work_sender = ::std::move(p->work);
+            // Connect first so the exit sender remains available if connection throws.
+            auto& new_state = this->state_.template emplace<work_state>(::beman::execution::detail::elide([&]() {
+                return work_state{::beman::execution::connect(::std::move(work_sender), work_receiver_t{{*this}}),
+                                  ::std::move(exit_sender)};
+            }));
             ::beman::execution::start(new_state.op);
         }
         BEMAN_EXECUTION_CATCH(...) {
-            if constexpr (nothrow) {
-                ::beman::execution::detail::unreachable();
-            } else {
-                ::beman::execution::set_error(::std::move(this->receiver), ::std::current_exception());
+            if constexpr (!nothrow_setup) {
+                start_exit(::std::move(exit_sender), ::beman::execution::set_error_t{}, ::std::current_exception());
             }
         }
     }
@@ -340,11 +359,17 @@ struct within_t::state {
     void on_work_completion(Tag t, Args&&... args) noexcept {
         const auto p = std::get_if<work_state>(&state_);
         assert(p);
+        start_exit(::std::move(p->exit_sender), t, ::std::forward<Args>(args)...);
+    }
 
+    /// Saves the work completion or setup error and starts scope exit. The downstream receiver is completed only when
+    /// exit finishes.
+    template <typename Tag, typename... Args>
+    void start_exit(exit_scope_sender_t&& exit, Tag t, Args&&... args) noexcept {
         // Put the args in the completion storage, before destroying the operation state.
         ::beman::execution::detail::completion_storage<work_completions_t> completion;
         completion.store(t, ::std::forward<Args>(args)...);
-        auto exit_sender = ::std::move(p->exit_sender);
+        auto exit_sender = ::std::move(exit);
         // Replace the state as we transition to "exit" state.
         auto& new_state = this->state_.template emplace<exit_state>(::beman::execution::detail::elide([&]() noexcept {
             return exit_state{::beman::execution::connect(::std::move(exit_sender), exit_receiver_t{{*this}}),
@@ -379,8 +404,9 @@ using within_t = ::beman::execution::detail::within_t;
  * The `within` sender adaptor takes two senders: a scope sender and a work sender. It runs the work sender within the
  * context of the scope.
  *
- * Usually forwards the completion of the work sender, but may also complete with an error or stopped signal if the
- * scope sender completes with an error or is stopped.
+ * If scope entry fails or is stopped, `within` forwards that completion immediately. Once the scope is entered,
+ * `within` exits it before forwarding the work completion or reporting an exception thrown while moving or connecting
+ * the work sender.
  */
 inline constexpr ::beman::execution::within_t within{};
 
