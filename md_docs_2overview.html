@@ -802,8 +802,7 @@ Sender Adaptors</h3>
 <li>
 <code>args...</code> are the values <code><em>sndr</em></code> completed with. </li>
 </ol>
-<p>The paramter <code><em>policy</em></code> indicates whether the invocations of <code><em>fun</em></code> can be concurrent. When <code><em>sndr</em></code> completes with <code>set_error</code> or <code>set_stopped</code>, <code>bulk</code> completes correspondingly. <br  />
-</p>
+<p>The parameter <code><em>policy</em></code> indicates whether the invocations of <code><em>fun</em></code> can be concurrent. When <code><em>sndr</em></code> completes with <code>set_error</code> or <code>set_stopped</code>, <code>bulk</code> completes correspondingly.</p>
 <p>The default implementation of <code>bulk</code> is identical to <code>bulk_chunked</code>: it invokes <code><em>fun</em></code> without any scheduling where <code><em>sndr</em></code> completed. Schedulers may customize <code>bulk</code> to suit the needs of the scheduler.</p>
 <p><b>Completions</b> </p><ul>
 <li>
