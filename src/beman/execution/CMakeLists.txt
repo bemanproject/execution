@@ -237,6 +237,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/try_query.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/type_id.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/type_list.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unit.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unspecified_promise.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unstoppable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unstoppable_scheduler.hpp
@@ -484,6 +485,7 @@ if(BEMAN_USE_MODULES)
                     try_query.cppm
                     type_id.cppm
                     type_list.cppm
+                    unit.cppm
                     unspecified_promise.cppm
                     unstoppable.cppm
                     unstoppable_scheduler.cppm

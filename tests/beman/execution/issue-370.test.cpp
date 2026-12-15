@@ -8,14 +8,13 @@ import std;
 #else
 #include <coroutine>
 #include <memory>
+#include <utility>
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 #else
 #include <beman/execution.hpp>
 #endif
-
-namespace ex = beman::execution;
 
 namespace {
 struct noop {
@@ -33,7 +32,7 @@ struct test_stop_source {
         std::shared_ptr<int>  value;
     };
 
-    test_stop_source() : value(std::make_unique<int>(67)) {}
+    test_stop_source() : value(std::make_shared<int>(67)) {}
 
     test_stop_source(const test_stop_source&) = delete;
 
@@ -50,7 +49,7 @@ struct test_stop_source {
     std::shared_ptr<int> value;
 };
 
-static_assert(ex::unstoppable_token<test_stop_source::token>);
+static_assert(test_std::unstoppable_token<test_stop_source::token>);
 
 template <typename Fn>
 class scope_guard {
@@ -71,22 +70,22 @@ struct test_env {
     using stop_source_type = test_stop_source;
 };
 
-auto test_dangling_stop_token() -> ex::task<void, test_env> {
-    auto        stop_token = co_await ex::read_env(ex::get_stop_token);
+auto test_dangling_stop_token() -> test_std::task<void, test_env> {
+    auto        stop_token = co_await test_std::read_env(test_std::get_stop_token);
     scope_guard guard{[stop_token]() noexcept { ASSERT(*stop_token.value == 67); }};
-    co_await ex::just_stopped(); // ensure that `guard` is in the coroutine-state.
+    co_await test_std::just_stopped(); // ensure that `guard` is in the coroutine-state.
 }
 
 struct no_affinity {
-    using start_scheduler_type = ex::inline_scheduler;
+    using start_scheduler_type = test_std::inline_scheduler;
 };
 
-auto nested() -> ex::task<void, no_affinity> { co_await test_dangling_stop_token(); }
+auto nested() -> test_std::task<void, no_affinity> { co_await test_dangling_stop_token(); }
 } // namespace
 
 int main() {
-    auto result = ex::sync_wait(test_dangling_stop_token());
+    auto result = test_std::sync_wait(test_dangling_stop_token());
     ASSERT(!result.has_value());
-    result = ex::sync_wait(nested());
+    result = test_std::sync_wait(nested());
     ASSERT(!result.has_value());
 }

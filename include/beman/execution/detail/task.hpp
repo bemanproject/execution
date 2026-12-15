@@ -62,6 +62,7 @@ import beman.execution.detail.sub_visit;
 import beman.execution.detail.task_scheduler;
 import beman.execution.detail.type_list;
 import beman.execution.detail.with_error;
+import beman.execution.detail.unit;
 import beman.execution.detail.unreachable;
 import beman.execution.detail.value_signature;
 #else
@@ -104,6 +105,7 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/task_scheduler.hpp>
 #include <beman/execution/detail/type_list.hpp>
 #include <beman/execution/detail/with_error.hpp>
+#include <beman/execution/detail/unit.hpp>
 #include <beman/execution/detail/unreachable.hpp>
 #include <beman/execution/detail/value_signature.hpp>
 #endif
@@ -314,12 +316,10 @@ struct stop_source_of<Context> {
 template <typename Context>
 using stop_source_of_t = typename stop_source_of<Context>::type;
 
-struct void_type {};
-
 template <typename Value, typename... Errors>
 class async_result {
   private:
-    using no_void    = ::std::conditional_t<::std::same_as<Value, void>, void_type, Value>;
+    using no_void    = ::std::conditional_t<::std::same_as<Value, void>, ::beman::execution::detail::unit, Value>;
     using value_type = ::std::conditional_t<::std::is_lvalue_reference_v<Value>,
                                             ::std::reference_wrapper<::std::remove_reference_t<no_void>>,
                                             no_void>;
@@ -438,7 +438,7 @@ template <typename Environment, typename RcvrEnv>
 struct env_holder {
     using own_env_t = typename own_env<Environment, RcvrEnv>::type;
 
-    static auto make_own_env(const RcvrEnv& rcvr_env) noexcept -> own_env_t {
+    static auto make_own_env(const RcvrEnv& rcvr_env) -> own_env_t {
         if constexpr (::std::constructible_from<own_env_t, const RcvrEnv&>) {
             return own_env_t(rcvr_env);
         } else {
@@ -446,7 +446,7 @@ struct env_holder {
         }
     }
 
-    static auto make_environment(const RcvrEnv& rcvr_env, const own_env_t& own_env) noexcept -> Environment {
+    static auto make_environment(const RcvrEnv& rcvr_env, const own_env_t& own_env) -> Environment {
         if constexpr (::std::constructible_from<Environment, const own_env_t&>) {
             return Environment(own_env);
         } else if constexpr (::std::constructible_from<Environment, const RcvrEnv&>) {
@@ -456,7 +456,7 @@ struct env_holder {
         }
     }
 
-    explicit env_holder(const RcvrEnv& rcvr_env) noexcept
+    explicit env_holder(const RcvrEnv& rcvr_env)
         : own_env(env_holder::make_own_env(rcvr_env)), environment(env_holder::make_environment(rcvr_env, own_env)) {}
 
     own_env_t   own_env;
@@ -699,7 +699,7 @@ class promise_base {
 template <typename Environment>
 class promise_base<void, Environment> {
   public:
-    auto return_void() -> void { this->get_state()->set_value(void_type{}); }
+    auto return_void() -> void { this->get_state()->set_value(::beman::execution::detail::unit{}); }
 
   public:
     auto set_state(state_base<void, Environment>* s) noexcept -> void { this->state_ = s; }
