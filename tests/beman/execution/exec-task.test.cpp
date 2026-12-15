@@ -34,6 +34,7 @@ import beman.execution.detail.simple_allocator;
 // ----------------------------------------------------------------------------
 
 namespace {
+auto noop_task() -> test_std::task<> { co_return; }
 
 auto value_task(bool& started) -> test_std::task<int> {
     started = true;
@@ -151,6 +152,10 @@ auto stop_token_task() -> test_std::task<bool> {
 
 struct no_error_env {
     using error_types = test_std::completion_signatures<>;
+};
+
+struct no_affinity {
+    using start_scheduler_type = test_std::inline_scheduler;
 };
 
 auto test_task_interface() -> void {
@@ -280,6 +285,8 @@ auto test_task_scheduler_affinity() -> void {
             using start_scheduler_type = counting_scheduler;
         };
 
+        static auto inline_task = []() -> test_std::task<void, no_affinity> { co_return; };
+
         auto tsk = [&]() -> test_std::task<void, env> {
             auto sch = co_await test_std::read_env(test_std::get_start_scheduler);
             co_await test_std::just();
@@ -303,6 +310,10 @@ auto test_task_scheduler_affinity() -> void {
             ASSERT(sch.count() == 4uz);
             co_await test_std::bulk(test_std::just(), test_std::par, 1uz, [](std::size_t) {});
             ASSERT(sch.count() == 4uz);
+            co_await inline_task();
+            ASSERT(sch.count() == 5uz);
+            co_await std::invoke([]() -> test_std::task<void, env> { co_return; });
+            ASSERT(sch.count() == 5uz);
         };
         test_std::sync_wait(tsk());
     }
@@ -416,6 +427,8 @@ auto test_task_propagates_stop_token() -> void {
 }
 
 auto test_lifetimes() -> void {
+    test::lifetime(noop_task());
+    test::lifetime([]() -> test_std::task<> { co_await noop_task(); }());
     test::lifetime([]() -> test_std::task<> { co_return; }());
     test::lifetime([]() -> test_std::task<> { co_await test_std::just(); }());
     test::lifetime([]() -> test_std::task<> { co_await test_std::just_stopped(); }());

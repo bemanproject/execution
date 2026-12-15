@@ -111,6 +111,10 @@ import beman.execution.detail.value_signature;
 #endif
 
 // ----------------------------------------------------------------------------
+namespace beman::execution {
+template <typename Value = void, typename Environment = ::beman::execution::env<>>
+class task;
+}
 
 namespace beman::execution::detail::task {
 template <typename Promise>
@@ -750,6 +754,12 @@ class promise_type : public ::beman::execution::detail::task::promise_base<Value
         }
     }
 
+    template <typename U, typename OtherEnvironment>
+        requires ::std::same_as<start_scheduler_of_t<OtherEnvironment>, scheduler_type>
+    auto await_transform(::beman::execution::task<U, OtherEnvironment> other) {
+        return ::beman::execution::as_awaitable(::std::move(other), *this);
+    }
+
     template <typename E>
     auto yield_value(::beman::execution::with_error<E> with) noexcept
         -> ::beman::execution::detail::task::final_awaiter {
@@ -778,7 +788,7 @@ class promise_type : public ::beman::execution::detail::task::promise_base<Value
 } // namespace beman::execution::detail::task
 
 namespace beman::execution {
-template <typename Value = void, typename Environment = ::beman::execution::env<>>
+template <typename Value, typename Environment>
 class task {
     static_assert(::std::same_as<Value, void> || ::std::is_lvalue_reference_v<Value> ||
                       (::std::same_as<::std::remove_cv_t<Value>, Value> && ::std::is_object_v<Value> &&
