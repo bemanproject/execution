@@ -87,13 +87,10 @@ namespace beman::execution::detail {
 struct within_t {
     /// Creates a sender that runs `work` within the scope of `scope`.
     template <::beman::execution::enter_scope_sender Scope, ::beman::execution::sender Work>
-    auto operator()(Scope&& scope, Work&& work) const
-        noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Scope>, Scope> &&
-                 ::std::is_nothrow_constructible_v<::std::remove_cvref_t<Work>, Work>) {
+    auto operator()(Scope&& scope, Work&& work) const noexcept(noexcept(::beman::execution::detail::make_sender(
+        *this, ::beman::execution::detail::product_type{::std::forward<Scope>(scope), ::std::forward<Work>(work)}))) {
         return ::beman::execution::detail::make_sender(
-            *this,
-            ::beman::execution::detail::product_type{::std::forward<decltype(scope)>(scope),
-                                                     ::std::forward<decltype(work)>(work)});
+            *this, ::beman::execution::detail::product_type{::std::forward<Scope>(scope), ::std::forward<Work>(work)});
     }
 
   private:

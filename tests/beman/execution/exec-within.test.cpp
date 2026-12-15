@@ -289,16 +289,17 @@ namespace {
 /// The step that fails while preparing to run the work sender after scope entry.
 enum class setup_failure { move, connect };
 
-/// A work sender that throws only at the selected step after the scope has been entered.
+/// A work sender that throws at the selected step when the failure flag is set.
 template <setup_failure Failure>
 struct failing_work {
     using sender_concept = test_std::sender_tag;
-    bool& entered;
+    bool& fail;
 
-    explicit failing_work(bool& scope_entered) noexcept : entered(scope_entered) {}
-    failing_work(failing_work&& other) noexcept(Failure != setup_failure::move) : entered(other.entered) {
+    explicit failing_work(bool& flag) noexcept : fail(flag) {}
+    failing_work(const failing_work&) noexcept = default;
+    failing_work(failing_work&& other) noexcept(Failure != setup_failure::move) : fail(other.fail) {
         if constexpr (Failure == setup_failure::move) {
-            if (entered)
+            if (fail)
                 throw setup_failure::move;
         }
     }
@@ -311,12 +312,31 @@ struct failing_work {
     template <typename Receiver>
     auto connect(Receiver receiver) && noexcept(Failure != setup_failure::connect) {
         if constexpr (Failure == setup_failure::connect) {
-            if (entered)
+            if (fail)
                 throw setup_failure::connect;
         }
         return test_std::connect(test_std::just(), std::move(receiver));
     }
 };
+
+/// Copying the lvalue into the data is non-throwing, but moving that data into the sender can throw.
+auto test_within_construction_failure() -> void {
+    // Arrange
+    auto                              scope  = empty_scope();
+    auto                              simple = test_std::just();
+    bool                              fail   = true;
+    failing_work<setup_failure::move> work{fail};
+
+    // Act & assert
+    static_assert(noexcept(test_std::within(scope, simple)));
+    static_assert(!noexcept(test_std::within(scope, work)));
+    try {
+        (void)test_std::within(scope, work);
+        ASSERT(!"Expected sender construction to throw");
+    } catch (setup_failure failure) {
+        ASSERT(failure == setup_failure::move);
+    }
+}
 
 /// Accepts the work setup error exactly once, after the exit sender has run.
 struct setup_error_receiver {
@@ -630,6 +650,7 @@ TEST(exec_within) {
 #ifdef __cpp_exceptions
     test_work_storage_failure<storage_failure::store_result>();
     test_work_storage_failure<storage_failure::move_into_exit_state>();
+    test_within_construction_failure();
     test_initial_connect_noexcept();
     test_initial_connect_failure();
     test_scope_enter_completes_with_error();
