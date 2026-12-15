@@ -94,6 +94,7 @@ list(
     issue-186.test
     issue-252.test
     issue-313.test
+    issue-370.test
     meta-combine.test
     meta-contains.test
     meta-filter.test
