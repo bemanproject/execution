@@ -332,6 +332,68 @@ struct setup_error_receiver {
     }
 };
 
+/// An enter sender that fails synchronously before an operation can be started.
+struct failing_scope {
+    using sender_concept = test_std::sender_tag;
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(decltype(test_std::just()))>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && -> decltype(test_std::connect(empty_scope(), std::move(receiver))) {
+        throw setup_failure::connect;
+    }
+};
+
+/// Initial connection is non-throwing only if both connecting the scope and storing the work sender are.
+auto test_initial_connect_noexcept() -> void {
+    // Arrange
+    bool               fail          = false;
+    auto               simple        = test_std::within(empty_scope(), test_std::just());
+    auto               scope_failure = test_std::within(failing_scope{}, test_std::just());
+    auto               move_failure  = test_std::within(empty_scope(), failing_work<setup_failure::move>{fail});
+    auto               later_failure = test_std::within(empty_scope(), failing_work<setup_failure::connect>{fail});
+    int                exits         = 0;
+    std::exception_ptr error;
+
+    // Act & assert
+    static_assert(noexcept(test_std::connect(std::move(simple), setup_error_receiver{exits, error})));
+    static_assert(!noexcept(test_std::connect(std::move(scope_failure), setup_error_receiver{exits, error})));
+    static_assert(!noexcept(std::move(move_failure).connect(setup_error_receiver{exits, error})));
+    static_assert(noexcept(test_std::connect(std::move(later_failure), setup_error_receiver{exits, error})));
+}
+
+/// Before start, both failures propagate to the caller of connect without completing the receiver.
+auto test_initial_connect_failure() -> void {
+    // Arrange
+    bool fail          = false;
+    bool entered       = false;
+    bool exited        = false;
+    auto scope_failure = test_std::within(failing_scope{}, test_std::just());
+    auto move_failure  = test_std::within(tracing_scope(entered, exited), failing_work<setup_failure::move>{fail});
+    int  exits         = 0;
+    std::exception_ptr error;
+
+    // Act
+    fail       = true;
+    auto check = [&](auto& sender, setup_failure expected) {
+        try {
+            // Bypass transform_sender so the work sender first moves when within constructs its state.
+            (void)std::move(sender).connect(setup_error_receiver{exits, error});
+            ASSERT(!"Expected connect to throw");
+        } catch (setup_failure failure) {
+            ASSERT(failure == expected);
+        }
+    };
+    check(scope_failure, setup_failure::connect);
+    check(move_failure, setup_failure::move);
+
+    // Assert
+    ASSERT(!entered && !exited && !error);
+}
+
 /// Checks that a failure to move or connect the work sender is reported only after asynchronous scope exit.
 template <setup_failure Failure>
 auto test_work_setup_failure() -> void {
@@ -568,6 +630,8 @@ TEST(exec_within) {
 #ifdef __cpp_exceptions
     test_work_storage_failure<storage_failure::store_result>();
     test_work_storage_failure<storage_failure::move_into_exit_state>();
+    test_initial_connect_noexcept();
+    test_initial_connect_failure();
     test_scope_enter_completes_with_error();
     test_work_setup_failure<setup_failure::move>();
     test_work_setup_failure<setup_failure::connect>();

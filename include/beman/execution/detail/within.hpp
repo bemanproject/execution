@@ -169,15 +169,20 @@ struct within_t {
     struct impls_for : ::beman::execution::detail::default_impls {
         struct get_state_impl {
 
-            template <typename Receiver>
-            auto operator()(auto&& sender, Receiver&& receiver) const noexcept(false) {
-                auto&& data = ::std::forward<decltype(sender)>(sender).template get<1>();
-                return ::beman::execution::detail::within_t::state<
-                    decltype(::std::forward<decltype(data)>(data).template get<0>()),
-                    decltype(::std::forward<decltype(data)>(data).template get<1>()),
-                    Receiver>(::std::forward<decltype(data)>(data).template get<0>(),
-                              ::std::forward<decltype(data)>(data).template get<1>(),
-                              std::forward<Receiver>(receiver));
+            /// The state that manages scope entry, work, and scope exit for a `within` sender `Sender` connected to
+            /// `Receiver`.
+            template <typename Sender, typename Receiver>
+            using state_t = state<decltype(::std::declval<Sender>().template get<1>().template get<0>()),
+                                  decltype(::std::declval<Sender>().template get<1>().template get<1>()),
+                                  Receiver>;
+
+            template <typename Sender, typename Receiver>
+            auto operator()(Sender&& sender, Receiver& receiver) const
+                noexcept(state_t<Sender, Receiver>::nothrow_connect) {
+                auto&& data = ::std::forward<Sender>(sender).template get<1>();
+                return state_t<Sender, Receiver>(::std::forward<decltype(data)>(data).template get<0>(),
+                                                 ::std::forward<decltype(data)>(data).template get<1>(),
+                                                 receiver);
             }
         };
         static constexpr auto get_state{get_state_impl{}};
@@ -255,14 +260,13 @@ template <::beman::execution::enter_scope_sender Scope,
 struct within_t::state {
     using operation_state_concept = ::beman::execution::operation_state_tag;
     using self_t                  = state<Scope, Work, Receiver>;
-    using scope_t                 = ::std::remove_cvref_t<Scope>;
     using work_t                  = ::std::remove_cvref_t<Work>;
     using env_t                   = ::beman::execution::env_of_t<Receiver>;
-    using exit_scope_sender_t     = owned_exit_t<scope_t, env_t>;
+    using exit_scope_sender_t     = owned_exit_t<Scope, env_t>;
     using enter_receiver_t        = ::beman::execution::detail::within_enter_receiver<self_t, env_t>;
     using work_receiver_t         = ::beman::execution::detail::within_work_receiver<self_t, env_t>;
     using exit_receiver_t         = ::beman::execution::detail::within_exit_receiver<self_t, env_t>;
-    using enter_op_t              = ::beman::execution::connect_result_t<scope_t, enter_receiver_t>;
+    using enter_op_t              = ::beman::execution::connect_result_t<Scope, enter_receiver_t>;
     using work_op_t               = ::beman::execution::connect_result_t<work_t, work_receiver_t>;
     using exit_op_t               = ::beman::execution::connect_result_t<exit_scope_sender_t, exit_receiver_t>;
 
@@ -299,20 +303,22 @@ struct within_t::state {
         ::beman::execution::detail::completion_storage<work_completions_t> work_completion;
     };
 
-    /// The final receiver of this operation.
-    ::std::remove_cvref_t<Receiver> receiver;
+    /// The final receiver of this operation; reference in the enclosing `basic_state`.
+    Receiver& receiver;
     /// The state needed in various stages of our operation.
     std::variant<enter_state, work_state, exit_state> state_;
 
-    /// Constructs `*this` from given arguments.
-    template <::beman::execution::sender S, ::beman::execution::sender W>
-    state(S&& scope, W&& work, Receiver&& r)
-        : receiver(std::forward<Receiver>(r)),
-          state_(std::in_place_type<enter_state>, ::beman::execution::detail::elide([&]() noexcept {
-                     return enter_state{
-                         ::beman::execution::connect(::std::forward<S>(scope), enter_receiver_t{{*this}}),
-                         ::std::forward<W>(work)};
-                 })) {}
+    /// Before entry, failures to connect the scope or store the work sender propagate directly from connect.
+    static constexpr bool nothrow_connect =
+        ::std::is_nothrow_constructible_v<work_t, Work> &&
+        ::beman::execution::detail::nothrow_callable<::beman::execution::connect_t, Scope, enter_receiver_t>;
+
+    state(Scope&& scope, Work&& work, Receiver& r) noexcept(nothrow_connect)
+        : receiver(r), state_(std::in_place_type<enter_state>, ::beman::execution::detail::elide([&]() {
+                                  return enter_state{::beman::execution::connect(::std::forward<Scope>(scope),
+                                                                                 enter_receiver_t{{*this}}),
+                                                     ::std::forward<Work>(work)};
+                              })) {}
 
     /// Starts the `within` async operation represented by `*this`.
     auto start() noexcept -> void {
@@ -327,7 +333,7 @@ struct within_t::state {
 
     /// Called when the enter scope sender completes successfully with `result`. Takes ownership of the exit sender
     /// before replacing the enter state, since `result` may refer to an object in that state.
-    void on_enter_set_value(::beman::execution::exit_scope_sender_of_t<scope_t, env_t>&& result) noexcept {
+    void on_enter_set_value(::beman::execution::exit_scope_sender_of_t<Scope, env_t>&& result) noexcept {
         exit_scope_sender_t exit_sender(::std::forward<decltype(result)>(result));
 
         const auto p = std::get_if<enter_state>(&state_);
