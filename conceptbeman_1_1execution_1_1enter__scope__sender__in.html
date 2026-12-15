@@ -104,17 +104,17 @@ $(function(){initNavTree('conceptbeman_1_1execution_1_1enter__scope__sender__in.
 
 <p><code>#include &lt;<a class="el" href="execution_8hpp_source.html">beman/execution.hpp</a>&gt;</code></p>
 <h2 id="header-conceptdef" class="groupheader">Concept definition</h2>
-<div class="fragment"><div class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sender, <span class="keyword">typename</span> Env ::beman::execution::env&lt;&gt;&gt;</div>
+<div class="fragment"><div class="line"><span class="keyword">template</span>&lt;<span class="keyword">typename</span> Sender, <span class="keyword">typename</span>... Env&gt;</div>
 <div class="line"><span class="keyword">concept </span><a class="code hl_concept" href="conceptbeman_1_1execution_1_1enter__scope__sender__in.html">beman::execution::enter_scope_sender_in</a> = </div>
-<div class="line">    ::beman::execution::enter_scope_sender&lt;Sender&gt; &amp;&amp; ::beman::execution::sender_in&lt;Sender, Env&gt; &amp;&amp;</div>
-<div class="line">    <span class="keyword">requires</span> { typename ::beman::execution::exit_scope_sender_of_t&lt;Sender, Env&gt;; }</div>
-<div class="ttc" id="aconceptbeman_1_1execution_1_1enter__scope__sender__in_html"><div class="ttname"><a href="conceptbeman_1_1execution_1_1enter__scope__sender__in.html">beman::execution::enter_scope_sender_in</a></div><div class="ttdoc">An enter scope sender that can operate in the environment Env....</div><div class="ttdef"><b>Definition</b> enter_scope_sender_in.hpp:36</div></div>
+<div class="line">    ::beman::execution::enter_scope_sender&lt;Sender&gt; &amp;&amp; ::beman::execution::sender_in&lt;Sender, Env...&gt; &amp;&amp;</div>
+<div class="line">    <span class="keyword">requires</span> { typename ::beman::execution::exit_scope_sender_of_t&lt;Sender, Env...&gt;; }</div>
+<div class="ttc" id="aconceptbeman_1_1execution_1_1enter__scope__sender__in_html"><div class="ttname"><a href="conceptbeman_1_1execution_1_1enter__scope__sender__in.html">beman::execution::enter_scope_sender_in</a></div><div class="ttdoc">An enter scope sender that can operate in the environment Env....</div><div class="ttdef"><b>Definition</b> enter_scope_sender_in.hpp:34</div></div>
 </div><!-- fragment --><a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>An enter scope sender that can operate in the environment <span class="tt">Env...</span>. </p>
 <p>Requirements:</p><ul>
 <li><span class="tt">Sender</span> models <span class="tt">enter_scope_sender</span>.</li>
 <li><span class="tt">Sender</span> models <span class="tt">sender_in&lt;Env...&gt;</span>.</li>
-<li>The completion signatures contains exactly one value completion signature, that completion signature is unary, and the type of the value models <span class="tt">exit_sender_in&lt;Env...&gt;</span>.</li>
+<li>There is exactly one value completion signature. It has one argument whose type models <span class="tt">exit_scope_sender</span>. The exit sender may run in a different environment.</li>
 <li>Semantic: The above exit sender undoes the action of the enter scope sender which sent it. </li>
 </ul>
 </div></div><!-- contents -->

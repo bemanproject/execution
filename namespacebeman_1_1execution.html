@@ -218,9 +218,9 @@ template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a8cdccf9a603f5ec0575210a328d5b55a" id="r_a8cdccf9a603f5ec0575210a328d5b55a"><td class="memTemplParams" colspan="2">template&lt;typename Sender, typename Env = ::beman::execution::env&lt;&gt;, template&lt; typename... &gt; class Variant = ::beman::execution::detail::variant_or_empty&gt; </td></tr>
 <tr class="memitem:a8cdccf9a603f5ec0575210a328d5b55a template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cdccf9a603f5ec0575210a328d5b55a">error_types_of_t</a></td></tr>
 <tr class="memdesc:a8cdccf9a603f5ec0575210a328d5b55a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type alias to get error types for a sender.  <br /></td></tr>
-<tr class="memitem:a92d88b28076ebecbb072a1bbcff2a4c8" id="r_a92d88b28076ebecbb072a1bbcff2a4c8"><td class="memTemplParams" colspan="2">template&lt;::beman::execution::enter_scope_sender Sender, typename Env = ::beman::execution::env&lt;&gt;&gt; </td></tr>
-<tr class="memitem:a92d88b28076ebecbb072a1bbcff2a4c8 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92d88b28076ebecbb072a1bbcff2a4c8">exit_scope_sender_of_t</a> = ::beman::execution::detail::single_sender_value_type&lt;Sender, Env&gt;</td></tr>
-<tr class="memdesc:a92d88b28076ebecbb072a1bbcff2a4c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents the type of exit scope sender which an asynchronous operation formed from <span class="tt">Sender</span> in <span class="tt">Env...</span> yield on completion.  <br /></td></tr>
+<tr class="memitem:ac73ec60d8d56af907b3516035bee38b5" id="r_ac73ec60d8d56af907b3516035bee38b5"><td class="memTemplParams" colspan="2">template&lt;::beman::execution::enter_scope_sender Sender, typename... Env&gt; </td></tr>
+<tr class="memitem:ac73ec60d8d56af907b3516035bee38b5 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac73ec60d8d56af907b3516035bee38b5">exit_scope_sender_of_t</a> = ::beman::execution::detail::extracted_exit_sender_t&lt;Sender, Env...&gt;</td></tr>
+<tr class="memdesc:ac73ec60d8d56af907b3516035bee38b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of the exit sender produced by <span class="tt">Sender</span>.  <br /></td></tr>
 <tr class="memitem:aa2f2b41dae99fb516d082ff34d7cd0bb" id="r_aa2f2b41dae99fb516d082ff34d7cd0bb"><td class="memItemLeft" align="right" valign="top"><a id="aa2f2b41dae99fb516d082ff34d7cd0bb" name="aa2f2b41dae99fb516d082ff34d7cd0bb"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>forwarding_query_t</b> = beman::execution::detail::forwarding_query_t</td></tr>
 <tr class="memdesc:aa2f2b41dae99fb516d082ff34d7cd0bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type of the forwarding_query customization point object. <br /></td></tr>
@@ -512,22 +512,22 @@ template&lt;typename Sender, typename Env = ::beman::execution::env&lt;&gt;, tem
 
 </div>
 </div>
-<a id="a92d88b28076ebecbb072a1bbcff2a4c8" name="a92d88b28076ebecbb072a1bbcff2a4c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a92d88b28076ebecbb072a1bbcff2a4c8">&#9670;&#160;</a></span>exit_scope_sender_of_t</h2>
+<a id="ac73ec60d8d56af907b3516035bee38b5" name="ac73ec60d8d56af907b3516035bee38b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac73ec60d8d56af907b3516035bee38b5">&#9670;&#160;</a></span>exit_scope_sender_of_t</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;::beman::execution::enter_scope_sender Sender, typename Env = ::beman::execution::env&lt;&gt;&gt; </div>
+template&lt;::beman::execution::enter_scope_sender Sender, typename... Env&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a92d88b28076ebecbb072a1bbcff2a4c8">beman::execution::exit_scope_sender_of_t</a> = ::beman::execution::detail::single_sender_value_type&lt;Sender, Env&gt;</td>
+          <td class="memname">using <a class="el" href="#ac73ec60d8d56af907b3516035bee38b5">beman::execution::exit_scope_sender_of_t</a> = ::beman::execution::detail::extracted_exit_sender_t&lt;Sender, Env...&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Represents the type of exit scope sender which an asynchronous operation formed from <span class="tt">Sender</span> in <span class="tt">Env...</span> yield on completion. </p>
-<p>This looks at the completion signatures of <span class="tt">Sender</span> in <span class="tt">Env...</span> and finds the unique value completion signature. If there is no value completion signature, or if there are two or more value completion signatures, this type is not defined. </p>
+<p>The type of the exit sender produced by <span class="tt">Sender</span>. </p>
+<p>Omitting the environment requires non-dependent completion signatures. The sole value completion must be unary and its argument type must model <span class="tt"><a class="el" href="conceptbeman_1_1execution_1_1exit__scope__sender.html" title="A sender that does not throw when decay-copied or moved.">exit_scope_sender</a></span>. The algorithm that runs the exit sender checks it in the exit environment. </p>
 
 </div>
 </div>
@@ -1045,7 +1045,7 @@ int main() {
 
 <p><span class="tt"><a class="el" href="#ad5c9cd091150876239546a8151d108b4" title="within is a sender adaptor that runs a work sender within the scope of a scope sender.">within</a></span> is a sender adaptor that runs a work sender within the scope of a scope sender. </p>
 <p>The <span class="tt"><a class="el" href="#ad5c9cd091150876239546a8151d108b4" title="within is a sender adaptor that runs a work sender within the scope of a scope sender.">within</a></span> sender adaptor takes two senders: a scope sender and a work sender. It runs the work sender within the context of the scope.</p>
-<p>Usually forwards the completion of the work sender, but may also complete with an error or stopped signal if the scope sender completes with an error or is stopped. </p>
+<p>If scope entry fails or is stopped, <span class="tt"><a class="el" href="#ad5c9cd091150876239546a8151d108b4" title="within is a sender adaptor that runs a work sender within the scope of a scope sender.">within</a></span> forwards that completion immediately. Once the scope is entered, <span class="tt"><a class="el" href="#ad5c9cd091150876239546a8151d108b4" title="within is a sender adaptor that runs a work sender within the scope of a scope sender.">within</a></span> exits it before forwarding the work completion or reporting an exception thrown while moving or connecting the work sender. </p>
 
 </div>
 </div>

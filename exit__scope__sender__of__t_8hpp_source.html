@@ -108,35 +108,45 @@ $(function(){initNavTree('exit__scope__sender__of__t_8hpp_source.html','',''); }
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#ifdef BEMAN_HAS_IMPORT_STD</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">import</span> std;</div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;concepts&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;type_traits&gt;</span></div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#ifdef BEMAN_HAS_MODULES</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;type_traits&gt;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#ifdef BEMAN_HAS_MODULES</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">import</span> beman.execution.detail.completion_signatures_of_t;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">import</span> beman.execution.detail.enter_scope_sender;</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">import</span> beman.execution.detail.env;</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">import</span> beman.execution.detail.exit_scope_sender_in;</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">import</span> beman.execution.detail.single_sender_value_type;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">import</span> beman.execution.detail.exit_scope_sender;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">import</span> beman.execution.detail.gather_signatures;</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">import</span> beman.execution.detail.set_value;</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;beman/execution/detail/enter_scope_sender.hpp&gt;</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;beman/execution/detail/env.hpp&gt;</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;beman/execution/detail/exit_scope_sender_in.hpp&gt;</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;beman/execution/detail/single_sender_value_type.hpp&gt;</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebeman_1_1execution.html">beman::execution</a> {</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="keyword">template</span> &lt;::beman::execution::enter_scope_sender Sender, <span class="keyword">typename</span> Env = ::beman::execution::env&lt;&gt;&gt;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    requires ::beman::execution::</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>                 exit_scope_sender_in&lt;::beman::execution::detail::single_sender_value_type&lt;Sender, Env&gt;, Env&gt;</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="namespacebeman_1_1execution.html#a92d88b28076ebecbb072a1bbcff2a4c8">   42</a></span><span class="keyword">using </span><a class="code hl_typedef" href="namespacebeman_1_1execution.html#a92d88b28076ebecbb072a1bbcff2a4c8">exit_scope_sender_of_t</a> = ::beman::execution::detail::single_sender_value_type&lt;Sender, Env&gt;;</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>} <span class="comment">// namespace beman::execution</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;beman/execution/detail/completion_signatures_of_t.hpp&gt;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;beman/execution/detail/enter_scope_sender.hpp&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;beman/execution/detail/exit_scope_sender.hpp&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;beman/execution/detail/gather_signatures.hpp&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;beman/execution/detail/set_value.hpp&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">namespace </span>beman::execution::detail {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Sender, <span class="keyword">typename</span>... Env&gt;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">using </span>extracted_exit_sender_t =</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    ::beman::execution::detail::gather_signatures&lt;::beman::execution::set_value_t,</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>                                                  <a class="code hl_typedef" href="namespacebeman_1_1execution.html#af7c879bc56c06a3d92f3aa532aacef22">::beman::execution::completion_signatures_of_t</a>&lt;Sender, Env...&gt;,</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>                                                  ::std::type_identity_t,</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>                                                  ::std::type_identity_t&gt;;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>} <span class="comment">// namespace beman::execution::detail</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebeman_1_1execution.html">beman::execution</a> {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword">template</span> &lt;::beman::execution::enter_scope_sender Sender, <span class="keyword">typename</span>... Env&gt;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    requires ::beman::execution::exit_scope_sender&lt;::beman::execution::detail::extracted_exit_sender_t&lt;Sender, Env...&gt;&gt;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="namespacebeman_1_1execution.html#ac73ec60d8d56af907b3516035bee38b5">   55</a></span><span class="keyword">using </span><a class="code hl_typedef" href="namespacebeman_1_1execution.html#ac73ec60d8d56af907b3516035bee38b5">exit_scope_sender_of_t</a> = ::beman::execution::detail::extracted_exit_sender_t&lt;Sender, Env...&gt;;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>} <span class="comment">// namespace beman::execution</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:72</div></div>
-<div class="ttc" id="anamespacebeman_1_1execution_html_a92d88b28076ebecbb072a1bbcff2a4c8"><div class="ttname"><a href="namespacebeman_1_1execution.html#a92d88b28076ebecbb072a1bbcff2a4c8">beman::execution::exit_scope_sender_of_t</a></div><div class="ttdeci">::beman::execution::detail::single_sender_value_type&lt; Sender, Env &gt; exit_scope_sender_of_t</div><div class="ttdoc">Represents the type of exit scope sender which an asynchronous operation formed from Sender in Env....</div><div class="ttdef"><b>Definition</b> exit_scope_sender_of_t.hpp:42</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_ac73ec60d8d56af907b3516035bee38b5"><div class="ttname"><a href="namespacebeman_1_1execution.html#ac73ec60d8d56af907b3516035bee38b5">beman::execution::exit_scope_sender_of_t</a></div><div class="ttdeci">::beman::execution::detail::extracted_exit_sender_t&lt; Sender, Env... &gt; exit_scope_sender_of_t</div><div class="ttdoc">The type of the exit sender produced by Sender.</div><div class="ttdef"><b>Definition</b> exit_scope_sender_of_t.hpp:55</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_af7c879bc56c06a3d92f3aa532aacef22"><div class="ttname"><a href="namespacebeman_1_1execution.html#af7c879bc56c06a3d92f3aa532aacef22">beman::execution::completion_signatures_of_t</a></div><div class="ttdeci">decltype(::beman::execution::get_completion_signatures&lt; Sender, Env... &gt;()) completion_signatures_of_t</div><div class="ttdoc">Alias to access the completion signatures of a sender.</div><div class="ttdef"><b>Definition</b> completion_signatures_of_t.hpp:29</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

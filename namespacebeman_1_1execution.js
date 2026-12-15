@@ -72,7 +72,7 @@ var namespacebeman_1_1execution =
     [ "connect_t", "namespacebeman_1_1execution.html#a112a9de3e8a8d67c76bff059e1af1f0a", null ],
     [ "env_of_t", "namespacebeman_1_1execution.html#ad8ca78d4561d080accf613df460d7c7b", null ],
     [ "error_types_of_t", "namespacebeman_1_1execution.html#a8cdccf9a603f5ec0575210a328d5b55a", null ],
-    [ "exit_scope_sender_of_t", "namespacebeman_1_1execution.html#a92d88b28076ebecbb072a1bbcff2a4c8", null ],
+    [ "exit_scope_sender_of_t", "namespacebeman_1_1execution.html#ac73ec60d8d56af907b3516035bee38b5", null ],
     [ "forwarding_query_t", "namespacebeman_1_1execution.html#aa2f2b41dae99fb516d082ff34d7cd0bb", null ],
     [ "then_t", "namespacebeman_1_1execution.html#ae184dc89d02531f9f9fbcb2e3b2dfaea", null ],
     [ "upon_error_t", "namespacebeman_1_1execution.html#afd5483956d8fe4ac2e50693a7d82d030", null ],
