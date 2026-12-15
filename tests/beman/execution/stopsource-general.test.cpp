@@ -12,6 +12,7 @@ TEST(stopsource_general) {
     BEMAN_EXECUTION_TRY {
         // Reference: [stopsource.general] p1.
         test::stop_source([] { return ::test_std::stop_source(); });
+        test::stop_source_callback_list([] { return ::test_std::stop_source(); });
 
         ::test_std::stop_source source1;
         ::test_std::stop_source source2{::test_std::nostopstate};
