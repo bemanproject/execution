@@ -62,6 +62,7 @@ import beman.execution.detail.sub_visit;
 import beman.execution.detail.task_scheduler;
 import beman.execution.detail.type_list;
 import beman.execution.detail.with_error;
+import beman.execution.detail.unit;
 import beman.execution.detail.unreachable;
 import beman.execution.detail.value_signature;
 #else
@@ -104,11 +105,16 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/task_scheduler.hpp>
 #include <beman/execution/detail/type_list.hpp>
 #include <beman/execution/detail/with_error.hpp>
+#include <beman/execution/detail/unit.hpp>
 #include <beman/execution/detail/unreachable.hpp>
 #include <beman/execution/detail/value_signature.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
+namespace beman::execution {
+template <typename Value = void, typename Environment = ::beman::execution::env<>>
+class task;
+}
 
 namespace beman::execution::detail::task {
 template <typename Promise>
@@ -314,12 +320,10 @@ struct stop_source_of<Context> {
 template <typename Context>
 using stop_source_of_t = typename stop_source_of<Context>::type;
 
-struct void_type {};
-
 template <typename Value, typename... Errors>
 class async_result {
   private:
-    using no_void    = ::std::conditional_t<::std::same_as<Value, void>, void_type, Value>;
+    using no_void    = ::std::conditional_t<::std::same_as<Value, void>, ::beman::execution::detail::unit, Value>;
     using value_type = ::std::conditional_t<::std::is_lvalue_reference_v<Value>,
                                             ::std::reference_wrapper<::std::remove_reference_t<no_void>>,
                                             no_void>;
@@ -438,7 +442,7 @@ template <typename Environment, typename RcvrEnv>
 struct env_holder {
     using own_env_t = typename own_env<Environment, RcvrEnv>::type;
 
-    static auto make_own_env(const RcvrEnv& rcvr_env) noexcept -> own_env_t {
+    static auto make_own_env(const RcvrEnv& rcvr_env) -> own_env_t {
         if constexpr (::std::constructible_from<own_env_t, const RcvrEnv&>) {
             return own_env_t(rcvr_env);
         } else {
@@ -446,7 +450,7 @@ struct env_holder {
         }
     }
 
-    static auto make_environment(const RcvrEnv& rcvr_env, const own_env_t& own_env) noexcept -> Environment {
+    static auto make_environment(const RcvrEnv& rcvr_env, const own_env_t& own_env) -> Environment {
         if constexpr (::std::constructible_from<Environment, const own_env_t&>) {
             return Environment(own_env);
         } else if constexpr (::std::constructible_from<Environment, const RcvrEnv&>) {
@@ -456,7 +460,7 @@ struct env_holder {
         }
     }
 
-    explicit env_holder(const RcvrEnv& rcvr_env) noexcept
+    explicit env_holder(const RcvrEnv& rcvr_env)
         : own_env(env_holder::make_own_env(rcvr_env)), environment(env_holder::make_environment(rcvr_env, own_env)) {}
 
     own_env_t   own_env;
@@ -464,7 +468,7 @@ struct env_holder {
 };
 
 template <typename Sched, typename Env>
-auto make_sched(const Env& env) noexcept -> Sched {
+auto make_sched(const Env& env) -> Sched {
     if constexpr (requires {
                       { ::beman::execution::get_start_scheduler(env) } -> ::std::same_as<Sched>;
                   }) {
@@ -536,20 +540,22 @@ struct state : state_base<Value, Environment> {
     using propagator_type = ::beman::execution::detail::stop_propagator<upstream_stop_token_type, stop_source_type>;
 
     template <typename H, typename Env>
-    state(Receiver r, H h, const Env& env) noexcept
-        : rcvr(::std::move(r)), handle(::std::move(h)), holder(env), scheduler(), propagator() {}
+    state(Receiver r, H h, const Env& env)
+        : rcvr(::std::move(r)),
+          scheduler(
+              ::std::in_place,
+              ::beman::execution::detail::task::make_sched<scheduler_type>(::beman::execution::get_env(this->rcvr))),
+          propagator(::std::in_place, ::beman::execution::get_stop_token(env)),
+          holder(env),
+          handle(::std::move(h)) {}
 
-    auto start() & noexcept -> void {
-        this->scheduler.emplace(
-            ::beman::execution::detail::task::make_sched<scheduler_type>(::beman::execution::get_env(this->rcvr)));
-        this->handle.start(this).resume();
-    }
+    auto start() & noexcept -> void { this->handle.start(this).resume(); }
 
   private:
     auto do_complete() noexcept -> ::std::coroutine_handle<> final {
+        this->handle.reset();
         this->propagator.reset();
         this->scheduler.reset();
-        this->handle.reset();
         this->result_complete(::std::move(this->rcvr));
         return ::std::noop_coroutine();
     }
@@ -566,21 +572,15 @@ struct state : state_base<Value, Environment> {
 
     auto do_get_start_scheduler() noexcept -> scheduler_type final { return *this->scheduler; }
 
-    auto do_get_stop_token() noexcept -> stop_token_type final {
-        if (!this->propagator) {
-            const auto& env = ::beman::execution::get_env(this->rcvr);
-            this->propagator.emplace(::beman::execution::get_stop_token(env));
-        }
-        return this->propagator->get_token();
-    }
+    auto do_get_stop_token() noexcept -> stop_token_type final { return this->propagator->get_token(); }
 
     auto do_get_environment() noexcept -> Environment& final { return this->holder.environment; }
 
     Receiver                                                        rcvr;
-    ::beman::execution::detail::task::handle<OwnPromise>            handle;
-    env_holder<Environment, ::beman::execution::env_of_t<Receiver>> holder;
     ::std::optional<scheduler_type>                                 scheduler;
     ::std::optional<propagator_type>                                propagator;
+    env_holder<Environment, ::beman::execution::env_of_t<Receiver>> holder;
+    ::beman::execution::detail::task::handle<OwnPromise>            handle;
 };
 
 template <typename Value, typename Environment, typename OwnPromise, typename ParentPromise>
@@ -594,16 +594,18 @@ class awaiter : public state_base<Value, Environment> {
     using upstream_stop_token_type = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<ParentPromise>>;
     using propagator_type = ::beman::execution::detail::stop_propagator<upstream_stop_token_type, stop_source_type>;
 
-    explicit awaiter(::std::coroutine_handle<ParentPromise> parent, handle<OwnPromise> h, const auto& env) noexcept
-        : parent(parent), handle(::std::move(h)), holder(env), scheduler(), propagator() {}
+    explicit awaiter(::std::coroutine_handle<ParentPromise> parent, handle<OwnPromise> h, const auto& env)
+        : parent(parent),
+          scheduler(::beman::execution::detail::task::make_sched<scheduler_type>(env)),
+          propagator(::beman::execution::get_stop_token(env)),
+          holder(env),
+          handle(::std::move(h)) {}
 
     static constexpr auto await_ready() noexcept -> bool { return false; }
 
     auto await_suspend([[maybe_unused]] ::std::coroutine_handle<ParentPromise> p) noexcept
         -> ::std::coroutine_handle<> {
         assert(p == this->parent);
-        const auto& env = ::beman::execution::get_env(this->parent.promise());
-        this->scheduler.emplace(::beman::execution::detail::task::make_sched<scheduler_type>(env));
         return this->handle.start(this);
     }
 
@@ -611,8 +613,6 @@ class awaiter : public state_base<Value, Environment> {
 
   private:
     auto do_complete() noexcept -> ::std::coroutine_handle<> final {
-        this->propagator.reset();
-        this->scheduler.reset();
         if (this->no_completion_set()) {
             return this->parent.promise().unhandled_stopped();
         }
@@ -629,23 +629,17 @@ class awaiter : public state_base<Value, Environment> {
         }
     }
 
-    auto do_get_start_scheduler() noexcept -> scheduler_type final { return *this->scheduler; }
+    auto do_get_start_scheduler() noexcept -> scheduler_type final { return this->scheduler; }
 
-    auto do_get_stop_token() noexcept -> stop_token_type final {
-        if (!this->propagator) {
-            const auto& env = ::beman::execution::get_env(this->parent.promise());
-            this->propagator.emplace(::beman::execution::get_stop_token(env));
-        }
-        return this->propagator->get_token();
-    }
+    auto do_get_stop_token() noexcept -> stop_token_type final { return this->propagator.get_token(); }
 
     auto do_get_environment() noexcept -> Environment& final { return this->holder.environment; }
 
     ::std::coroutine_handle<ParentPromise>                               parent;
-    ::beman::execution::detail::task::handle<OwnPromise>                 handle;
+    scheduler_type                                                       scheduler;
+    propagator_type                                                      propagator;
     env_holder<Environment, ::beman::execution::env_of_t<ParentPromise>> holder;
-    ::std::optional<scheduler_type>                                      scheduler;
-    ::std::optional<propagator_type>                                     propagator;
+    ::beman::execution::detail::task::handle<OwnPromise>                 handle;
 };
 
 template <typename Promise>
@@ -709,7 +703,7 @@ class promise_base {
 template <typename Environment>
 class promise_base<void, Environment> {
   public:
-    auto return_void() -> void { this->get_state()->set_value(void_type{}); }
+    auto return_void() -> void { this->get_state()->set_value(::beman::execution::detail::unit{}); }
 
   public:
     auto set_state(state_base<void, Environment>* s) noexcept -> void { this->state_ = s; }
@@ -760,6 +754,12 @@ class promise_type : public ::beman::execution::detail::task::promise_base<Value
         }
     }
 
+    template <typename U, typename OtherEnvironment>
+        requires ::std::same_as<start_scheduler_of_t<OtherEnvironment>, scheduler_type>
+    auto await_transform(::beman::execution::task<U, OtherEnvironment> other) {
+        return ::beman::execution::as_awaitable(::std::move(other), *this);
+    }
+
     template <typename E>
     auto yield_value(::beman::execution::with_error<E> with) noexcept
         -> ::beman::execution::detail::task::final_awaiter {
@@ -788,7 +788,7 @@ class promise_type : public ::beman::execution::detail::task::promise_base<Value
 } // namespace beman::execution::detail::task
 
 namespace beman::execution {
-template <typename Value = void, typename Environment = ::beman::execution::env<>>
+template <typename Value, typename Environment>
 class task {
     static_assert(::std::same_as<Value, void> || ::std::is_lvalue_reference_v<Value> ||
                       (::std::same_as<::std::remove_cv_t<Value>, Value> && ::std::is_object_v<Value> &&
@@ -835,13 +835,13 @@ class task {
     }
 
     template <::beman::execution::receiver Receiver>
-    auto connect(Receiver receiver) && noexcept -> state<Receiver> {
+    auto connect(Receiver receiver) && -> state<Receiver> {
         auto env = ::beman::execution::get_env(receiver);
         return state<Receiver>(::std::move(receiver), ::std::move(this->handle), env);
     }
 
     template <typename ParentPromise>
-    auto as_awaitable(ParentPromise& parent) && noexcept -> awaiter<ParentPromise> {
+    auto as_awaitable(ParentPromise& parent) && -> awaiter<ParentPromise> {
         auto env = ::beman::execution::get_env(parent);
         return awaiter<ParentPromise>(
             ::std::coroutine_handle<ParentPromise>::from_promise(parent), ::std::move(this->handle), env);

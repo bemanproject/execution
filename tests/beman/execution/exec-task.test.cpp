@@ -34,6 +34,7 @@ import beman.execution.detail.simple_allocator;
 // ----------------------------------------------------------------------------
 
 namespace {
+auto noop_task() -> test_std::task<> { co_return; }
 
 auto value_task(bool& started) -> test_std::task<int> {
     started = true;
@@ -149,9 +150,18 @@ auto stop_token_task() -> test_std::task<bool> {
     co_return token.stop_requested();
 }
 
+struct no_error_env {
+    using error_types = test_std::completion_signatures<>;
+};
+
+struct no_affinity {
+    using start_scheduler_type = test_std::inline_scheduler;
+};
+
 auto test_task_interface() -> void {
-    using int_task  = test_std::task<int>;
-    using void_task = test_std::task<>;
+    using int_task      = test_std::task<int>;
+    using void_task     = test_std::task<>;
+    using no_error_task = test_std::task<void, no_error_env>;
 
     static_assert(test_std::sender<int_task>);
     static_assert(!std::default_initializable<int_task>);
@@ -165,6 +175,8 @@ auto test_task_interface() -> void {
                                test_std::completion_signatures<test_std::set_value_t(),
                                                                test_std::set_stopped_t(),
                                                                test_std::set_error_t(std::exception_ptr)>>);
+    static_assert(std::same_as<test_std::completion_signatures_of_t<no_error_task>,
+                               test_std::completion_signatures<test_std::set_value_t(), test_std::set_stopped_t()>>);
 }
 
 auto test_task_is_lazy_and_completes_with_values() -> void {
@@ -273,6 +285,8 @@ auto test_task_scheduler_affinity() -> void {
             using start_scheduler_type = counting_scheduler;
         };
 
+        static auto inline_task = []() -> test_std::task<void, no_affinity> { co_return; };
+
         auto tsk = [&]() -> test_std::task<void, env> {
             auto sch = co_await test_std::read_env(test_std::get_start_scheduler);
             co_await test_std::just();
@@ -296,6 +310,10 @@ auto test_task_scheduler_affinity() -> void {
             ASSERT(sch.count() == 4uz);
             co_await test_std::bulk(test_std::just(), test_std::par, 1uz, [](std::size_t) {});
             ASSERT(sch.count() == 4uz);
+            co_await inline_task();
+            ASSERT(sch.count() == 5uz);
+            co_await std::invoke([]() -> test_std::task<void, env> { co_return; });
+            ASSERT(sch.count() == 5uz);
         };
         test_std::sync_wait(tsk());
     }
@@ -336,6 +354,21 @@ auto test_task_errors() -> void {
     ASSERT(std::holds_alternative<std::tuple<std::error_code>>(result));
     auto [ec] = std::get<std::tuple<std::error_code>>(result);
     ASSERT(ec == std::errc::invalid_argument);
+}
+
+auto test_task_connect_failed() -> void {
+    static auto tsk    = []() -> test_std::task<void, no_error_env> { co_return; };
+    bool        failed = false;
+    try {
+        test_std::sync_wait(tsk() |
+                            test_std::write_env(test_std::prop{
+                                test_std::get_scheduler_allocator,
+                                std::pmr::polymorphic_allocator<>{
+                                    std::pmr::null_memory_resource()}})); // failed to construct `task_scheduler`
+    } catch (const std::bad_alloc&) {
+        failed = true;
+    }
+    ASSERT(failed);
 }
 #endif // __cpp_exceptions
 
@@ -394,6 +427,8 @@ auto test_task_propagates_stop_token() -> void {
 }
 
 auto test_lifetimes() -> void {
+    test::lifetime(noop_task());
+    test::lifetime([]() -> test_std::task<> { co_await noop_task(); }());
     test::lifetime([]() -> test_std::task<> { co_return; }());
     test::lifetime([]() -> test_std::task<> { co_await test_std::just(); }());
     test::lifetime([]() -> test_std::task<> { co_await test_std::just_stopped(); }());
@@ -436,16 +471,6 @@ auto test_task_env() -> void {
     static auto tsk = []() -> test_std::task<int, test_env> { co_return co_await test_std::read_env(test_query); };
     auto [result]   = test_std::sync_wait(tsk() | test_std::write_env(test_std::prop{test_query, 67})).value();
     ASSERT(result == 67);
-}
-
-auto test_no_error() -> void {
-    struct env {
-        using error_types = test_std::completion_signatures<>;
-    };
-    static auto tsk    = []() -> test_std::task<int, env> { co_return 42; };
-    auto        result = test_std::sync_wait(tsk());
-    ASSERT(result.has_value());
-    ASSERT(std::get<0>(*result) == 42);
 }
 
 auto test_error_convertible() -> void {
@@ -494,12 +519,12 @@ TEST(exec_task) {
     test_task_stopped_completion();
 #ifdef __cpp_exceptions
     test_task_errors();
+    test_task_connect_failed();
 #endif
     test_task_uses_pmr_allocator_arg();
     test_task_allocator_arg_unrelated_to_allocator_type();
     test_task_propagates_stop_token();
     test_task_env();
-    test_no_error();
     test_error_convertible();
     test_lifetimes();
     test_lvalue_reference();
