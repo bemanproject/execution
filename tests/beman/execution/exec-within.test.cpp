@@ -7,6 +7,7 @@
 #ifdef BEMAN_HAS_IMPORT_STD
 import std;
 #else
+#include <exception>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -15,10 +16,16 @@ import std;
 import beman.execution;
 #else
 #include <beman/execution/detail/within.hpp>
+#include <beman/execution/detail/completion_signatures_of_t.hpp>
+#include <beman/execution/detail/run_loop.hpp>
+#include <beman/execution/detail/schedule.hpp>
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/then.hpp>
 #include <beman/execution/detail/sync_wait.hpp>
 #include <beman/execution/detail/enter_scope_sender_in.hpp>
+#include <beman/execution/detail/exit_scope_sender_of_t.hpp>
+#include <beman/execution/detail/exit_scope_sender_in.hpp>
+#include <beman/execution/detail/sender_in.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -55,6 +62,18 @@ auto test_trivial_invocation() -> void {
 
     // Assert
     ASSERT(executed);
+}
+
+/// Checks that `within` adds no error completion when moving and connecting the work sender cannot throw.
+auto test_nothrow_work_setup_signatures() -> void {
+    // Arrange
+    using sender = decltype(test_std::within(empty_scope(), test_std::just()));
+
+    // Act
+    using signatures = test_std::completion_signatures_of_t<sender, test_std::env<>>;
+
+    // Assert
+    static_assert(std::same_as<signatures, test_std::completion_signatures<test_std::set_value_t()>>);
 }
 
 /// Checks that scope action is properly executed when using `within`.
@@ -265,17 +284,378 @@ auto test_scope_enter_completes_with_stopped() -> void {
     ASSERT(work_stopped);
 }
 
+namespace {
+#ifdef __cpp_exceptions
+/// The step that fails while preparing to run the work sender after scope entry.
+enum class setup_failure { move, connect };
+
+/// A work sender that throws at the selected step when the failure flag is set.
+template <setup_failure Failure>
+struct failing_work {
+    using sender_concept = test_std::sender_tag;
+    bool& fail;
+
+    explicit failing_work(bool& flag) noexcept : fail(flag) {}
+    failing_work(const failing_work&) noexcept = default;
+    failing_work(failing_work&& other) noexcept(Failure != setup_failure::move) : fail(other.fail) {
+        if constexpr (Failure == setup_failure::move) {
+            if (fail)
+                throw setup_failure::move;
+        }
+    }
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept(Failure != setup_failure::connect) {
+        if constexpr (Failure == setup_failure::connect) {
+            if (fail)
+                throw setup_failure::connect;
+        }
+        return test_std::connect(test_std::just(), std::move(receiver));
+    }
+};
+
+/// Copying the lvalue into the data is non-throwing, but moving that data into the sender can throw.
+auto test_within_construction_failure() -> void {
+    // Arrange
+    auto                              scope  = empty_scope();
+    auto                              simple = test_std::just();
+    bool                              fail   = true;
+    failing_work<setup_failure::move> work{fail};
+
+    // Act & assert
+    static_assert(noexcept(test_std::within(scope, simple)));
+    static_assert(!noexcept(test_std::within(scope, work)));
+    try {
+        (void)test_std::within(scope, work);
+        ASSERT(!"Expected sender construction to throw");
+    } catch (setup_failure failure) {
+        ASSERT(failure == setup_failure::move);
+    }
+}
+
+/// Accepts the work setup error exactly once, after the exit sender has run.
+struct setup_error_receiver {
+    using receiver_concept = test_std::receiver_tag;
+    int&                exits;
+    std::exception_ptr& error;
+
+    void set_value() && noexcept { ASSERT(!"Expected a setup error"); }
+    void set_error(std::exception_ptr e) && noexcept {
+        ASSERT(exits == 1);
+        ASSERT(!error);
+        error = std::move(e);
+    }
+};
+
+/// An enter sender that fails synchronously before an operation can be started.
+struct failing_scope {
+    using sender_concept = test_std::sender_tag;
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(decltype(test_std::just()))>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && -> decltype(test_std::connect(empty_scope(), std::move(receiver))) {
+        throw setup_failure::connect;
+    }
+};
+
+/// Initial connection is non-throwing only if both connecting the scope and storing the work sender are.
+auto test_initial_connect_noexcept() -> void {
+    // Arrange
+    bool               fail          = false;
+    auto               simple        = test_std::within(empty_scope(), test_std::just());
+    auto               scope_failure = test_std::within(failing_scope{}, test_std::just());
+    auto               move_failure  = test_std::within(empty_scope(), failing_work<setup_failure::move>{fail});
+    auto               later_failure = test_std::within(empty_scope(), failing_work<setup_failure::connect>{fail});
+    int                exits         = 0;
+    std::exception_ptr error;
+
+    // Act & assert
+    static_assert(noexcept(test_std::connect(std::move(simple), setup_error_receiver{exits, error})));
+    static_assert(!noexcept(test_std::connect(std::move(scope_failure), setup_error_receiver{exits, error})));
+    static_assert(!noexcept(std::move(move_failure).connect(setup_error_receiver{exits, error})));
+    static_assert(noexcept(test_std::connect(std::move(later_failure), setup_error_receiver{exits, error})));
+}
+
+/// Before start, both failures propagate to the caller of connect without completing the receiver.
+auto test_initial_connect_failure() -> void {
+    // Arrange
+    bool fail          = false;
+    bool entered       = false;
+    bool exited        = false;
+    auto scope_failure = test_std::within(failing_scope{}, test_std::just());
+    auto move_failure  = test_std::within(tracing_scope(entered, exited), failing_work<setup_failure::move>{fail});
+    int  exits         = 0;
+    std::exception_ptr error;
+
+    // Act
+    fail       = true;
+    auto check = [&](auto& sender, setup_failure expected) {
+        try {
+            // Bypass transform_sender so the work sender first moves when within constructs its state.
+            (void)std::move(sender).connect(setup_error_receiver{exits, error});
+            ASSERT(!"Expected connect to throw");
+        } catch (setup_failure failure) {
+            ASSERT(failure == expected);
+        }
+    };
+    check(scope_failure, setup_failure::connect);
+    check(move_failure, setup_failure::move);
+
+    // Assert
+    ASSERT(!entered && !exited && !error);
+}
+
+/// Checks that a failure to move or connect the work sender is reported only after asynchronous scope exit.
+template <setup_failure Failure>
+auto test_work_setup_failure() -> void {
+    // Arrange
+    test_std::run_loop loop;
+    bool               entered{false};
+    int                exits{0};
+    std::exception_ptr error;
+
+    auto exit  = test_std::schedule(loop.get_scheduler()) | test_std::then([&]() noexcept { ++exits; });
+    auto scope = test_std::just() | test_std::then([&entered, exit]() noexcept {
+                     entered = true;
+                     return exit;
+                 });
+    auto work  = failing_work<Failure>{entered};
+
+    // Act
+    auto sender      = test_std::within(std::move(scope), std::move(work));
+    using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
+    auto op          = test_std::connect(std::move(sender), setup_error_receiver{exits, error});
+    test_std::start(op);
+    const bool pending = entered && exits == 0 && !error;
+    loop.finish();
+    loop.run();
+
+    // Assert
+    static_assert(
+        std::same_as<
+            signatures,
+            test_std::completion_signatures<test_std::set_value_t(), test_std::set_error_t(std::exception_ptr)>>);
+    ASSERT(pending);
+    ASSERT(exits == 1);
+    ASSERT(error);
+    try {
+        std::rethrow_exception(error);
+    } catch (setup_failure failure) {
+        ASSERT(failure == Failure);
+    }
+}
+#endif
+
+/// The only receiver environment in which `conditional_exit` guarantees a non-throwing connection.
+struct exit_env {};
+
+/// An exit sender with environment-independent completion signatures whose `connect` is non-throwing only in
+/// `exit_env`.
+struct conditional_exit {
+    using sender_concept = test_std::sender_tag;
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept(std::same_as<test_std::env_of_t<Receiver>, exit_env>) {
+        return test_std::connect(test_std::just(), std::move(receiver));
+    }
+};
+
+/// An exit sender with the same connection requirements as `conditional_exit` that requires an environment to
+/// determine its completion signatures.
+struct dependent_exit : conditional_exit {
+    template <typename, typename Env>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+};
+
+/// The type of a `within` sender whose scope yields `Exit` and whose work completes immediately with no values.
+template <typename Exit>
+using within_scope = decltype(test_std::within(test_std::just(Exit{}), test_std::just()));
+
+/// True if `Sender` accepts a direct completion signature query for `Env`, without falling back to an environment-free
+/// query.
+template <typename Sender, typename Env>
+concept has_signatures_in = requires { Sender::template get_completion_signatures<Sender, Env>(); };
+
+/// Checks that an enter sender can yield an exit sender that is invalid in the enter environment and that `within`
+/// checks the exit sender in the environment where it will run.
+auto test_exit_validation() -> void {
+    // Arrange
+    using env   = test_std::env<>;
+    using scope = decltype(test_std::just(conditional_exit{}));
+
+    // Act
+    using exit         = test_std::exit_scope_sender_of_t<scope, env>;
+    using operation    = within_scope<exit>;
+    using dependent    = within_scope<dependent_exit>;
+    using with_value   = within_scope<decltype(test_std::just(1))>;
+    using with_error   = within_scope<decltype(test_std::just_error(1))>;
+    using with_stopped = within_scope<decltype(test_std::just_stopped())>;
+
+    // Assert
+    static_assert(!test_std::sender_in<with_value, env>);
+    static_assert(!test_std::sender_in<with_error, env>);
+    static_assert(!test_std::sender_in<with_stopped, env>);
+
+    static_assert(!test_std::sender_in<dependent>);
+    static_assert(test_std::sender_in<dependent, exit_env>);
+
+    static_assert(test_std::enter_scope_sender_in<scope, env>);
+    static_assert(!test_std::exit_scope_sender_in<exit, env>);
+    static_assert(test_std::exit_scope_sender_in<exit, exit_env>);
+
+    // Query the sender directly because sender_in can fall back to the environment-free overload.
+    static_assert(test_std::sender_in<operation>);
+    static_assert(!has_signatures_in<operation, env>);
+    static_assert(has_signatures_in<operation, exit_env>);
+}
+
+/// Checks that `within` runs the exit sender even when the enter operation yields a reference to an object it owns.
+auto test_exit_by_reference() -> void {
+    // Arrange
+    bool exited = false;
+    auto exit   = test_std::just() | test_std::then([&]() noexcept { exited = true; });
+    // The returned reference points into the enter operation.
+    auto scope = test_std::just() | test_std::then([exit]() noexcept -> const auto& { return exit; });
+    auto work  = test_std::just();
+
+    // Act
+    using result = test_std::exit_scope_sender_of_t<decltype(scope)>;
+    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
+
+    // Assert
+    static_assert(std::same_as<result, const decltype(exit)&>);
+    ASSERT(exited);
+}
+
+struct immovable_result {
+    immovable_result()                   = default;
+    immovable_result(immovable_result&&) = delete;
+};
+
+template <typename... Sigs>
+struct signature_only_work {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<Sigs...>{};
+    }
+};
+
+/// Checks that `within` rejects ambiguous completions and immovable values.
+auto test_work_storage_constraints() -> void {
+    // Arrange
+    using ambiguous_work = signature_only_work<test_std::set_value_t(int), test_std::set_value_t(int&&)>;
+    using immovable_work = signature_only_work<test_std::set_value_t(immovable_result)>;
+
+    // Act
+    using ambiguous = decltype(test_std::within(empty_scope(), ambiguous_work{}));
+    using immovable = decltype(test_std::within(empty_scope(), immovable_work{}));
+
+    // Assert
+    static_assert(!test_std::sender_in<ambiguous, test_std::env<>>);
+    static_assert(!test_std::sender_in<immovable, test_std::env<>>);
+}
+
+/// The object is owned by the caller and outlives asynchronous exit.
+auto test_work_by_reference() -> void {
+    // Arrange
+    immovable_result  result;
+    immovable_result* received = nullptr;
+    auto              work = test_std::just() | test_std::then([&]() noexcept -> immovable_result& { return result; });
+
+    // Act
+    auto sender      = test_std::within(empty_scope(), std::move(work));
+    using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
+    test_std::sync_wait(std::move(sender) |
+                        test_std::then([&](immovable_result& value) noexcept { received = &value; }));
+
+    // Assert
+    static_assert(std::same_as<signatures, test_std::completion_signatures<test_std::set_value_t(immovable_result&)>>);
+    ASSERT(received == &result);
+}
+
+#ifdef __cpp_exceptions
+enum class storage_failure { store_result, move_into_exit_state };
+
+/// The first move stores the result. The second moves the stored completion into the exit state.
+template <storage_failure Failure>
+struct throwing_result {
+    bool stored{false};
+    throwing_result() noexcept = default;
+    throwing_result(throwing_result&& other) : stored(true) {
+        const auto step = other.stored ? storage_failure::move_into_exit_state : storage_failure::store_result;
+        if (step == Failure)
+            throw step;
+    }
+};
+
+/// Checks that `within` exits the scope before reporting the exception thrown at the step selected by `Failure`.
+template <storage_failure Failure>
+auto test_work_storage_failure() -> void {
+    // Arrange
+    bool entered                 = false;
+    bool exited                  = false;
+    bool caught_expected_failure = false;
+    auto work = test_std::just() | test_std::then([]() noexcept { return throwing_result<Failure>{}; });
+
+    // Act
+    auto sender      = test_std::within(tracing_scope(entered, exited), std::move(work));
+    using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
+    try {
+        test_std::sync_wait(std::move(sender));
+    } catch (storage_failure failure) {
+        caught_expected_failure = failure == Failure;
+    }
+
+    // Assert
+    static_assert(std::same_as<signatures,
+                               test_std::completion_signatures<test_std::set_value_t(throwing_result<Failure>),
+                                                               test_std::set_error_t(std::exception_ptr)>>);
+    ASSERT(entered && exited);
+    ASSERT(caught_expected_failure);
+}
+#endif
+} // namespace
+
 TEST(exec_within) {
+    test_work_storage_constraints();
+    test_work_by_reference();
+    test_exit_validation();
+    test_exit_by_reference();
     static_assert(std::same_as<const test_std::within_t, decltype(test_std::within)>);
 
     test_trivial_invocation();
+    test_nothrow_work_setup_signatures();
     test_scope_use();
     test_work_completes_with_value();
     test_work_with_multiple_values_alternatives();
     test_work_completes_with_error();
     test_work_completes_with_stopped();
 #ifdef __cpp_exceptions
+    test_work_storage_failure<storage_failure::store_result>();
+    test_work_storage_failure<storage_failure::move_into_exit_state>();
+    test_within_construction_failure();
+    test_initial_connect_noexcept();
+    test_initial_connect_failure();
     test_scope_enter_completes_with_error();
+    test_work_setup_failure<setup_failure::move>();
+    test_work_setup_failure<setup_failure::connect>();
 #endif
     test_scope_enter_completes_with_stopped();
 }

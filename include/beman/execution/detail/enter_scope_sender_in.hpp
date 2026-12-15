@@ -7,12 +7,10 @@
 #include <beman/execution/detail/common.hpp>
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.enter_scope_sender;
-import beman.execution.detail.env;
 import beman.execution.detail.exit_scope_sender_of_t;
 import beman.execution.detail.sender_in;
 #else
 #include <beman/execution/detail/enter_scope_sender.hpp>
-#include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/exit_scope_sender_of_t.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #endif
@@ -28,14 +26,14 @@ namespace beman::execution {
  * Requirements:
  *   - `Sender` models `enter_scope_sender`.
  *   - `Sender` models `sender_in<Env...>`.
- *   - The completion signatures contains exactly one value completion signature, that completion
- *     signature is unary, and the type of the value models `exit_sender_in<Env...>`.
+ *   - There is exactly one value completion signature. It has one argument whose type
+ *     models `exit_scope_sender`. The exit sender may run in a different environment.
  *   - Semantic: The above exit sender undoes the action of the enter scope sender which sent it.
  */
-template <typename Sender, typename Env = ::beman::execution::env<>>
+template <typename Sender, typename... Env>
 concept enter_scope_sender_in =
-    ::beman::execution::enter_scope_sender<Sender> && ::beman::execution::sender_in<Sender, Env> &&
-    requires { typename ::beman::execution::exit_scope_sender_of_t<Sender, Env>; };
+    ::beman::execution::enter_scope_sender<Sender> && ::beman::execution::sender_in<Sender, Env...> &&
+    requires { typename ::beman::execution::exit_scope_sender_of_t<Sender, Env...>; };
 } // namespace beman::execution
 
 // ----------------------------------------------------------------------------
