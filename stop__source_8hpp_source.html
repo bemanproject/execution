@@ -143,35 +143,35 @@ $(function(){initNavTree('stop__source_8hpp_source.html','',''); });
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    ::std::atomic&lt;::std::size_t&gt;                  sources{};</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    ::std::mutex                                  lock{};</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    beman::execution::detail::stop_callback_base* callbacks{};</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    ::std::atomic&lt;bool&gt;                           executing{};</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keyword">auto</span> stop_possible() const -&gt; <span class="keywordtype">bool</span> { <span class="keywordflow">return</span> this-&gt;sources != 0 || this-&gt;stop_requested; }</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>};</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword">struct </span>beman::execution::detail::stop_callback_base {</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keyword">using </span>stop_state = ::beman::execution::detail::stop_state;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    ::std::shared_ptr&lt;stop_state&gt; state;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keyword">virtual</span> <span class="keyword">auto</span> do_call() -&gt; <span class="keywordtype">void</span> = 0;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keyword">explicit</span> stop_callback_base(const ::beman::execution::stop_token&amp;);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    ~stop_callback_base();</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    stop_callback_base(stop_callback_base&amp;&amp;)                         = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    stop_callback_base(<span class="keyword">const</span> stop_callback_base&amp;)                    = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keyword">auto</span> operator=(stop_callback_base&amp;&amp;) -&gt; stop_callback_base&amp;      = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keyword">auto</span> operator=(<span class="keyword">const</span> stop_callback_base&amp;) -&gt; stop_callback_base&amp; = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keyword">auto</span> call() -&gt; void;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keyword">auto</span> setup() -&gt; void;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keyword">auto</span> deregister() -&gt; void;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    stop_callback_base* next{};</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    ::std::thread::id   <span class="keywordtype">id</span>{};</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    ::std::atomic&lt;stop_callback_base*&gt;            running{};</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    ::std::thread::id                             <span class="keywordtype">id</span>{};</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keyword">auto</span> stop_possible() const -&gt; <span class="keywordtype">bool</span> { <span class="keywordflow">return</span> this-&gt;sources != 0 || this-&gt;stop_requested; }</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>};</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="keyword">struct </span>beman::execution::detail::stop_callback_base {</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keyword">using </span>stop_state = ::beman::execution::detail::stop_state;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    ::std::shared_ptr&lt;stop_state&gt; state;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keyword">virtual</span> <span class="keyword">auto</span> do_call() -&gt; <span class="keywordtype">void</span> = 0;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keyword">explicit</span> stop_callback_base(const ::beman::execution::stop_token&amp;);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    ~stop_callback_base();</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    stop_callback_base(stop_callback_base&amp;&amp;)                         = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    stop_callback_base(<span class="keyword">const</span> stop_callback_base&amp;)                    = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    <span class="keyword">auto</span> operator=(stop_callback_base&amp;&amp;) -&gt; stop_callback_base&amp;      = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keyword">auto</span> operator=(<span class="keyword">const</span> stop_callback_base&amp;) -&gt; stop_callback_base&amp; = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    <span class="keyword">auto</span> call() -&gt; void;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keyword">auto</span> setup() -&gt; void;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    <span class="keyword">auto</span> deregister() -&gt; void;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    stop_callback_base* next{};</div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>};</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
@@ -288,89 +288,91 @@ $(function(){initNavTree('stop__source_8hpp_source.html','',''); });
 <div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::detail::stop_callback_base::deregister() -&gt; <span class="keywordtype">void</span> {</div>
 <div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keywordflow">if</span> (this-&gt;state) {</div>
 <div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        ::std::unique_lock guard(this-&gt;state-&gt;lock);</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        <span class="keywordflow">if</span> (this-&gt;state-&gt;executing &amp;&amp; this-&gt;id != ::std::this_thread::get_id()) {</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>            <span class="keyword">using </span>lock_again = <span class="keyword">decltype</span>([](<span class="keyword">auto</span> p) { p-&gt;lock(); });</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>            ::std::unique_ptr&lt;<span class="keyword">decltype</span>(guard), lock_again&gt; relock(&amp;guard);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>            relock-&gt;unlock();</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>            <span class="keywordflow">while</span> (this-&gt;state-&gt;executing)</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>                ;</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        }</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span> n = &amp;this-&gt;state-&gt;callbacks; *n; n = &amp;this-&gt;next) {</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>            <span class="keywordflow">if</span> (*n == <span class="keyword">this</span>) {</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>                *n = this-&gt;next;</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>                <span class="keywordflow">break</span>;</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>            }</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        }</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    }</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>}</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::detail::stop_callback_base::call() -&gt; <span class="keywordtype">void</span> { this-&gt;do_call(); }</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        <span class="keywordflow">if</span> (this-&gt;state-&gt;running == <span class="keyword">this</span>) {</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>            <span class="keywordflow">if</span> (this-&gt;state-&gt;id == ::std::this_thread::get_id()) {</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>            }</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>            guard.unlock();</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>            <span class="keywordflow">while</span> (this-&gt;state-&gt;running == <span class="keyword">this</span>)</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>                ;</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>            <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        }</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        <span class="keywordflow">for</span> (<span class="keyword">auto</span> n = &amp;this-&gt;state-&gt;callbacks; *n; n = &amp;(*n)-&gt;next) {</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>            <span class="keywordflow">if</span> (*n == <span class="keyword">this</span>) {</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>                *n = this-&gt;next;</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>                <span class="keywordflow">break</span>;</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>            }</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        }</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    }</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>}</div>
 <div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span> </div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span><span class="keyword">inline</span> beman::execution::stop_token::stop_token(::std::shared_ptr&lt;::beman::execution::detail::stop_state&gt; st)</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    : state(::std::move(st)) {}</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_token::swap(<a class="code hl_class" href="classbeman_1_1execution_1_1stop__token.html">stop_token</a>&amp; other) <span class="keyword">noexcept</span> -&gt; <span class="keywordtype">void</span> { this-&gt;state.swap(other.state); }</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::detail::stop_callback_base::call() -&gt; <span class="keywordtype">void</span> { this-&gt;do_call(); }</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span> </div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span><span class="keyword">inline</span> beman::execution::stop_token::stop_token(::std::shared_ptr&lt;::beman::execution::detail::stop_state&gt; st)</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    : state(::std::move(st)) {}</div>
 <div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span> </div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_token::stop_requested() const noexcept -&gt; <span class="keywordtype">bool</span> {</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    <span class="keywordflow">return</span> this-&gt;state &amp;&amp; this-&gt;state-&gt;stop_requested;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>}</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span> </div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_token::stop_possible() const noexcept -&gt; <span class="keywordtype">bool</span> {</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    <span class="keywordflow">return</span> this-&gt;state &amp;&amp; this-&gt;state-&gt;stop_possible();</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>}</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span> </div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_token::swap(<a class="code hl_class" href="classbeman_1_1execution_1_1stop__token.html">stop_token</a>&amp; other) <span class="keyword">noexcept</span> -&gt; <span class="keywordtype">void</span> { this-&gt;state.swap(other.state); }</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> </div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_token::stop_requested() const noexcept -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordflow">return</span> this-&gt;state &amp;&amp; this-&gt;state-&gt;stop_requested;</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>}</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_token::stop_possible() const noexcept -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordflow">return</span> this-&gt;state &amp;&amp; this-&gt;state-&gt;stop_possible();</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>}</div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span> </div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span><span class="keyword">inline</span> beman::execution::stop_source::stop_source() { ++this-&gt;state-&gt;sources; }</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
 <div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span> </div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span><span class="keyword">inline</span> beman::execution::stop_source::stop_source(::beman::execution::nostopstate_t) noexcept : state() {}</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span><span class="keyword">inline</span> beman::execution::stop_source::stop_source() { ++this-&gt;state-&gt;sources; }</div>
 <div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="keyword">inline</span> beman::execution::stop_source::stop_source(<span class="keyword">const</span> <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>&amp; other) : state(other.state) {</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    ++this-&gt;state-&gt;sources;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>}</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span> </div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::operator=(<span class="keyword">const</span> <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>&amp; other) -&gt; <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>&amp; {</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>(other).swap(*<span class="keyword">this</span>);</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>}</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span> </div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span><span class="keyword">inline</span> beman::execution::stop_source::~stop_source() { this-&gt;state &amp;&amp; --this-&gt;state-&gt;sources; }</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="keyword">inline</span> beman::execution::stop_source::stop_source(::beman::execution::nostopstate_t) noexcept : state() {}</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span><span class="keyword">inline</span> beman::execution::stop_source::stop_source(<span class="keyword">const</span> <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>&amp; other) : state(other.state) {</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    ++this-&gt;state-&gt;sources;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>}</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span> </div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::operator=(<span class="keyword">const</span> <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>&amp; other) -&gt; <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>&amp; {</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <a class="code hl_class" href="classbeman_1_1execution_1_1stop__source.html">stop_source</a>(other).swap(*<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>}</div>
 <div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span> </div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::swap(::beman::execution::stop_source&amp; other) <span class="keyword">noexcept</span> -&gt; <span class="keywordtype">void</span> {</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    this-&gt;state.swap(other.state);</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>}</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span> </div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::get_token() const -&gt; <a class="code hl_class" href="classbeman_1_1execution_1_1stop__token.html">stop_token</a> { <span class="keywordflow">return</span> <a class="code hl_class" href="classbeman_1_1execution_1_1stop__token.html">stop_token</a>{this-&gt;state}; }</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="keyword">inline</span> beman::execution::stop_source::~stop_source() { this-&gt;state &amp;&amp; --this-&gt;state-&gt;sources; }</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::swap(::beman::execution::stop_source&amp; other) <span class="keyword">noexcept</span> -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    this-&gt;state.swap(other.state);</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>}</div>
 <div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::stop_requested() const noexcept -&gt; <span class="keywordtype">bool</span> {</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordflow">return</span> this-&gt;state &amp;&amp; this-&gt;state-&gt;stop_requested;</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>}</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span> </div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::stop_possible() const noexcept -&gt; <span class="keywordtype">bool</span> { <span class="keywordflow">return</span> <span class="keyword">true</span> &amp;&amp; this-&gt;state; }</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::get_token() const -&gt; <a class="code hl_class" href="classbeman_1_1execution_1_1stop__token.html">stop_token</a> { <span class="keywordflow">return</span> <a class="code hl_class" href="classbeman_1_1execution_1_1stop__token.html">stop_token</a>{this-&gt;state}; }</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::stop_requested() const noexcept -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordflow">return</span> this-&gt;state &amp;&amp; this-&gt;state-&gt;stop_requested;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>}</div>
 <div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span> </div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::request_stop() noexcept -&gt; <span class="keywordtype">bool</span> {</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keyword">using </span>release    = <span class="keyword">decltype</span>([](<span class="keyword">auto</span> p) { *p = <span class="keyword">false</span>; });</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keyword">using </span>lock_again = <span class="keyword">decltype</span>([](<span class="keyword">auto</span> p) { p-&gt;lock(); });</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keywordflow">if</span> (this-&gt;state &amp;&amp; not this-&gt;state-&gt;stop_requested.exchange(<span class="keyword">true</span>)) {</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>        ::std::unique_lock guard(this-&gt;state-&gt;lock);</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>        <span class="keywordflow">while</span> (this-&gt;state-&gt;callbacks) {</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>            <span class="keyword">auto</span> front = ::std::exchange(this-&gt;state-&gt;callbacks, this-&gt;state-&gt;callbacks-&gt;next);</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>            ::std::unique_ptr&lt;::std::atomic&lt;bool&gt;, release&gt; reset(&amp;state-&gt;executing);</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>            *reset    = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>            front-&gt;id = ::std::this_thread::get_id();</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>            ::std::unique_ptr&lt;<span class="keyword">decltype</span>(guard), lock_again&gt; relock(&amp;guard);</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>            relock-&gt;unlock();</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>            front-&gt;call();</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        }</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>    }</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>}</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span> </div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::stop_possible() const noexcept -&gt; <span class="keywordtype">bool</span> { <span class="keywordflow">return</span> <span class="keyword">true</span> &amp;&amp; this-&gt;state; }</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span> </div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span><span class="keyword">inline</span> <span class="keyword">auto</span> beman::execution::stop_source::request_stop() noexcept -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keyword">using </span>release    = <span class="keyword">decltype</span>([](<span class="keyword">auto</span> p) { *p = <span class="keyword">nullptr</span>; });</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keyword">using </span>lock_again = <span class="keyword">decltype</span>([](<span class="keyword">auto</span> p) { p-&gt;lock(); });</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span> </div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordflow">if</span> (this-&gt;state &amp;&amp; not this-&gt;state-&gt;stop_requested.exchange(<span class="keyword">true</span>)) {</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>        ::std::unique_lock guard(this-&gt;state-&gt;lock);</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>        <span class="keywordflow">while</span> (this-&gt;state-&gt;callbacks) {</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>            <span class="keyword">auto</span> front = ::std::exchange(this-&gt;state-&gt;callbacks, this-&gt;state-&gt;callbacks-&gt;next);</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>            ::std::unique_ptr&lt;::std::atomic&lt;detail::stop_callback_base*&gt;, release&gt; reset(&amp;state-&gt;running);</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>            *reset          = front;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>            this-&gt;state-&gt;id = ::std::this_thread::get_id();</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>            ::std::unique_ptr&lt;<span class="keyword">decltype</span>(guard), lock_again&gt; relock(&amp;guard);</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>            relock-&gt;unlock();</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>            front-&gt;call();</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>        }</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>    }</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>}</div>
 <div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span> </div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span><span class="preprocessor">#endif </span><span class="comment">// INCLUDED_BEMAN_EXECUTION_DETAIL_STOP_SOURCE</span></div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span><span class="preprocessor">#endif </span><span class="comment">// INCLUDED_BEMAN_EXECUTION_DETAIL_STOP_SOURCE</span></div>
 <div class="ttc" id="aclassbeman_1_1execution_1_1stop__callback_html"><div class="ttname"><a href="classbeman_1_1execution_1_1stop__callback.html">beman::execution::stop_callback</a></div><div class="ttdef"><b>Definition</b> stop_source.hpp:129</div></div>
 <div class="ttc" id="aclassbeman_1_1execution_1_1stop__source_html"><div class="ttname"><a href="classbeman_1_1execution_1_1stop__source.html">beman::execution::stop_source</a></div><div class="ttdef"><b>Definition</b> stop_source.hpp:79</div></div>
 <div class="ttc" id="aclassbeman_1_1execution_1_1stop__token_html"><div class="ttname"><a href="classbeman_1_1execution_1_1stop__token.html">beman::execution::stop_token</a></div><div class="ttdef"><b>Definition</b> stop_source.hpp:105</div></div>
