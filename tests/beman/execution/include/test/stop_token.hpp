@@ -20,6 +20,7 @@ import std;
 #include <cstddef>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <ranges>
 #include <thread>
 #endif
@@ -48,9 +49,17 @@ template <::test_std::stoppable_token Token, ::std::invocable Stop>
 auto stop_callback_dtor_same_thread(Token, Stop) -> void;
 template <typename MakeStopSource>
 auto stop_callback_concurrent_registration(MakeStopSource) -> void;
+template <typename MakeStopSource>
+auto stop_callback_dtor_any_position(MakeStopSource) -> void;
+template <typename MakeStopSource>
+auto stop_callback_dtor_self_with_others(MakeStopSource) -> void;
+template <typename MakeStopSource>
+auto stop_callback_dtor_other_from_callback(MakeStopSource) -> void;
 
 template <typename MakeStopSource>
 auto stop_source(MakeStopSource) -> void;
+template <typename MakeStopSource>
+auto stop_source_callback_list(MakeStopSource) -> void;
 } // namespace test
 
 // ----------------------------------------------------------------------------
@@ -304,6 +313,97 @@ inline auto test::stop_callback_concurrent_registration(MakeStopSource factory) 
 // ----------------------------------------------------------------------------
 
 template <typename MakeStopSource>
+inline auto test::stop_callback_dtor_any_position(MakeStopSource factory) -> void {
+    // Plan:
+    // - Given a factory function to create a stoppable-source.
+    // - When registering three callbacks and destroying one of them, in turn
+    //   the first, the second, and the third one registered.
+    // - Then requesting stop invokes each of the remaining callbacks once and
+    //   doesn't invoke the destroyed one.
+    // Reference: [stoptoken.concepts] p3
+    using Token = decltype(factory().get_token());
+    struct Callback {
+        int* calls;
+        auto operator()() { ++*this->calls; }
+    };
+    using CB = ::test_std::stop_callback_for_t<Token, Callback>;
+
+    for (::std::size_t victim{}; victim != 3u; ++victim) {
+        auto                                 source{factory()};
+        ::std::array<int, 3>                 calls{};
+        ::std::array<::std::optional<CB>, 3> callbacks;
+        for (::std::size_t i{}; i != callbacks.size(); ++i) {
+            callbacks[i].emplace(source.get_token(), Callback{&calls[i]});
+        }
+        callbacks[victim].reset();
+        source.request_stop();
+        for (::std::size_t i{}; i != calls.size(); ++i) {
+            ASSERT(calls[i] == (i == victim ? 0 : 1));
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+
+template <typename MakeStopSource>
+inline auto test::stop_callback_dtor_self_with_others(MakeStopSource factory) -> void {
+    // Plan:
+    // - Given a factory function to create a stoppable-source.
+    // - When registering a callback and then a callback which destroys
+    //   itself when it is invoked.
+    // - Then requesting stop returns and invokes the other callback once.
+    // Reference: [stoptoken.concepts] p4
+    using Token = decltype(factory().get_token());
+    using CB    = ::test_std::stop_callback_for_t<Token, ::std::function<void()>>;
+
+    auto                source{factory()};
+    int                 calls{};
+    CB                  other(source.get_token(), [&calls] { ++calls; });
+    ::std::optional<CB> self;
+    self.emplace(source.get_token(), [&self] { self.reset(); });
+    source.request_stop();
+    ASSERT(calls == 1);
+    ASSERT(not self);
+}
+
+// ----------------------------------------------------------------------------
+
+template <typename MakeStopSource>
+inline auto test::stop_callback_dtor_other_from_callback(MakeStopSource factory) -> void {
+    // Plan:
+    // - Given a factory function to create a stoppable-source.
+    // - When a callback destroys another callback registered with the same
+    //   source, with the destroyed callback registered both before and after
+    //   the destroying one, so that it gets destroyed before it runs in at
+    //   least one of the cases.
+    // - Then requesting stop returns and the destroyed callback is invoked at
+    //   most once.
+    // Reference: [stoptoken.concepts] p4
+    using Token = decltype(factory().get_token());
+    using CB    = ::test_std::stop_callback_for_t<Token, ::std::function<void()>>;
+
+    for (bool victim_first : {true, false}) {
+        auto                source{factory()};
+        int                 calls{};
+        ::std::optional<CB> victim;
+        ::std::optional<CB> killer;
+        auto                register_victim = [&] { victim.emplace(source.get_token(), [&calls] { ++calls; }); };
+        if (victim_first) {
+            register_victim();
+        }
+        killer.emplace(source.get_token(), [&victim] { victim.reset(); });
+        if (not victim_first) {
+            register_victim();
+        }
+        source.request_stop();
+        ASSERT(calls <= 1);
+        ASSERT(not victim);
+    }
+}
+
+// ----------------------------------------------------------------------------
+
+template <typename MakeStopSource>
 inline auto test::stop_source(MakeStopSource factory) -> void {
     // Plan:
     // - Given a factory function create a stoppable-source.
@@ -335,6 +435,38 @@ inline auto test::stop_source(MakeStopSource factory) -> void {
         ::test::stop_callback_dtor_same_thread(source.get_token(), [&source] { source.request_stop(); });
     }
     ::test::stop_callback_concurrent_registration(factory);
+}
+
+// ----------------------------------------------------------------------------
+
+template <typename MakeStopSource>
+inline auto test::stop_source_callback_list(MakeStopSource factory) -> void {
+    // Plan:
+    // - Given a factory function to create a stoppable-source which can hold
+    //   any number of callbacks.
+    // - Run tests destroying callbacks while other callbacks are registered
+    //   (see the called test functions for their respective plans).
+    // - A watchdog fails the test if they don't complete, as the failures
+    //   these tests look for are hangs.
+    using namespace ::std::chrono_literals;
+    ::std::mutex              lock;
+    ::std::condition_variable cond;
+    bool                      done{};
+    ::std::thread             watchdog([&] {
+        ::std::unique_lock guard(lock);
+        ASSERT(cond.wait_for(guard, 10s, [&done] { return done; }));
+    });
+
+    ::test::stop_callback_dtor_any_position(factory);
+    ::test::stop_callback_dtor_self_with_others(factory);
+    ::test::stop_callback_dtor_other_from_callback(factory);
+
+    {
+        ::std::lock_guard guard(lock);
+        done = true;
+    }
+    cond.notify_one();
+    watchdog.join();
 }
 
 // ----------------------------------------------------------------------------
