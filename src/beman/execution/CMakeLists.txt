@@ -152,6 +152,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_transform.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_unique.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/movable_value.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nest_scopes.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nested_sender_has_affine.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/never_stop_token.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/new_object.hpp
@@ -402,6 +403,7 @@ if(BEMAN_USE_MODULES)
                     meta_transform.cppm
                     meta_unique.cppm
                     movable_value.cppm
+                    nest_scopes.cppm
                     nested_sender_has_affine.cppm
                     never_stop_token.cppm
                     new_object.cppm

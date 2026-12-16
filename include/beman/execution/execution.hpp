@@ -45,6 +45,7 @@ import beman.execution.detail.inline_scheduler;
 import beman.execution.detail.into_variant;
 import beman.execution.detail.just;
 import beman.execution.detail.let;
+import beman.execution.detail.nest_scopes;
 import beman.execution.detail.matching_sig;
 import beman.execution.detail.on;
 import beman.execution.detail.operation_state;
@@ -125,6 +126,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/let.hpp>
 #include <beman/execution/detail/matching_sig.hpp>
+#include <beman/execution/detail/nest_scopes.hpp>
 #include <beman/execution/detail/on.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/parallel_scheduler.hpp>

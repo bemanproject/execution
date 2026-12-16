@@ -41,6 +41,7 @@ list(
     exec-into-variant.test
     exec-just.test
     exec-let.test
+    exec-nest-scopes.test
     exec-on.test
     exec-parallel-scheduler.test
     exec-opstate-start.test
