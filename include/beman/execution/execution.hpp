@@ -21,6 +21,7 @@ import beman.execution.detail.counting_scope;
 import beman.execution.detail.dependent_sender;
 import beman.execution.detail.enter_scope_sender_in;
 import beman.execution.detail.enter_scope_sender;
+import beman.execution.detail.enter_scopes;
 import beman.execution.detail.env;
 import beman.execution.detail.exit_scope_sender_in;
 import beman.execution.detail.exit_scope_sender_of_t;
@@ -100,6 +101,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/enter_scope_sender_in.hpp>
 #include <beman/execution/detail/enter_scope_sender.hpp>
+#include <beman/execution/detail/enter_scopes.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
 #include <beman/execution/detail/exit_scope_sender_in.hpp>

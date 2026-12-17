@@ -23,6 +23,7 @@ list(
     exec-dependent-sender.test
     exec-domain-default.test
     exec-env.test
+    exec-enter-scopes.test
     exec-fwd-env.test
     exec-general.test
     exec-getcomplsigs.test

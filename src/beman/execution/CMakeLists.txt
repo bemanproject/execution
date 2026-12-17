@@ -88,6 +88,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/emplace_from.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/enter_scope_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/enter_scope_sender_in.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/enter_scopes.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/env_of_t.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/env_promise.hpp
@@ -337,6 +338,7 @@ if(BEMAN_USE_MODULES)
                     emplace_from.cppm
                     enter_scope_sender.cppm
                     enter_scope_sender_in.cppm
+                    enter_scopes.cppm
                     enable_sender.cppm
                     env_of_t.cppm
                     env_promise.cppm

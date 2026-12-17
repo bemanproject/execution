@@ -22,6 +22,7 @@ import beman.execution.detail.counting_scope;
 import beman.execution.detail.default_domain;
 export import beman.execution.detail.enter_scope_sender;
 export import beman.execution.detail.enter_scope_sender_in;
+export import beman.execution.detail.enter_scopes;
 export import beman.execution.detail.indeterminate_domain;
 export import beman.execution.detail.env;
 export import beman.execution.detail.env_of_t;
