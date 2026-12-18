@@ -181,6 +181,7 @@ static_assert(not std::execution::receiver_of<example_receiver,
 <details>
 <summary><code>scheduler&lt;<i>Scheduler</i>&gt;</code></summary>
 <a id='scheduler'></a>
+
 Schedulers are used to specify the execution context where the asynchronous work is to be executed. A scheduler is a lightweight handle providing a <code><a href='#schedule'>schedule</a></code> operation yielding a <code><a href='#sender'>sender</a></code> with a value <a href='#completion-signals'>completion signal</a> without parameters. The completion is on the respective execution context.
 
 Requirements for <code>_Scheduler_</code>:
@@ -226,6 +227,12 @@ semantic requirements which won't be checked by the concept. In the below let
 - Move assignment to an object <code><i>a</i></code> releases the association of <code><i>a</i></code> and transfers the association from the source to <code><i>a</i></code>, i.e., the original object is disengaged after the move assignment.
 - If <code><i>ca</i></code> is engaged, <code><i>ca</i>.try_associate()</code> can return an object owning a new association with the same scope <code><i>ca</i></code> is associated with. Whether a new association can be created depends on the scope's state.
 - If <code><i>ca</i></code> is not engaged, <code><i>ca</i>.try_associate()</code> returns a non-engaged object.
+
+</details>
+
+<details>
+<summary><<code>scope_token&lt;<i>Token</i>&gt;</code>
+<a id='scope_token'></a>
 
 </details>
 
