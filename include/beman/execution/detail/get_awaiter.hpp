@@ -33,6 +33,11 @@ auto get_awaiter(Expr&& expr, Promise&... promise) -> decltype(auto) {
     else
         return transform();
 }
+
+template <typename Expr, typename... Promise>
+    requires(sizeof...(Promise) <= 1)
+using get_awaiter_t =
+    decltype(::beman::execution::detail::get_awaiter(::std::declval<Expr>(), ::std::declval<Promise&>()...));
 } // namespace beman::execution::detail
 
 // ----------------------------------------------------------------------------
