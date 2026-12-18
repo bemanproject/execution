@@ -281,10 +281,10 @@ Each section containing subelements reflects the state of the "worst" element.
 #### ✅✅🔴 [task.state](https://wg21.link/task.state) Class template `task::state`
 #### ✅✅🔴 [task.promise](https://wg21.link/task.promise) Class template `task::promise_type`
 ## 🔴🔴🔴 [exec.scope](https://wg21.link/exec.scope) Execution scope utilities
-### ✅✅🔴 [exec.scope.concepts](https://wg21.link/exec.scope.concepts) Execution scope concepts
+### ✅✅✅ [exec.scope.concepts](https://wg21.link/exec.scope.concepts) Execution scope concepts
 
 - ✅✅✅ [exec.scope.concepts p1](https://wg21.link/exec.scope.concepts#1) `scope_association`: [`scope_association.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_association.hpp)
-- ✅✅🔴 [exec.scope.concepts p3](https://wg21.link/exec.scope.concepts#3) `scope_token`: [`scope_token.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_token.hpp)
+- ✅✅✅ [exec.scope.concepts p3](https://wg21.link/exec.scope.concepts#3) `scope_token`: [`scope_token.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_token.hpp)
 
 ### 🔴🔴🔴 [exec.counting.scopes](https://wg21.link/exec.counting.scopes) Counting scopes
 #### 🔴🔴🔴 [exec.counting.scopes.general](https://wg21.link/exec.counting.scopes.general) General

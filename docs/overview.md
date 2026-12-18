@@ -231,8 +231,23 @@ semantic requirements which won't be checked by the concept. In the below let
 </details>
 
 <details>
-<summary><<code>scope_token&lt;<i>Token</i>&gt;</code>
+<summary><code>scope_token&lt;<i>Token</i>&gt;</code></summary>
 <a id='scope_token'></a>
+
+The concept <code>scope_token&lt;<i>Token</i>&gt;</code> tests if <code><i>Token</i></code> is
+a _scope token_. Each scope token is associated with an _associated scope_ and it can be used
+to create associations between senders and the associated scope. Let <code><i>ct</i></code> be
+a <code>const</code> object of type <code><i>Token</i></code>:
+
+- The type <code><i>Token</i></code> has to be <code>copyable</code>.
+- Using <code><i>ct</i>.try_associate()</code> creates a <a href="#scope_association">scope association</a>.
+- Using <code><i>ct</i>.wrap(<i>sndr</i>)</code> creates a new sender.
+
+The following semantic requirements for a scope token are not checked by the concept:
+
+- No exceptions are thrown from copy or move construction or copy or move assignment.
+- If the result of <code><i>ct</i>.try_associate()</code> is engaged, it is a new association with the scope associated with <code><i>ct</i></code>. Whether the operation returns an engaged object depends on the state of the scope associated with <code><i>ct</i></code>.
+- If <code><i>sndr</i></code> is a <a href='#sender'><code>sender</code></a>, then the result of <code><i>ct</i>.wrap(<i>sndr</i>)</code> is a <a href='#sender'><code>sender</code></a> with the same completion signatures as <code><i>sndr</i></code> for all environments <code><i>E</i></code> for which <code><a href='#sender_in'>sender_in</a>&lt;decltype((<i>sndr</i>)), <i>E</i>&gt;</code> is <code>true</code>.
 
 </details>
 
