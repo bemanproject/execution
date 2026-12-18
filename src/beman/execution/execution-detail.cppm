@@ -47,6 +47,7 @@ export import beman.execution.detail.inline_attrs;
 export import beman.execution.detail.inline_scheduler;
 export import beman.execution.detail.is_awaitable;
 export import beman.execution.detail.is_awaiter;
+export import beman.execution.detail.is_decay_copyable_sigs;
 export import beman.execution.detail.is_sender;
 export import beman.execution.detail.join_env;
 export import beman.execution.detail.make_env;
