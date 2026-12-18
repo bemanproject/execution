@@ -1,7 +1,6 @@
-<!--
-SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
--->
-# std::execution Overview
+# `std::execution` Overview
+<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+
 This page provides an overview of the components in `std::execution`. The documentation on this page doesn’t represent all details of the specification. However, it should capture enough details to be a suitable resource to determine how the various components are used.
 
 For each of the components a summary view is provided. To get more details expand the respective section.
@@ -182,6 +181,7 @@ static_assert(not std::execution::receiver_of<example_receiver,
 <details>
 <summary><code>scheduler&lt;<i>Scheduler</i>&gt;</code></summary>
 <a id='scheduler'></a>
+
 Schedulers are used to specify the execution context where the asynchronous work is to be executed. A scheduler is a lightweight handle providing a <code><a href='#schedule'>schedule</a></code> operation yielding a <code><a href='#sender'>sender</a></code> with a value <a href='#completion-signals'>completion signal</a> without parameters. The completion is on the respective execution context.
 
 Requirements for <code>_Scheduler_</code>:
@@ -196,6 +196,59 @@ Requirements for <code>_Scheduler_</code>:
 - <code>std::equality_comparable&lt;_Scheduler_&gt;</code>
 - <code>std::copy_constructible&lt;_Scheduler_&gt;</code>
 - <code>std::execution::get_forward_progress_guarantee(<i>scheduler</i>) -&gt; std::execution::forward_progress_guarantee</code>
+</details>
+
+<details>
+<summary><code>scope_association&lt;<i>Assoc</i>&gt;</code></summary>
+<a id='scope_association'></a>
+
+The concept <code>scope_association&lt;<i>Assoc</i>&gt;</code> determines if
+<code><i>Assoc</i></code> supports the operations necessary to be used as a
+scope association. The syntactic requirements on <code><i>Assoc</i></code>
+(checked by the concept) are:
+
+- The type <code><i>Assoc</i></code> has to be default initializable.
+- The type <code><i>Assoc</i></code> has to be `nothrow` move constructible.
+- The type <code><i>Assoc</i></code> has to be `nothrow` move assignable.
+- The type <code><i>Assoc</i></code> has to be movable.
+- Objects of the type <code><i>Assoc</i></code> have `nothrow` conversion to `bool`.
+- `const` objects of the type <code><i>Assoc</i></code> have a member `try_associate()` returning an object of type <code><i>Assoc</i></code>.
+
+In addition to the syntactic requirements, a scope association has some
+semantic requirements which won't be checked by the concept. In the below let
+<code><i>a</i></code> be a non-`const` object of type <code><i>Assoc</i></code> and let <code><i>ca</i></code> be a `const` object of type <code><i>Assoc</i></code>:
+
+- An object of type <code><i>Assoc</i></code> is _engaged_ if it owns an association with a scope.
+- <code>static_cast&lt;bool&gt;(<i>ca</i>)</code> is <code>true</code> if and only if <code><i>ca</i></code> is engaged.
+- A default constructed object is not engaged, i.e., <code>static_cast&lt;bool&gt;(<i>Assoc</i>()) == false</code>.
+- No two objects of type <code><i>Assoc</i></code> own the same association.
+- Destroying an engaged object releases the association.
+- Move construction transfers the association to the newly constructed object, i.e., the original object is disengaged after the move construction.
+- Move assignment to an object <code><i>a</i></code> releases the association of <code><i>a</i></code> and transfers the association from the source to <code><i>a</i></code>, i.e., the original object is disengaged after the move assignment.
+- If <code><i>ca</i></code> is engaged, <code><i>ca</i>.try_associate()</code> can return an object owning a new association with the same scope <code><i>ca</i></code> is associated with. Whether a new association can be created depends on the scope's state.
+- If <code><i>ca</i></code> is not engaged, <code><i>ca</i>.try_associate()</code> returns a non-engaged object.
+
+</details>
+
+<details>
+<summary><code>scope_token&lt;<i>Token</i>&gt;</code></summary>
+<a id='scope_token'></a>
+
+The concept <code>scope_token&lt;<i>Token</i>&gt;</code> tests if <code><i>Token</i></code> is
+a _scope token_. Each scope token is associated with an _associated scope_ and it can be used
+to create associations between senders and the associated scope. Let <code><i>ct</i></code> be
+a <code>const</code> object of type <code><i>Token</i></code>:
+
+- The type <code><i>Token</i></code> has to be <code>copyable</code>.
+- Using <code><i>ct</i>.try_associate()</code> creates a <a href="#scope_association">scope association</a>.
+- Using <code><i>ct</i>.wrap(<i>sndr</i>)</code> creates a new sender.
+
+The following semantic requirements for a scope token are not checked by the concept:
+
+- No exceptions are thrown from copy or move construction or copy or move assignment.
+- If the result of <code><i>ct</i>.try_associate()</code> is engaged, it is a new association with the scope associated with <code><i>ct</i></code>. Whether the operation returns an engaged object depends on the state of the scope associated with <code><i>ct</i></code>.
+- If <code><i>sndr</i></code> is a <a href='#sender'><code>sender</code></a>, then the result of <code><i>ct</i>.wrap(<i>sndr</i>)</code> is a <a href='#sender'><code>sender</code></a> with the same completion signatures as <code><i>sndr</i></code> for all environments <code><i>E</i></code> for which <code><a href='#sender_in'>sender_in</a>&lt;decltype((<i>sndr</i>)), <i>E</i>&gt;</code> is <code>true</code>.
+
 </details>
 
 <details>
@@ -877,13 +930,24 @@ is to allow schedulers to customize how to transition off the execution context.
 </details>
 
 <details>
+<summary><code>spawn(<i>sndr</i>, <i>token</i>) -&gt; void</code></summary>
+<a id='spawn'></a>
+
+TODO
+</details>
+
+<details>
 <summary><code>spawn_future(<i>sndr</i>, <i>token</i>) -&gt; <i>sender</i></code></summary>
 <a id='spawn_future'></a>
+
+TODO
 </details>
 
 <details>
 <summary><code>split</code></summary>
 <a id='split'></a>
+
+TODO
 </details>
 
 <details>
@@ -898,11 +962,15 @@ where the scheduler's sender completes.
 <details>
 <summary><code>stopped_as_error(<i>sndr</i>)</code></summary>
 <a id='stopped_as_error'></a>
+
+TODO
 </details>
 
 <details>
 <summary><code>stopped_as_optional(<i>sndr</i>)</code></summary>
 <a id='stopped_as_optional'></a>
+
+TODO
 </details>
 
 <details>
@@ -984,11 +1052,6 @@ Note that `write_env` affects the sender passed as first argument or, when using
 <details>
 <summary><code>sync_wait_with_variant(<i>sender</i>) -&gt; std::optional&lt;std::variant&lt;std::tuple&lt;T...&gt;...&gt;&gt;</code></summary>
 <a id='sync_wait_with_variant'></a>
-</details>
-
-<details>
-<summary><code>spawn(<i>sndr</i>, <i>token</i>) -&gt; void</code></summary>
-<a id='spawn'></a>
 </details>
 
 ## Schedulers

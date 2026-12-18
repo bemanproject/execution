@@ -1,4 +1,7 @@
 # Supporting Modules
+<!--
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+-->
 
 Author: Dietmar Kühl dietmar.kuehl@me.com
 Date: 2026-02-05
