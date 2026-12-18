@@ -31,6 +31,7 @@ import beman.execution.detail.get_allocator;
 import beman.execution.detail.get_env;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.inplace_stop_source;
+import beman.execution.detail.is_decay_copyable_sigs;
 import beman.execution.detail.join_env;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
@@ -60,6 +61,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
+#include <beman/execution/detail/is_decay_copyable_sigs.hpp>
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
@@ -82,21 +84,13 @@ import beman.execution.detail.write_env;
 // ----------------------------------------------------------------------------
 
 namespace beman::execution::detail {
-template <typename>
-struct non_throwing_args_copy;
-template <typename Rc, typename... A>
-struct non_throwing_args_copy<Rc(A...)> {
-    static constexpr bool value = (true && ... && ::std::is_nothrow_constructible_v<::std::decay_t<A>, A>);
-};
-template <typename S>
-inline constexpr bool non_throwing_args_copy_v{non_throwing_args_copy<S>::value};
-
 template <typename Completions>
 struct spawn_future_state_base;
 template <typename... Sigs>
 struct spawn_future_state_base<::beman::execution::completion_signatures<Sigs...>> {
-    static constexpr bool has_non_throwing_args_copy = (true && ... && non_throwing_args_copy_v<Sigs>);
-    using result_t                                   = ::beman::execution::detail::meta::unique<
+    static constexpr bool has_non_throwing_args_copy = ::beman::execution::detail::is_nothrow_decay_copyable_sigs_v<
+        ::beman::execution::completion_signatures<Sigs...>>;
+    using result_t = ::beman::execution::detail::meta::unique<
         ::std::conditional_t<has_non_throwing_args_copy,
                              ::std::variant<::std::monostate, ::beman::execution::detail::as_tuple_t<Sigs>...>,
                              ::std::variant<::std::monostate,

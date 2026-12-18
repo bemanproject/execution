@@ -39,6 +39,7 @@ import beman.execution.detail.get_env;
 import beman.execution.detail.hide_completion_queries;
 import beman.execution.detail.hide_sched;
 import beman.execution.detail.impls_for;
+import beman.execution.detail.is_decay_copyable_sigs;
 import beman.execution.detail.join_env;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
@@ -78,6 +79,7 @@ import beman.execution.detail.start;
 #include <beman/execution/detail/hide_completion_queries.hpp>
 #include <beman/execution/detail/hide_sched.hpp>
 #include <beman/execution/detail/impls_for.hpp>
+#include <beman/execution/detail/is_decay_copyable_sigs.hpp>
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
@@ -128,20 +130,6 @@ struct continues_on_t {
     using is_not_set_value = ::std::negation<::beman::execution::detail::is_set_value<Tag>>;
 
     template <typename>
-    struct is_nothrow_decay_copy_sig;
-
-    template <typename Tag, typename... Args>
-    struct is_nothrow_decay_copy_sig<Tag(Args...)>
-        : ::std::conjunction<::std::is_nothrow_constructible<::std::decay_t<Args>, Args>...> {};
-
-    template <typename>
-    struct is_nothrow_decay_copy_compl_sigs;
-
-    template <typename... Sigs>
-    struct is_nothrow_decay_copy_compl_sigs<::beman::execution::completion_signatures<Sigs...>>
-        : ::std::conjunction<is_nothrow_decay_copy_sig<Sigs>...> {};
-
-    template <typename>
     struct decay_sig;
 
     template <typename Tag, typename... Args>
@@ -161,8 +149,8 @@ struct continues_on_t {
                 ::std::variant,
                 ::beman::execution::detail::meta::combine<
                     ::beman::execution::completion_signatures_of_t<Child, Env>,
-                    ::std::conditional_t<is_nothrow_decay_copy_compl_sigs<
-                                             ::beman::execution::completion_signatures_of_t<Child, Env>>::value,
+                    ::std::conditional_t<::beman::execution::detail::is_nothrow_decay_copyable_sigs_v<
+                                             ::beman::execution::completion_signatures_of_t<Child, Env>>,
                                          ::beman::execution::completion_signatures<>,
                                          ::beman::execution::completion_signatures<::beman::execution::set_error_t(
                                              ::std::exception_ptr)>>>>>>>;
@@ -186,7 +174,7 @@ struct continues_on_t {
             using child_sigs_t     = decltype(child_sigs);
             using extra_sigs_t     = ::beman::execution::detail::meta::filter<is_not_set_value, decltype(sched_sigs)>;
             using error_completion = ::std::conditional_t<
-                is_nothrow_decay_copy_compl_sigs<child_sigs_t>::value,
+                ::beman::execution::detail::is_nothrow_decay_copyable_sigs_v<child_sigs_t>,
                 ::beman::execution::completion_signatures<>,
                 ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::exception_ptr)>>;
             using type = ::beman::execution::detail::meta::unique<::beman::execution::detail::meta::combine<
