@@ -103,6 +103,7 @@ var dir_79a9bf21e7d1060cf0c7b66341aa9f76 =
     [ "is_awaitable.hpp", "is__awaitable_8hpp_source.html", null ],
     [ "is_awaiter.hpp", "is__awaiter_8hpp_source.html", null ],
     [ "is_constant.hpp", "is__constant_8hpp_source.html", null ],
+    [ "is_decay_copyable_sigs.hpp", "is__decay__copyable__sigs_8hpp_source.html", null ],
     [ "join_env.hpp", "join__env_8hpp_source.html", null ],
     [ "just.hpp", "just_8hpp_source.html", null ],
     [ "let.hpp", "let_8hpp_source.html", null ],
