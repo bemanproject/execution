@@ -177,7 +177,6 @@ var dir_79a9bf21e7d1060cf0c7b66341aa9f76 =
     [ "spawn.hpp", "spawn_8hpp_source.html", null ],
     [ "spawn_future.hpp", "spawn__future_8hpp_source.html", null ],
     [ "spawn_get_allocator.hpp", "spawn__get__allocator_8hpp_source.html", null ],
-    [ "split.hpp", "split_8hpp_source.html", null ],
     [ "start.hpp", "start_8hpp_source.html", null ],
     [ "starts_on.hpp", "starts__on_8hpp_source.html", null ],
     [ "state_type.hpp", "state__type_8hpp_source.html", null ],

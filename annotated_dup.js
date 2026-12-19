@@ -107,7 +107,5 @@ var annotated_dup =
       [ "resume_after_t", "structtst_1_1resume__after__t.html", null ],
       [ "timer", "classtst_1_1timer.html", "classtst_1_1timer" ]
     ] ],
-    [ "receiver", "structreceiver.html", null ],
-    [ "shared_wrapper", "structshared__wrapper.html", null ],
-    [ "split_t", "structsplit__t.html", null ]
+    [ "receiver", "structreceiver.html", null ]
 ];

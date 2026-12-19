@@ -140,8 +140,6 @@ var hierarchy =
     [ "beman::execution::set_stopped_t", "structbeman_1_1execution_1_1set__stopped__t.html", null ],
     [ "beman::execution26::set_value_t", "structbeman_1_1execution26_1_1set__value__t.html", null ],
     [ "beman::execution::set_value_t", "structbeman_1_1execution_1_1set__value__t.html", null ],
-    [ "shared_wrapper&lt; Sndr &gt;", "structshared__wrapper.html", null ],
-    [ "split_t", "structsplit__t.html", null ],
     [ "beman::execution26::start_t", "structbeman_1_1execution26_1_1start__t.html", null ],
     [ "beman::execution::start_t", "structbeman_1_1execution_1_1start__t.html", null ],
     [ "beman::execution::inline_scheduler::state&lt; Rcvr &gt;", "structbeman_1_1execution_1_1inline__scheduler_1_1state.html", null ],
