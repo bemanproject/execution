@@ -495,10 +495,15 @@ struct conditional_exit_sender {
         return ex::completion_signatures<ex::set_value_t()>{};
     }
 
+    // MSVC 19.52 appears to accept an environment without property when the dependent
+    // requires-expression is written directly in connect's noexcept specification.
+    template <typename Env>
+    static constexpr bool can_connect_nothrow =
+        requires(const Env& env) { env.query(property{}); } &&
+        !std::same_as<ex::stop_token_of_t<Env>, ex::stop_token_of_t<ex::env<>>>;
+
     template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept(requires(const ex::env_of_t<Receiver>& env) {
-        env.query(property{});
-    } && !std::same_as<ex::stop_token_of_t<ex::env_of_t<Receiver>>, ex::stop_token_of_t<ex::env<>>>) {
+    auto connect(Receiver receiver) && noexcept(can_connect_nothrow<ex::env_of_t<Receiver>>) {
         return ex::connect(ex::just(), std::move(receiver));
     }
 };
