@@ -23,6 +23,7 @@ list(
     exec-dependent-sender.test
     exec-domain-default.test
     exec-env.test
+    exec-enter-scopes.test
     exec-fwd-env.test
     exec-general.test
     exec-getcomplsigs.test
@@ -41,6 +42,7 @@ list(
     exec-into-variant.test
     exec-just.test
     exec-let.test
+    exec-nest-scopes.test
     exec-on.test
     exec-parallel-scheduler.test
     exec-opstate-start.test
