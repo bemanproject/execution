@@ -27,6 +27,7 @@ import beman.execution;
 #include <beman/execution/detail/exit_scope_sender_in.hpp>
 #include <beman/execution/detail/exit_scope_sender_of_t.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
+#include <beman/execution/detail/forwarding_query.hpp>
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/let.hpp>
 #include <beman/execution/detail/sender_in.hpp>
@@ -485,7 +486,7 @@ void test_entry_selects_exit_in_child_environment() {
 /// An exit whose connection is non-throwing only with both the caller's property and a child stop token.
 struct conditional_exit_sender {
     using sender_concept = ex::sender_tag;
-    struct property {};
+    struct property : ex::forwarding_query_t {};
     struct environment {
         auto query(property) const noexcept -> bool { return true; }
     };
@@ -498,9 +499,9 @@ struct conditional_exit_sender {
     // MSVC 19.52 appears to accept an environment without property when the dependent
     // requires-expression is written directly in connect's noexcept specification.
     template <typename Env>
-    static constexpr bool can_connect_nothrow =
-        requires(const Env& env) { env.query(property{}); } &&
-        !std::same_as<ex::stop_token_of_t<Env>, ex::stop_token_of_t<ex::env<>>>;
+    static constexpr bool can_connect_nothrow = requires(const Env& env) {
+        env.query(property{});
+    } && !std::same_as<ex::stop_token_of_t<Env>, ex::stop_token_of_t<ex::env<>>>;
 
     template <typename Receiver>
     auto connect(Receiver receiver) && noexcept(can_connect_nothrow<ex::env_of_t<Receiver>>) {

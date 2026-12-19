@@ -204,16 +204,16 @@ struct nest_scopes_t {
         using exit_t = nested_exit_sender<owned_exit_t<First, Env...>, owned_exit_t<Rest, Env...>...>;
 
         /// True if the supplied environment guarantees that all deferred connections are non-throwing.
-        static constexpr bool nothrow_setup = [] {
+        static consteval bool nothrow_setup() {
             // Using `requires { requires ...; }` here crashes Clang 22 in C++26 mode.
             if constexpr (sizeof...(Env) == 0)
                 return false;
             else
                 return (::beman::execution::detail::nothrow_connectable<Rest, Env...> && ...);
-        }();
+        }
 
         using setup_errors = ::std::conditional_t<
-            nothrow_setup,
+            nothrow_setup(),
             ::beman::execution::completion_signatures<>,
             ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::exception_ptr)>>;
         using failures =
