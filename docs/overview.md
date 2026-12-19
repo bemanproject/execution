@@ -944,13 +944,6 @@ TODO
 </details>
 
 <details>
-<summary><code>split</code></summary>
-<a id='split'></a>
-
-TODO
-</details>
-
-<details>
 <summary><code>starts_on(<i>scheduler</i>, <i>sender</i>) -&gt; <i>sender</i></code></summary>
 <a id='starts_on'></a>
 The expression <code>starts_on(<i>scheduler</i>, <i>sender</i>)</code> yields a sender
@@ -1307,8 +1300,6 @@ The Boolean variable <code>sends_stopped&lt;<i>Sndr</i>, <i>Env</i>&gt;</code> i
 </details>
 
 - `transform_sender`
-- `transform_completion_signatures`
-- `transform_completion_signatures_of`
 
 <details>
 <summary><code>value_types_of_t&lt;<i>Sndr</i>, <i>Env</i> = env&lt;&gt;, <i>Tuple</i> = <i>decayed-tuple</i>, <i>Variant</i> = <i>variant-or-empty</i>&gt;</code></summary>

@@ -71,7 +71,6 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.simple_counting_scope;
 import beman.execution.detail.spawn;
 import beman.execution.detail.spawn_future;
-//-dk:TODO import beman.execution.detail.split;
 import beman.execution.detail.start;
 import beman.execution.detail.starts_on;
 export import beman.execution.detail.stop_callback_for_t;
@@ -189,9 +188,6 @@ export using ::beman::execution::start;
 // [exec.snd.transform], sender transformations
 export using ::beman::execution::transform_sender;
 
-// [exec.snd.transform.env], environment transformations
-//-dk:TODO export using ::beman::execution::transform_env;
-
 // [exec.snd.apply], sender algorithm application
 export using ::beman::execution::apply_sender;
 
@@ -225,7 +221,6 @@ export using ::beman::execution::let_stopped_t;
 export using ::beman::execution::bulk_t;
 export using ::beman::execution::bulk_chunked_t;
 export using ::beman::execution::bulk_unchunked_t;
-//-dk:TODO export using ::beman::execution::split_t;
 export using ::beman::execution::when_all_t;
 export using ::beman::execution::when_all_with_variant_t;
 export using ::beman::execution::into_variant_t;
@@ -245,16 +240,11 @@ export using ::beman::execution::let_stopped;
 export using ::beman::execution::bulk;
 export using ::beman::execution::bulk_chunked;
 export using ::beman::execution::bulk_unchunked;
-//-dk:TODO export using ::beman::execution::split;
 export using ::beman::execution::when_all;
 export using ::beman::execution::when_all_with_variant;
 export using ::beman::execution::into_variant;
 export using ::beman::execution::stopped_as_optional;
 export using ::beman::execution::stopped_as_error;
-
-// [exec.util.cmplsig.trans]
-//-dk:TODO export using ::beman::execution::transform_completion_signatures;
-//-dk:TODO export using ::beman::execution::transform_completion_signatures_of;
 
 // [exec.run.loop], run_loop
 export using ::beman::execution::run_loop;
