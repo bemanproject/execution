@@ -330,9 +330,10 @@ requires (not requires(Domain domain, Tag tag, Sender&amp;&amp; sender, Args&amp
 <tr class="memitem:a84aa8b475d5da0dce5eceda67eeca375" id="r_a84aa8b475d5da0dce5eceda67eeca375"><td class="memTemplParams" colspan="2"><a id="a84aa8b475d5da0dce5eceda67eeca375" name="a84aa8b475d5da0dce5eceda67eeca375"></a>
 template&lt;::beman::execution::detail::queryable... Envs&gt; </td></tr>
 <tr class="memitem:a84aa8b475d5da0dce5eceda67eeca375 template"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><b>env</b> (Envs...) -&gt; env&lt;::std::unwrap_reference_t&lt; Envs &gt;... &gt;</td></tr>
-<tr class="memitem:a7b0843e9d131471078fb7b8bb1ec2e1f" id="r_a7b0843e9d131471078fb7b8bb1ec2e1f"><td class="memTemplParams" colspan="2"><a id="a7b0843e9d131471078fb7b8bb1ec2e1f" name="a7b0843e9d131471078fb7b8bb1ec2e1f"></a>
-template&lt;typename Sender, typename... Env&gt; </td></tr>
-<tr class="memitem:a7b0843e9d131471078fb7b8bb1ec2e1f template"><td class="memItemLeft" align="right" valign="top">consteval auto&#160;</td><td class="memItemRight" valign="bottom"><b>get_completion_signatures</b> () -&gt; ::beman::execution::detail::valid_completion_signatures auto</td></tr>
+<tr class="memitem:af9dad3c527e041d43fba60f97ccd83f4" id="r_af9dad3c527e041d43fba60f97ccd83f4"><td class="memTemplParams" colspan="2"><a id="af9dad3c527e041d43fba60f97ccd83f4" name="af9dad3c527e041d43fba60f97ccd83f4"></a>
+template&lt;typename Sender, typename... Env&gt; <br />
+requires (sizeof...(Env) &lt;= 1uz)</td></tr>
+<tr class="memitem:af9dad3c527e041d43fba60f97ccd83f4 template"><td class="memItemLeft" align="right" valign="top">consteval auto&#160;</td><td class="memItemRight" valign="bottom"><b>get_completion_signatures</b> () -&gt; ::beman::execution::detail::valid_completion_signatures auto</td></tr>
 <tr class="memitem:adbbf7018f3e3e401db128266d42a0838" id="r_adbbf7018f3e3e401db128266d42a0838"><td class="memTemplParams" colspan="2"><a id="adbbf7018f3e3e401db128266d42a0838" name="adbbf7018f3e3e401db128266d42a0838"></a>
 template&lt;typename CallbackFun&gt; </td></tr>
 <tr class="memitem:adbbf7018f3e3e401db128266d42a0838 template"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><b>inplace_stop_callback</b> (<a class="el" href="classbeman_1_1execution_1_1inplace__stop__token.html">::beman::execution::inplace_stop_token</a>, CallbackFun) -&gt; inplace_stop_callback&lt; CallbackFun &gt;</td></tr>

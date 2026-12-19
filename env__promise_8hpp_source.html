@@ -120,7 +120,7 @@ $(function(){initNavTree('env__promise_8hpp_source.html','',''); });
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">namespace </span>beman::execution::detail {</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Env&gt; <span class="comment">//-dk:TODO detail export</span></div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">struct </span>env_promise : ::beman::execution::detail::with_await_transform&lt;Env&gt; {</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">struct </span>env_promise : ::beman::execution::detail::with_await_transform&lt;env_promise&lt;Env&gt;&gt; {</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keyword">auto</span> get_return_object() noexcept -&gt; <span class="keywordtype">void</span>;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    auto initial_suspend() noexcept -&gt; ::std::suspend_always;</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    auto final_suspend() noexcept -&gt; ::std::suspend_always;</div>
