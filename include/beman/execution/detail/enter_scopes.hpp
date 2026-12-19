@@ -107,6 +107,10 @@ struct optional_exit_sender {
         /// The exit operation for an entered scope, or the receiver to complete immediately otherwise.
         ::std::variant<Receiver, ::beman::execution::connect_result_t<Exit, Receiver>> op_;
 
+        // MSVC 19.52 rejects aggregate initialization from a temporary non-movable variant.
+        template <::std::size_t I, typename T>
+        state(::std::in_place_index_t<I> index, T&& value) noexcept : op_(index, ::std::forward<T>(value)) {}
+
         void start() & noexcept {
             if (op_.index() == 0)
                 ::beman::execution::set_value(::std::move(::std::get<0>(op_)));
@@ -119,12 +123,11 @@ struct optional_exit_sender {
     /// in the receiver's environment.
     template <::beman::execution::receiver Receiver>
     auto connect(Receiver receiver) && noexcept -> state<Receiver> {
-        using storage = decltype(state<Receiver>::op_);
         if (!exit_)
-            return {storage(::std::in_place_index<0>, ::std::move(receiver))};
-        return {storage(::std::in_place_index<1>, elide([&]() noexcept {
-                            return ::beman::execution::connect(::std::move(*exit_), ::std::move(receiver));
-                        }))};
+            return {::std::in_place_index<0>, ::std::move(receiver)};
+        return {::std::in_place_index<1>, elide([&]() noexcept {
+                    return ::beman::execution::connect(::std::move(*exit_), ::std::move(receiver));
+                })};
     }
 };
 
