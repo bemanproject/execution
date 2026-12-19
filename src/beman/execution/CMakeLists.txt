@@ -135,6 +135,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_awaitable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_awaiter.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_constant.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_decay_copyable_sigs.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/join_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/just.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/let.hpp
@@ -386,6 +387,7 @@ if(BEMAN_USE_MODULES)
                     is_awaitable.cppm
                     is_awaiter.cppm
                     is_constant.cppm
+                    is_decay_copyable_sigs.cppm
                     is_sender.cppm
                     join_env.cppm
                     just.cppm

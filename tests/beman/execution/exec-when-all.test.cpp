@@ -9,7 +9,9 @@
 import std;
 #else
 #include <concepts>
+#include <exception>
 #include <optional>
+#include <stdexcept>
 #include <utility>
 #include <tuple>
 #include <variant>
@@ -17,6 +19,7 @@ import std;
 // #include <beman/execution/detail/suppress_push.hpp>
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
+import beman.execution.detail.when_all;
 #else
 #include <beman/execution/detail/when_all.hpp>
 #include <beman/execution/detail/stop_callback_for_t.hpp>
@@ -225,7 +228,11 @@ auto test_when_all() -> void {
     test_when_all_available<true>(multi_sender<test_std::set_value_t(), test_std::set_stopped_t()>());
     test_when_all_available<true>(multi_sender<test_std::set_value_t(), test_std::set_error_t(int)>());
     test_when_all_available<false>(multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>());
-    test_when_all_available<false>(multi_sender<test_std::set_error_t(int)>());
+    test_when_all_available<true>(multi_sender<test_std::set_error_t(int)>());
+    test_when_all_available<true>(test_std::just_error(42));
+    test_when_all_available<true>(test_std::just_stopped());
+    test_when_all_available<true>(test_std::just(42), test_std::just_error(17));
+    test_when_all_available<true>(multi_sender<>());
     test_when_all_available<true>(domain_sender<domain<0>>(), domain_sender<domain<0>>());
     test_when_all_available<true>(domain_sender<domain<0>>(), domain_sender<domain<1>>());
 
@@ -299,6 +306,410 @@ auto test_when_all_attributes() {
     test::test_sender_env<false>(42, test::test_forwardable_attr{}, test_std::when_all(s, s, s));
     test::test_sender_env<false>(84, test::test_non_forwardable_attr{}, test_std::when_all(s, s, s));
 }
+
+template <typename... C>
+struct dependent_multi_sender {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename Env>
+    static consteval auto get_completion_signatures() -> test_std::completion_signatures<C...> {
+        return {};
+    }
+};
+
+struct error_only_receiver {
+    using receiver_concept = test_std::receiver_tag;
+    int* error{};
+    auto set_error(int e) && noexcept -> void { *this->error = e; }
+    auto get_env() const noexcept -> test_std::env<> { return {}; }
+};
+
+struct stopped_only_receiver {
+    using receiver_concept = test_std::receiver_tag;
+    bool* stopped{};
+    auto  set_stopped() && noexcept -> void { *this->stopped = true; }
+    auto  get_env() const noexcept -> test_std::env<> { return {}; }
+};
+
+auto test_when_all_no_value_completions() -> void {
+    {
+        auto s = test_std::when_all(test_std::just_error(42));
+        static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
+        test::check_type<test_std::completion_signatures<test_std::set_error_t(int)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(test_std::just_stopped());
+        static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
+        test::check_type<test_std::completion_signatures<test_std::set_stopped_t()>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(test_std::just(42), test_std::just_error(17));
+        static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
+        test::check_type<test_std::completion_signatures<test_std::set_error_t(int)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(test_std::just(42), test_std::just_stopped());
+        static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
+        test::check_type<test_std::completion_signatures<test_std::set_stopped_t()>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(multi_sender<>{});
+        static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
+        test::check_type<test_std::completion_signatures<>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s_zero = test_std::when_all(dependent_multi_sender<test_std::set_error_t(int)>{});
+        static_assert(test_std::sender_in<decltype(s_zero), test_std::env<>>);
+        test::check_type<test_std::completion_signatures<test_std::set_error_t(int)>>(
+            test_std::get_completion_signatures<decltype(s_zero), test_std::env<>>());
+
+        auto s_two = test_std::when_all(dependent_multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>{});
+        static_assert(!test_std::sender_in<decltype(s_two), test_std::env<>>);
+    }
+
+    test_when_all_results(std::tuple{test_std::set_error, 17}, test_std::just_error(17));
+    test_when_all_results(std::tuple{test_std::set_stopped}, test_std::just_stopped());
+    test_when_all_results(std::tuple{test_std::set_error, 17}, test_std::just(42), test_std::just_error(17));
+    test_when_all_results(
+        std::tuple{test_std::set_error, 17}, await_cancel(), test_std::just_error(17), test_std::just(true, 3.5));
+    test_when_all_results(std::tuple{test_std::set_stopped}, test_std::just(42), test_std::just_stopped());
+    test_when_all_results(
+        std::tuple{test_std::set_stopped}, await_cancel(), test_std::just_stopped(), test_std::just(true, 3.5));
+
+    {
+        int  err{};
+        auto op = test_std::connect(test_std::when_all(test_std::just_error(42)), error_only_receiver{&err});
+        test_std::start(op);
+        ASSERT(err == 42);
+    }
+    {
+        bool stopped{false};
+        auto op = test_std::connect(test_std::when_all(test_std::just_stopped()), stopped_only_receiver{&stopped});
+        test_std::start(op);
+        ASSERT(stopped);
+    }
+}
+
+struct throwing_move_x {
+    throwing_move_x() = default;
+    throwing_move_x(throwing_move_x&&) noexcept(false) {}
+};
+
+struct copy_throws {
+    copy_throws() = default;
+    copy_throws(const copy_throws&) noexcept(false) {}
+    copy_throws(copy_throws&&) noexcept = default;
+};
+
+#ifdef __cpp_exceptions
+struct throwing_on_copy_obj {
+    int value{};
+    throwing_on_copy_obj() = default;
+    explicit throwing_on_copy_obj(int v) noexcept : value(v) {}
+    throwing_on_copy_obj(const throwing_on_copy_obj&) { throw std::runtime_error("decay-copy failed"); }
+    throwing_on_copy_obj(throwing_on_copy_obj&&) noexcept = default;
+};
+
+template <typename CompletionTag>
+struct emit_const_lvalue_sender {
+    using sender_concept        = test_std::sender_tag;
+    using completion_signatures = test_std::completion_signatures<CompletionTag(const throwing_on_copy_obj&)>;
+    throwing_on_copy_obj obj{42};
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() -> completion_signatures {
+        return {};
+    }
+
+    template <typename Receiver>
+    struct state {
+        using operation_state_concept = test_std::operation_state_tag;
+        Receiver             receiver;
+        throwing_on_copy_obj obj;
+        auto start() & noexcept -> void { CompletionTag{}(std::move(this->receiver), std::as_const(this->obj)); }
+    };
+
+    template <typename Receiver>
+    auto connect(Receiver&& receiver) && noexcept -> state<std::remove_cvref_t<Receiver>> {
+        return {std::forward<Receiver>(receiver), std::move(this->obj)};
+    }
+};
+
+struct eptr_capture_receiver {
+    using receiver_concept = test_std::receiver_tag;
+    bool*               got_value{};
+    std::exception_ptr* captured{};
+
+    auto set_value(auto&&...) && noexcept -> void { *this->got_value = true; }
+    auto set_error(std::exception_ptr ep) && noexcept -> void { *this->captured = std::move(ep); }
+    auto set_error(auto&&) && noexcept -> void {}
+    auto set_stopped() && noexcept -> void {}
+    auto get_env() const noexcept -> test_std::env<> { return {}; }
+};
+#endif
+
+auto test_when_all_exception_signatures() -> void {
+    {
+        auto s = test_std::when_all(test_std::just(throwing_move_x{}));
+        test::check_type<test_std::completion_signatures<test_std::set_value_t(throwing_move_x),
+                                                         test_std::set_error_t(std::exception_ptr)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(test_std::just(42), test_std::just(throwing_move_x{}));
+        test::check_type<test_std::completion_signatures<test_std::set_value_t(int, throwing_move_x),
+                                                         test_std::set_error_t(std::exception_ptr)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(test_std::just_error(throwing_move_x{}));
+        test::check_type<test_std::completion_signatures<test_std::set_error_t(throwing_move_x),
+                                                         test_std::set_error_t(std::exception_ptr)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(
+            multi_sender<test_std::set_value_t(throwing_move_x), test_std::set_error_t(std::exception_ptr)>{});
+        test::check_type<test_std::completion_signatures<test_std::set_value_t(throwing_move_x),
+                                                         test_std::set_error_t(std::exception_ptr)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(multi_sender<test_std::set_value_t(const copy_throws&)>{});
+        test::check_type<test_std::completion_signatures<test_std::set_value_t(copy_throws),
+                                                         test_std::set_error_t(std::exception_ptr)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+    {
+        auto s = test_std::when_all(test_std::just(42));
+        test::check_type<test_std::completion_signatures<test_std::set_value_t(int)>>(
+            test_std::get_completion_signatures<decltype(s), test_std::env<>>());
+    }
+
+#ifdef __cpp_exceptions
+    {
+        bool               got_value{false};
+        std::exception_ptr captured{};
+        auto op = test_std::connect(test_std::when_all(emit_const_lvalue_sender<test_std::set_value_t>{}),
+                                    eptr_capture_receiver{&got_value, &captured});
+        test_std::start(op);
+        ASSERT(!got_value);
+        ASSERT(captured != nullptr);
+        bool caught{false};
+        try {
+            std::rethrow_exception(captured);
+        } catch (const std::runtime_error&) {
+            caught = true;
+        }
+        ASSERT(caught);
+    }
+    {
+        bool               got_value{false};
+        std::exception_ptr captured{};
+        auto               op =
+            test_std::connect(test_std::when_all(await_cancel(), emit_const_lvalue_sender<test_std::set_value_t>{}),
+                              eptr_capture_receiver{&got_value, &captured});
+        test_std::start(op);
+        ASSERT(!got_value);
+        ASSERT(captured != nullptr);
+        bool caught{false};
+        try {
+            std::rethrow_exception(captured);
+        } catch (const std::runtime_error&) {
+            caught = true;
+        }
+        ASSERT(caught);
+    }
+    {
+        bool               got_value{false};
+        std::exception_ptr captured{};
+        auto op = test_std::connect(test_std::when_all(emit_const_lvalue_sender<test_std::set_error_t>{}),
+                                    eptr_capture_receiver{&got_value, &captured});
+        test_std::start(op);
+        ASSERT(!got_value);
+        ASSERT(captured != nullptr);
+        bool caught{false};
+        try {
+            std::rethrow_exception(captured);
+        } catch (const std::runtime_error&) {
+            caught = true;
+        }
+        ASSERT(caught);
+    }
+#endif
+}
+
+struct fwd_query_tag {
+    constexpr auto query(test_std::forwarding_query_t) const noexcept -> bool { return true; }
+    template <typename Env>
+        requires requires(const fwd_query_tag& q, const Env& env) { env.query(q); }
+    constexpr auto operator()(const Env& env) const noexcept(noexcept(env.query(*this))) -> decltype(auto) {
+        return env.query(*this);
+    }
+};
+
+struct non_fwd_query_tag {
+    template <typename Env>
+        requires requires(const non_fwd_query_tag& q, const Env& env) { env.query(q); }
+    constexpr auto operator()(const Env& env) const noexcept(noexcept(env.query(*this))) -> decltype(auto) {
+        return env.query(*this);
+    }
+};
+
+struct custom_query_env {
+    int                          fwd_val{42};
+    int                          non_fwd_val{99};
+    test_std::inplace_stop_token token{};
+
+    constexpr auto query(fwd_query_tag) const noexcept -> int { return this->fwd_val; }
+    constexpr auto query(non_fwd_query_tag) const noexcept -> int { return this->non_fwd_val; }
+    constexpr auto query(test_std::get_stop_token_t) const noexcept -> test_std::never_stop_token { return {}; }
+};
+
+struct forwarding_stop_env {
+    int                          fwd_val{42};
+    int                          non_fwd_val{99};
+    test_std::inplace_stop_token token{};
+
+    constexpr auto query(fwd_query_tag) const noexcept -> int { return this->fwd_val; }
+    constexpr auto query(non_fwd_query_tag) const noexcept -> int { return this->non_fwd_val; }
+    constexpr auto query(test_std::get_stop_token_t) const noexcept -> test_std::inplace_stop_token {
+        return this->token;
+    }
+};
+
+template <typename Env>
+concept has_fwd_query = requires(const Env& env) { env.query(fwd_query_tag{}); };
+
+template <typename Env>
+concept has_non_fwd_query = requires(const Env& env) { env.query(non_fwd_query_tag{}); };
+
+struct inspect_child_env_sender {
+    using sender_concept        = test_std::sender_tag;
+    using completion_signatures = test_std::completion_signatures<test_std::set_value_t()>;
+
+    bool* saw_fwd{};
+    int*  fwd_value{};
+    bool* saw_non_fwd{};
+    bool* saw_stop_requested{};
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() -> completion_signatures {
+        return {};
+    }
+
+    template <typename Receiver>
+    struct state {
+        using operation_state_concept = test_std::operation_state_tag;
+        Receiver receiver;
+        bool*    saw_fwd{};
+        int*     fwd_value{};
+        bool*    saw_non_fwd{};
+        bool*    saw_stop_requested{};
+
+        auto start() & noexcept -> void {
+            const auto& env = test_std::get_env(this->receiver);
+            using env_t     = decltype(env);
+            static_assert(has_fwd_query<env_t>);
+            static_assert(!has_non_fwd_query<env_t>);
+            static_assert(std::same_as<test_std::inplace_stop_token, test_std::stop_token_of_t<env_t>>);
+            *this->saw_fwd            = true;
+            *this->fwd_value          = env.query(fwd_query_tag{});
+            *this->saw_non_fwd        = has_non_fwd_query<env_t>;
+            *this->saw_stop_requested = test_std::get_stop_token(env).stop_requested();
+            test_std::set_value(std::move(this->receiver));
+        }
+    };
+
+    template <typename Receiver>
+    auto connect(Receiver&& receiver) && noexcept -> state<std::remove_cvref_t<Receiver>> {
+        return {std::forward<Receiver>(receiver),
+                this->saw_fwd,
+                this->fwd_value,
+                this->saw_non_fwd,
+                this->saw_stop_requested};
+    }
+};
+
+template <bool ByRef>
+struct env_outer_receiver {
+    using receiver_concept = test_std::receiver_tag;
+    forwarding_stop_env env{};
+    bool*               completed{};
+
+    auto set_value() && noexcept -> void { *this->completed = true; }
+    auto set_error(auto&&) && noexcept -> void {}
+    auto set_stopped() && noexcept -> void {}
+    auto get_env() const noexcept -> std::conditional_t<ByRef, const forwarding_stop_env&, forwarding_stop_env> {
+        return this->env;
+    }
+};
+
+auto test_when_all_env_forwarding() -> void {
+    static_assert(test_std::forwarding_query(fwd_query_tag{}));
+    static_assert(!test_std::forwarding_query(non_fwd_query_tag{}));
+    static_assert(has_fwd_query<custom_query_env>);
+    static_assert(has_non_fwd_query<custom_query_env>);
+
+    using child_env_val  = test_detail::when_all_env<custom_query_env>;
+    using child_env_cref = test_detail::when_all_env<const custom_query_env&>;
+    static_assert(has_fwd_query<child_env_val>);
+    static_assert(!has_non_fwd_query<child_env_val>);
+    static_assert(has_fwd_query<child_env_cref>);
+    static_assert(!has_non_fwd_query<child_env_cref>);
+    static_assert(
+        std::same_as<test_std::inplace_stop_token, decltype(test_std::get_stop_token(std::declval<child_env_val>()))>);
+    static_assert(std::same_as<test_std::inplace_stop_token,
+                               decltype(test_std::get_stop_token(std::declval<child_env_cref>()))>);
+
+    static_assert(
+        test_std::sender_in<decltype(test_std::when_all(test_std::read_env(fwd_query_tag{}))), custom_query_env>);
+    static_assert(
+        !test_std::sender_in<decltype(test_std::when_all(test_std::read_env(non_fwd_query_tag{}))), custom_query_env>);
+
+    for (bool pre_stop : {false, true}) {
+        test_std::inplace_stop_source outer_stop;
+        if (pre_stop) {
+            outer_stop.request_stop();
+        }
+        bool saw_fwd{false};
+        int  fwd_value{};
+        bool saw_non_fwd{true};
+        bool saw_stop_requested{false};
+        bool completed{false};
+        auto op = test_std::connect(
+            test_std::when_all(inspect_child_env_sender{&saw_fwd, &fwd_value, &saw_non_fwd, &saw_stop_requested}),
+            env_outer_receiver<false>{forwarding_stop_env{42, 99, outer_stop.get_token()}, &completed});
+        test_std::start(op);
+        ASSERT(completed);
+        ASSERT(saw_fwd);
+        ASSERT(fwd_value == 42);
+        ASSERT(!saw_non_fwd);
+        ASSERT(saw_stop_requested == pre_stop);
+    }
+
+    {
+        test_std::inplace_stop_source outer_stop;
+        bool                          saw_fwd{false};
+        int                           fwd_value{};
+        bool                          saw_non_fwd{true};
+        bool                          saw_stop_requested{false};
+        bool                          completed{false};
+        auto                          op = test_std::connect(
+            test_std::when_all(inspect_child_env_sender{&saw_fwd, &fwd_value, &saw_non_fwd, &saw_stop_requested}),
+            env_outer_receiver<true>{forwarding_stop_env{77, 99, outer_stop.get_token()}, &completed});
+        test_std::start(op);
+        ASSERT(completed);
+        ASSERT(saw_fwd);
+        ASSERT(fwd_value == 77);
+        ASSERT(!saw_non_fwd);
+        ASSERT(!saw_stop_requested);
+    }
+}
 } // namespace
 
 // ----------------------------------------------------------------------------
@@ -311,6 +722,9 @@ TEST(exec_when_all) {
         test_when_all();
         test_when_all_attrs();
         test_when_all_with_variant();
+        test_when_all_no_value_completions();
+        test_when_all_exception_signatures();
+        test_when_all_env_forwarding();
     }
     BEMAN_EXECUTION_CATCH(...) {
         // NOLINTNEXTLINE(cert-dcl03-c,hicpp-static-assert,misc-static-assert)
