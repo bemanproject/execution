@@ -51,12 +51,11 @@ auto test_scope_lifetime() -> void {
 }
 
 auto test_association() -> void {
-    struct scope: test_detail::counting_scope_base {
-        struct token: test_detail::counting_scope_base::token_base {
-            token(test_detail::counting_scope_base& t)
-                : test_detail::counting_scope_base::token_base(&t) {}
+    struct scope : test_detail::counting_scope_base {
+        struct token : test_detail::counting_scope_base::token_base {
+            token(test_detail::counting_scope_base& t) : test_detail::counting_scope_base::token_base(&t) {}
         };
-        struct node: test_detail::counting_scope_base::node {
+        struct node : test_detail::counting_scope_base::node {
             auto complete() noexcept -> void override { flag = true; }
             auto complete_inline() noexcept -> void override { flag = true; }
             bool flag{};
@@ -91,7 +90,7 @@ auto test_association() -> void {
     {
         ASSERT(false == node.flag);
         test_detail::counting_scope_base scope;
-        auto assoc1{scope::token(scope).try_associate()};
+        auto                             assoc1{scope::token(scope).try_associate()};
         ASSERT(static_cast<bool>(assoc1));
         auto assoc2{assoc1.try_associate()};
         ASSERT(static_cast<bool>(assoc2));
