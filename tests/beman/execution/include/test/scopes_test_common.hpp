@@ -158,20 +158,21 @@ struct manual_completion_sender {
 };
 
 /// An enter scope sender that reports a caller-owned error by reference.
+template <typename Error>
 struct reference_error_sender {
     using sender_concept = ex::sender_tag;
-    int& error_;
+    Error& error_;
 
     template <typename, typename...>
     static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t(decltype(ex::just())), ex::set_error_t(int&)>{};
+        return ex::completion_signatures<ex::set_value_t(decltype(ex::just())), ex::set_error_t(Error&)>{};
     }
 
     template <typename Receiver>
     struct operation {
         using operation_state_concept = ex::operation_state_tag;
         Receiver receiver_;
-        int&     error_;
+        Error&   error_;
         void     start() & noexcept { ex::set_error(std::move(receiver_), error_); }
     };
 

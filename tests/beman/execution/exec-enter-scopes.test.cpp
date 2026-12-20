@@ -429,16 +429,34 @@ void test_exit_requires_nothrow_connection_in_child_environment() {
     static_assert(!ex::sender_in<combined>);
 }
 
+/// A move-only error can be forwarded by reference but cannot be decay-copied by when_all.
+void test_noncopyable_error_reference() {
+    // Arrange
+    std::unique_ptr<int> error;
+    auto                 entry = test::scopes::reference_error_sender{error};
+
+    // Act
+    using sender = decltype(ex::enter_scopes(ex::just(ex::just()), entry));
+
+    // Assert
+    static_assert(ex::enter_scope_sender_in<decltype(entry), ex::env<>>);
+    static_assert(!ex::sender_in<sender>);
+    static_assert(!ex::sender_in<sender, ex::env<>>);
+}
+
 /// Entries must produce exactly one exit that completes with no values.
 void test_invalid_scopes() {
     // Arrange
     auto valid = ex::just(ex::just());
 
     // Act
-    using missing = decltype(ex::enter_scopes(valid, ex::just()));
-    using invalid = decltype(ex::enter_scopes(valid, ex::just(ex::just(1))));
+    using conditional = decltype(ex::enter_scopes(valid, ex::just(conditional_exit{})));
+    using missing     = decltype(ex::enter_scopes(valid, ex::just()));
+    using invalid     = decltype(ex::enter_scopes(valid, ex::just(ex::just(1))));
 
     // Assert
+    static_assert(ex::sender_in<conditional>);
+    static_assert(!ex::sender_in<conditional, ex::env<>>);
     static_assert(!ex::sender_in<missing, ex::env<>>);
     static_assert(!ex::sender_in<invalid, ex::env<>>);
 }
@@ -590,6 +608,7 @@ TEST(exec_enter_scopes) {
     test_entry_failure_requests_stop_for_entries_only();
     test_entry_selects_exit_in_child_environment();
     test_exit_requires_nothrow_connection_in_child_environment();
+    test_noncopyable_error_reference();
     test_invalid_scopes();
     test_reference_error();
 #ifdef __cpp_exceptions

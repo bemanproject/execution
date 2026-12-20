@@ -335,11 +335,28 @@ void test_environment_free_signatures() {
     static_assert(std::same_as<known, ex::completion_signatures<ex::set_value_t(exit)>>);
 }
 
+/// Rollback preserves the reference to a move-only entry error.
+void test_noncopyable_error_reference() {
+    // Arrange
+    std::unique_ptr<int> error;
+    auto                 entry = test::scopes::reference_error_sender{error};
+
+    // Act
+    using sender = decltype(ex::nest_scopes(ex::just(ex::just()), entry));
+
+    // Assert
+    static_assert(ex::enter_scope_sender_in<decltype(entry), ex::env<>>);
+    using exit     = ex::exit_scope_sender_of_t<sender, ex::env<>>;
+    using expected = ex::completion_signatures<ex::set_value_t(exit), ex::set_error_t(std::unique_ptr<int>&)>;
+    static_assert(std::same_as<ex::completion_signatures_of_t<sender, ex::env<>>, expected>);
+}
+
 /// Check each owned exit in the receiver environment.
 void test_environment() {
     // Arrange
-    using valid  = exit_env;
-    using nested = decltype(ex::nest_scopes(ex::just(ex::just()), ex::just(dependent_exit{})));
+    using valid       = exit_env;
+    using conditional = decltype(ex::nest_scopes(ex::just(ex::just()), ex::just(conditional_exit{})));
+    using nested      = decltype(ex::nest_scopes(ex::just(ex::just()), ex::just(dependent_exit{})));
 
     // Act
     using exit = ex::exit_scope_sender_of_t<nested, valid>;
@@ -348,6 +365,9 @@ void test_environment() {
     static_assert(ex::exit_scope_sender_in<exit, valid>);
     static_assert(!ex::sender_in<nested, ex::env<>>);
     static_assert(!ex::sender_in<nested>);
+    static_assert(ex::sender_in<conditional>);
+    static_assert(ex::sender_in<conditional, valid>);
+    static_assert(!ex::sender_in<conditional, ex::env<>>);
     static_assert(!ex::sender_in<decltype(ex::nest_scopes(ex::just(ex::just(1)), ex::just(ex::just()))), valid>);
 }
 
@@ -469,6 +489,7 @@ TEST(exec_nest_scopes) {
     test_exit_by_reference();
     test_move_only_exit();
     test_environment_free_signatures();
+    test_noncopyable_error_reference();
     test_environment();
 #ifdef __cpp_exceptions
     test_throwing_scope_move();

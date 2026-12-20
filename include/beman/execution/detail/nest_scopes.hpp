@@ -227,14 +227,22 @@ struct nest_scopes_t {
     template <typename Sender, typename... Env>
     using traits = signatures<::std::remove_cvref_t<decltype(::std::declval<Sender>().template get<1>())>, Env...>;
 
+    /// The completion signatures when all scope and storage requirements hold.
+    template <typename Sender, typename... Env>
+    using signatures_t =
+        meta::combine<::beman::execution::completion_signatures<::beman::execution::set_value_t(
+                          typename traits<Sender, Env...>::exit_t)>,
+                      typename completion_storage<typename traits<Sender, Env...>::failures>::completion_signatures>;
+
     /// Returns the completion signatures of `Sender` in `Env...`, including errors from deferred connections and
     /// failure storage.
     template <typename Sender, typename... Env>
-    static consteval auto get_completion_signatures() noexcept -> meta::combine<
-        ::beman::execution::completion_signatures<
-            ::beman::execution::set_value_t(typename traits<Sender, Env...>::exit_t)>,
-        typename completion_storage<typename traits<Sender, Env...>::failures>::completion_signatures> {
-        return {};
+        requires(sizeof...(Env) != 0 || requires { typename signatures_t<Sender, Env...>; })
+    static consteval auto get_completion_signatures() noexcept {
+        // Deducing void makes get_completion_signatures reject this environment instead of falling back to the
+        // environment-free query.
+        if constexpr (requires { typename signatures_t<Sender, Env...>; })
+            return signatures_t<Sender, Env...>{};
     }
 
     template <typename Scopes, typename Receiver, typename Indices>

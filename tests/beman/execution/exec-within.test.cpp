@@ -9,6 +9,7 @@
 import std;
 #else
 #include <exception>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -448,10 +449,21 @@ auto test_work_setup_failure() -> void {
 template <typename Exit>
 using within_scope = decltype(test_std::within(test_std::just(Exit{}), test_std::just()));
 
-/// True if `Sender` accepts a direct completion signature query for `Env`, without falling back to an environment-free
-/// query.
-template <typename Sender, typename Env>
-concept has_signatures_in = requires { Sender::template get_completion_signatures<Sender, Env>(); };
+/// Entry errors pass through by reference even when they cannot be copied.
+auto test_noncopyable_error_reference() -> void {
+    // Arrange
+    std::unique_ptr<int> error;
+    auto                 entry = test::scopes::reference_error_sender{error};
+
+    // Act
+    using sender = decltype(test_std::within(entry, test_std::just()));
+
+    // Assert
+    static_assert(test_std::enter_scope_sender_in<decltype(entry), test_std::env<>>);
+    using expected =
+        test_std::completion_signatures<test_std::set_value_t(), test_std::set_error_t(std::unique_ptr<int>&)>;
+    static_assert(std::same_as<test_std::completion_signatures_of_t<sender, test_std::env<>>, expected>);
+}
 
 /// Checks that an enter sender can yield an exit sender that is invalid in the enter environment and that `within`
 /// checks the exit sender in the environment where it will run.
@@ -484,10 +496,9 @@ auto test_exit_validation() -> void {
     static_assert(!test_std::exit_scope_sender_in<exit, env>);
     static_assert(test_std::exit_scope_sender_in<exit, exit_env>);
 
-    // Query the sender directly because sender_in can fall back to the environment-free overload.
     static_assert(test_std::sender_in<operation>);
-    static_assert(!has_signatures_in<operation, env>);
-    static_assert(has_signatures_in<operation, exit_env>);
+    static_assert(!test_std::sender_in<operation, env>);
+    static_assert(test_std::sender_in<operation, exit_env>);
 }
 
 /// Checks that `within` runs the exit sender even when the enter operation yields a reference to an object it owns.
@@ -601,6 +612,7 @@ auto test_work_storage_failure() -> void {
 TEST(exec_within) {
     test_work_storage_constraints();
     test_work_by_reference();
+    test_noncopyable_error_reference();
     test_exit_validation();
     test_exit_by_reference();
     static_assert(std::same_as<const test_std::within_t, decltype(test_std::within)>);

@@ -33,6 +33,7 @@ import beman.execution.detail.exit_scope_sender_in;
 import beman.execution.detail.exit_scope_sender_of_t;
 import beman.execution.detail.get_env;
 import beman.execution.detail.fwd_env;
+import beman.execution.detail.is_decay_copyable_sigs;
 import beman.execution.detail.just;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
@@ -64,6 +65,7 @@ import beman.execution.detail.when_all;
 #include <beman/execution/detail/exit_scope_sender_of_t.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
+#include <beman/execution/detail/is_decay_copyable_sigs.hpp>
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
@@ -192,6 +194,9 @@ struct enter_scopes_t {
 
     template <typename... Scopes, typename... Env>
         requires(::beman::execution::enter_scope_sender_in<Scopes, entry_env<Env>...> && ...) &&
+                // when_all decay-copies entry errors. Exit senders are already required to be nothrow decay-copyable.
+                (is_decay_copyable_sigs_v<::beman::execution::completion_signatures_of_t<Scopes, entry_env<Env>...>> &&
+                 ...) &&
                 (::beman::execution::exit_scope_sender_in<owned_exit_t<Scopes, Env...>, when_all_env<Env>...> && ...)
     struct signatures<product_type<Scopes...>, Env...> {
         /// Exit senders in argument order. Only successfully entered scopes have an exit sender.
@@ -244,13 +249,21 @@ struct enter_scopes_t {
     template <typename Sender, typename... Env>
     using traits = signatures<::std::remove_cvref_t<decltype(::std::declval<Sender>().template get<1>())>, Env...>;
 
+    /// The completion signatures when all scope and storage requirements hold.
+    template <typename Sender, typename... Env>
+    using signatures_t =
+        meta::combine<::beman::execution::completion_signatures<::beman::execution::set_value_t(
+                          typename traits<Sender, Env...>::exit_t)>,
+                      typename completion_storage<typename traits<Sender, Env...>::failures>::completion_signatures>;
+
     /// Returns the completion signatures of `Sender` in `Env...`, including errors from failure storage.
     template <typename Sender, typename... Env>
-    static consteval auto get_completion_signatures() noexcept -> meta::combine<
-        ::beman::execution::completion_signatures<
-            ::beman::execution::set_value_t(typename traits<Sender, Env...>::exit_t)>,
-        typename completion_storage<typename traits<Sender, Env...>::failures>::completion_signatures> {
-        return {};
+        requires(sizeof...(Env) != 0 || requires { typename signatures_t<Sender, Env...>; })
+    static consteval auto get_completion_signatures() noexcept {
+        // Deducing void makes get_completion_signatures reject this environment instead of falling back to the
+        // environment-free query.
+        if constexpr (requires { typename signatures_t<Sender, Env...>; })
+            return signatures_t<Sender, Env...>{};
     }
 
     template <typename Scopes, typename Receiver, typename Indices>
