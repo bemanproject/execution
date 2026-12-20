@@ -3,6 +3,7 @@
 
 #include <test/execution.hpp>
 #include <test/completion_test.hpp>
+#include <test/scopes_test_common.hpp>
 #include <beman/execution/detail/common.hpp>
 #ifdef BEMAN_HAS_IMPORT_STD
 import std;
@@ -353,19 +354,7 @@ struct setup_error_receiver {
 };
 
 /// An enter sender that fails synchronously before an operation can be started.
-struct failing_scope {
-    using sender_concept = test_std::sender_tag;
-
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return test_std::completion_signatures<test_std::set_value_t(decltype(test_std::just()))>{};
-    }
-
-    template <typename Receiver>
-    auto connect(Receiver receiver) && -> decltype(test_std::connect(empty_scope(), std::move(receiver))) {
-        throw setup_failure::connect;
-    }
-};
+using failing_scope = test::scopes::throwing_entry<setup_failure::connect>;
 
 /// Initial connection is non-throwing only if both connecting the scope and storing the work sender are.
 auto test_initial_connect_noexcept() -> void {
@@ -455,34 +444,6 @@ auto test_work_setup_failure() -> void {
 }
 #endif
 
-/// The only receiver environment in which `conditional_exit` guarantees a non-throwing connection.
-struct exit_env {};
-
-/// An exit sender with environment-independent completion signatures whose `connect` is non-throwing only in
-/// `exit_env`.
-struct conditional_exit {
-    using sender_concept = test_std::sender_tag;
-
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return test_std::completion_signatures<test_std::set_value_t()>{};
-    }
-
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept(std::same_as<test_std::env_of_t<Receiver>, exit_env>) {
-        return test_std::connect(test_std::just(), std::move(receiver));
-    }
-};
-
-/// An exit sender with the same connection requirements as `conditional_exit` that requires an environment to
-/// determine its completion signatures.
-struct dependent_exit : conditional_exit {
-    template <typename, typename Env>
-    static consteval auto get_completion_signatures() {
-        return test_std::completion_signatures<test_std::set_value_t()>{};
-    }
-};
-
 /// The type of a `within` sender whose scope yields `Exit` and whose work completes immediately with no values.
 template <typename Exit>
 using within_scope = decltype(test_std::within(test_std::just(Exit{}), test_std::just()));
@@ -495,6 +456,10 @@ concept has_signatures_in = requires { Sender::template get_completion_signature
 /// Checks that an enter sender can yield an exit sender that is invalid in the enter environment and that `within`
 /// checks the exit sender in the environment where it will run.
 auto test_exit_validation() -> void {
+    using test::scopes::conditional_exit;
+    using test::scopes::dependent_exit;
+    using test::scopes::exit_env;
+
     // Arrange
     using env   = test_std::env<>;
     using scope = decltype(test_std::just(conditional_exit{}));

@@ -8,6 +8,7 @@
 #ifdef BEMAN_HAS_IMPORT_STD
 import std;
 #else
+#include <concepts>
 #include <exception>
 #include <functional>
 #include <string>
@@ -18,6 +19,7 @@ import beman.execution;
 #else
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/receiver.hpp>
@@ -29,6 +31,34 @@ import beman.execution;
 
 namespace test::scopes {
 namespace ex = test_std;
+
+/// The only receiver environment in which `conditional_exit` guarantees a non-throwing connection.
+struct exit_env {};
+
+/// An exit sender with environment-independent completion signatures whose `connect` is non-throwing only in
+/// `exit_env`.
+struct conditional_exit {
+    using sender_concept = ex::sender_tag;
+
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return ex::completion_signatures<ex::set_value_t()>{};
+    }
+
+    template <typename Receiver>
+    auto connect(Receiver receiver) && noexcept(std::same_as<ex::env_of_t<Receiver>, exit_env>) {
+        return ex::connect(ex::just(), std::move(receiver));
+    }
+};
+
+/// An exit sender with the same connection requirements as `conditional_exit` that requires an environment to
+/// determine its completion signatures.
+struct dependent_exit : conditional_exit {
+    template <typename, typename Env>
+    static consteval auto get_completion_signatures() {
+        return ex::completion_signatures<ex::set_value_t()>{};
+    }
+};
 
 /// An exit receiver whose copy constructor may throw and whose move constructor is non-throwing.
 struct exit_receiver {
@@ -188,7 +218,8 @@ struct throwing_scope_sender {
     }
 };
 
-/// An enter scope sender whose connection always throws 17.
+/// An enter scope sender whose connection always throws `Error`.
+template <auto Error>
 struct throwing_entry {
     using sender_concept = ex::sender_tag;
     template <typename, typename...>
@@ -197,7 +228,7 @@ struct throwing_entry {
     }
     template <typename Receiver>
     auto connect(Receiver receiver) && -> decltype(ex::connect(ex::just(ex::just()), std::move(receiver))) {
-        throw 17;
+        throw Error;
     }
 };
 

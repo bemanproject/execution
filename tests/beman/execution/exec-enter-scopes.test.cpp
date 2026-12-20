@@ -513,8 +513,8 @@ void test_throwing_scope_copy() {
 void test_connect_signatures() {
     // Arrange
     std::string log;
-    auto        first = ex::enter_scopes(throwing_entry{}, ex::just(ex::just()));
-    auto        later = ex::enter_scopes(ex::just(ex::just()), throwing_entry{});
+    auto        first = ex::enter_scopes(throwing_entry<17>{}, ex::just(ex::just()));
+    auto        later = ex::enter_scopes(ex::just(ex::just()), throwing_entry<17>{});
 
     // Act
     using env  = ex::env<>;
@@ -545,8 +545,8 @@ void test_connect_failure() {
         ASSERT(log.empty());
     };
 
-    check(ex::enter_scopes(throwing_entry{}, scope(log, 'B')));
-    check(ex::enter_scopes(scope(log, 'A'), throwing_entry{}));
+    check(ex::enter_scopes(throwing_entry<17>{}, scope(log, 'B')));
+    check(ex::enter_scopes(scope(log, 'A'), throwing_entry<17>{}));
 }
 
 /// Storage exceptions must reach the caller after cleanup.

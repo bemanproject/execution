@@ -335,26 +335,11 @@ void test_environment_free_signatures() {
     static_assert(std::same_as<known, ex::completion_signatures<ex::set_value_t(exit)>>);
 }
 
-/// An exit sender that requires an environment to determine its completion signatures and guarantees a non-throwing
-/// connection only in `environment`.
-struct conditional_exit_sender {
-    using sender_concept = ex::sender_tag;
-    struct environment {};
-    template <typename, typename Env>
-    static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t()>{};
-    }
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept(std::same_as<ex::env_of_t<Receiver>, environment>) {
-        return ex::connect(ex::just(), std::move(receiver));
-    }
-};
-
 /// Check each owned exit in the receiver environment.
 void test_environment() {
     // Arrange
-    using valid  = conditional_exit_sender::environment;
-    using nested = decltype(ex::nest_scopes(ex::just(ex::just()), ex::just(conditional_exit_sender{})));
+    using valid  = exit_env;
+    using nested = decltype(ex::nest_scopes(ex::just(ex::just()), ex::just(dependent_exit{})));
 
     // Act
     using exit = ex::exit_scope_sender_of_t<nested, valid>;
@@ -414,8 +399,8 @@ void test_throwing_scope_copy() {
 void test_connect_signatures() {
     // Arrange
     std::string log;
-    auto        first = ex::nest_scopes(throwing_entry{}, ex::just(ex::just()));
-    auto        later = ex::nest_scopes(ex::just(ex::just()), throwing_entry{});
+    auto        first = ex::nest_scopes(throwing_entry<17>{}, ex::just(ex::just()));
+    auto        later = ex::nest_scopes(ex::just(ex::just()), throwing_entry<17>{});
 
     // Act
     using env  = ex::env<>;
@@ -433,7 +418,7 @@ void test_connect_signatures() {
 void test_initial_connect_failure() {
     // Arrange
     std::string log;
-    auto        nested = ex::nest_scopes(throwing_entry{}, scope(log, 'B'));
+    auto        nested = ex::nest_scopes(throwing_entry<17>{}, scope(log, 'B'));
 
     // Act
     try {
@@ -490,7 +475,7 @@ TEST(exec_nest_scopes) {
     test_throwing_scope_copy();
     test_connect_signatures();
     test_initial_connect_failure();
-    test_exception_rollback<throwing_entry>();
+    test_exception_rollback<throwing_entry<17>>();
     test_exception_rollback<storage_failure>();
 #endif
 }
