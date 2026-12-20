@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <test/execution.hpp>
+#include <test/scopes_test_common.hpp>
 #include <beman/execution/detail/common.hpp>
 #ifdef BEMAN_HAS_IMPORT_STD
 import std;
@@ -9,7 +10,6 @@ import std;
 #include <cctype>
 #include <concepts>
 #include <exception>
-#include <functional>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -40,6 +40,7 @@ import beman.execution;
 
 namespace {
 namespace ex = test_std;
+using namespace test::scopes;
 
 /// With no arguments, `enter_scopes` returns a no-op scope of the same type as `just(just())`.
 void test_empty_scope() {
@@ -128,17 +129,6 @@ void test_separate_exit() {
     ASSERT(log == "ABba");
 }
 
-/// An exit receiver whose copy constructor may throw and whose move constructor is non-throwing.
-struct exit_receiver {
-    using receiver_concept = ex::receiver_tag;
-    bool& completed_;
-
-    explicit exit_receiver(bool& completed) noexcept : completed_(completed) {}
-    exit_receiver(const exit_receiver& other) : completed_(other.completed_) {}
-    exit_receiver(exit_receiver&&) noexcept = default;
-    void set_value() && noexcept { completed_ = true; }
-};
-
 /// Connecting the exit sender is non-throwing only when constructing the receiver is non-throwing.
 void test_exit_connect_noexcept() {
     // Arrange
@@ -183,36 +173,6 @@ void test_within_combined_scopes() {
     ASSERT(log == "ABC*cba");
 }
 
-/// An enter scope sender that completes with `set_stopped()` if `stop` is true and `set_error(42)` otherwise.
-struct failing_entry_sender {
-    using sender_concept = ex::sender_tag;
-    bool stop;
-
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return ex::
-            completion_signatures<ex::set_value_t(decltype(ex::just())), ex::set_error_t(int), ex::set_stopped_t()>{};
-    }
-
-    template <typename Receiver>
-    struct operation {
-        using operation_state_concept = ex::operation_state_tag;
-        Receiver receiver;
-        bool     stop;
-        void     start() & noexcept {
-            if (stop) {
-                ex::set_stopped(std::move(receiver));
-            } else {
-                ex::set_error(std::move(receiver), 42);
-            }
-        }
-    };
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept -> operation<Receiver> {
-        return {std::move(receiver), stop};
-    }
-};
-
 /// Shared failures are advertised once, even when multiple entries can report them.
 void test_failure_signatures() {
     // Arrange
@@ -229,23 +189,6 @@ void test_failure_signatures() {
         std::same_as<sigs,
                      ex::completion_signatures<ex::set_value_t(exit), ex::set_error_t(int), ex::set_stopped_t()>>);
 }
-
-/// Records the final completion in `log` by appending 'V' for `set_value`, 'E' for `set_error(42)`, or 'S' for
-/// `set_stopped`.
-struct record_receiver {
-    using receiver_concept = ex::receiver_tag;
-    std::string& log;
-    template <typename... Args>
-    void set_value(Args&&...) && noexcept {
-        log += 'V';
-    }
-    void set_error(int value) && noexcept {
-        ASSERT(value == 42);
-        log += 'E';
-    }
-    void set_error(std::exception_ptr) && noexcept { ASSERT_UNREACHABLE(); }
-    void set_stopped() && noexcept { log += 'S'; }
-};
 
 /// All successfully entered scopes exit before the receiver observes the failure.
 void test_rollback() {
@@ -265,45 +208,6 @@ void test_rollback() {
     ASSERT(run(scope(log, 'A'), scope(log, 'B'), failing_entry_sender{false}) == "ABbaE");
     ASSERT(run(scope(log, 'A'), scope(log, 'B'), failing_entry_sender{true}) == "ABbaS");
 }
-
-/// Lets a test trigger one completion callback at a time.
-struct manual_completion_event {
-    std::function<void()> callback_;
-
-    /// Invokes the registered callback once, clearing the registration before the call.
-    /// Requires a nonempty `callback_`.
-    void complete() {
-        ASSERT(callback_);
-        std::exchange(callback_, nullptr)();
-    }
-};
-
-/// A sender that completes with `set_value()` when the test calls `event_.complete()` after the operation starts.
-struct manual_completion_sender {
-    using sender_concept = ex::sender_tag;
-
-    manual_completion_event& event_;
-
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t()>{};
-    }
-
-    template <typename Receiver>
-    struct operation {
-        using operation_state_concept = ex::operation_state_tag;
-        Receiver                 receiver_;
-        manual_completion_event& event_;
-        void                     start() & noexcept {
-            ASSERT(!event_.callback_);
-            event_.callback_ = [this]() noexcept { ex::set_value(std::move(receiver_)); };
-        }
-    };
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept -> operation<Receiver> {
-        return {std::move(receiver), event_};
-    }
-};
 
 /// An exit sender returned by reference remains usable after the entry operation is destroyed.
 void test_exit_by_reference() {
@@ -539,30 +443,6 @@ void test_invalid_scopes() {
     static_assert(!ex::sender_in<invalid, ex::env<>>);
 }
 
-/// An enter scope sender that reports a caller-owned error by reference.
-struct reference_error_sender {
-    using sender_concept = ex::sender_tag;
-    int& error_;
-
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t(decltype(ex::just())), ex::set_error_t(int&)>{};
-    }
-
-    template <typename Receiver>
-    struct operation {
-        using operation_state_concept = ex::operation_state_tag;
-        Receiver receiver_;
-        int&     error_;
-        void     start() & noexcept { ex::set_error(std::move(receiver_), error_); }
-    };
-
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept -> operation<Receiver> {
-        return {std::move(receiver), error_};
-    }
-};
-
 /// `enter_scopes` reports the original error value even if the referenced object changes during rollback.
 void test_reference_error() {
     // Arrange
@@ -586,42 +466,6 @@ void test_reference_error() {
 }
 
 #ifdef __cpp_exceptions
-/// Identifies the operation that failed while constructing an entry sender.
-enum class transfer_failure { copy, move };
-
-/// A no-op scope that can fail on copy or move once the test enables failure.
-template <transfer_failure Failure>
-struct throwing_scope_sender {
-    using sender_concept = ex::sender_tag;
-    bool& fail_;
-
-    explicit throwing_scope_sender(bool& fail) noexcept : fail_(fail) {}
-    throwing_scope_sender(const throwing_scope_sender& other) noexcept(Failure != transfer_failure::copy)
-        : fail_(other.fail_) {
-        if constexpr (Failure == transfer_failure::copy) {
-            if (fail_)
-                throw Failure;
-        }
-    }
-    throwing_scope_sender(throwing_scope_sender&& other) noexcept(Failure != transfer_failure::move)
-        : fail_(other.fail_) {
-        if constexpr (Failure == transfer_failure::move) {
-            if (fail_)
-                throw Failure;
-        }
-    }
-
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t(decltype(ex::just()))>{};
-    }
-
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept {
-        return ex::connect(ex::just(ex::just()), std::move(receiver));
-    }
-};
-
 /// Connecting an rvalue sender propagates a scope move failure before entering any scope.
 void test_throwing_scope_move() {
     // Arrange
@@ -665,19 +509,6 @@ void test_throwing_scope_copy() {
     ASSERT(log.empty());
 }
 
-/// An enter scope sender whose connection always throws 17.
-struct throwing_entry {
-    using sender_concept = ex::sender_tag;
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t(decltype(ex::just()))>{};
-    }
-    template <typename Receiver>
-    auto connect(Receiver receiver) && -> decltype(ex::connect(ex::just(ex::just()), std::move(receiver))) {
-        throw 17;
-    }
-};
-
 /// A throwing connection in any position makes connect potentially throwing without adding an error completion.
 void test_connect_signatures() {
     // Arrange
@@ -717,32 +548,6 @@ void test_connect_failure() {
     check(ex::enter_scopes(throwing_entry{}, scope(log, 'B')));
     check(ex::enter_scopes(scope(log, 'A'), throwing_entry{}));
 }
-
-/// An error whose move constructor throws.
-struct throwing_error {
-    throwing_error(const throwing_error&) = default;
-    throwing_error()                      = default;
-    throwing_error(throwing_error&&) { throw 17; }
-};
-
-/// An enter scope sender that completes with `set_error(throwing_error{})`.
-struct storage_failure {
-    using sender_concept = ex::sender_tag;
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() {
-        return ex::completion_signatures<ex::set_value_t(decltype(ex::just())), ex::set_error_t(throwing_error)>{};
-    }
-    template <typename Receiver>
-    struct operation {
-        using operation_state_concept = ex::operation_state_tag;
-        Receiver receiver;
-        void     start() & noexcept { ex::set_error(std::move(receiver), throwing_error{}); }
-    };
-    template <typename Receiver>
-    auto connect(Receiver receiver) && noexcept -> operation<Receiver> {
-        return {std::move(receiver)};
-    }
-};
 
 /// Storage exceptions must reach the caller after cleanup.
 void test_exception_rollback() {
