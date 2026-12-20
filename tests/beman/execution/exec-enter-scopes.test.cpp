@@ -414,7 +414,7 @@ void test_failure_with_multiple_pending_entries() {
     first.complete();
 
     // Assert
-    ASSERT(log == "abE" || log == "baE");
+    ASSERT(log == "abE" || log == "baE"); // codespell:ignore bae
 }
 
 /// An entry error takes precedence over a stopped entry in either completion order, after rollback.
