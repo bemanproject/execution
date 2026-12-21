@@ -161,14 +161,14 @@ struct enter_scopes_t {
     template <typename Scope, typename... Env>
     using owned_exit_t = ::std::remove_cvref_t<::beman::execution::exit_scope_sender_of_t<Scope, entry_env<Env>...>>;
 
-    /// The failure signatures contributed by an entry completion `Signature`. Values contribute none. Errors are
-    /// reported by value, with `std::exception_ptr` also possible if copying the error can throw.
+    /// The error or stopped signatures contributed by an entry completion `Signature`. Values contribute none. Errors
+    /// are reported by value, with `std::exception_ptr` also possible if copying the error can throw.
     template <typename Signature>
-    struct failure {
+    struct non_value_signatures {
         using type = ::beman::execution::completion_signatures<>;
     };
     template <typename Error>
-    struct failure<::beman::execution::set_error_t(Error)> {
+    struct non_value_signatures<::beman::execution::set_error_t(Error)> {
         using type = ::std::conditional_t<
             ::std::is_nothrow_constructible_v<::std::decay_t<Error>, Error>,
             ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::decay_t<Error>)>,
@@ -176,19 +176,19 @@ struct enter_scopes_t {
                                                       ::beman::execution::set_error_t(::std::exception_ptr)>>;
     };
     template <typename... Args>
-    struct failure<::beman::execution::set_stopped_t(Args...)> {
+    struct non_value_signatures<::beman::execution::set_stopped_t(Args...)> {
         using type = ::beman::execution::completion_signatures<::beman::execution::set_stopped_t()>;
     };
 
-    /// The distinct failure signatures contributed by the entry completion signatures.
+    /// The distinct error or stopped signatures contributed by the entry completion signatures.
     template <typename>
     struct collect;
     template <typename... Sigs>
     struct collect<::beman::execution::completion_signatures<Sigs...>> {
-        using type = meta::unique<meta::combine<typename failure<Sigs>::type...>>;
+        using type = meta::unique<meta::combine<typename non_value_signatures<Sigs>::type...>>;
     };
 
-    /// The combined exit sender type and possible entry failures for `Scopes` in `Env...`.
+    /// The combined exit sender type and possible error or stopped signatures during entry for `Scopes` in `Env...`.
     template <typename Scopes, typename... Env>
     struct signatures;
 
@@ -240,8 +240,8 @@ struct enter_scopes_t {
             return ::beman::execution::when_all(
                 optional_exit_sender{::std::move(::std::get<sizeof...(Is) - 1 - Is>(exits))}...);
         }
-        using exit_t   = decltype(exit(::std::declval<exits_t&>(), ::std::index_sequence_for<Scopes...>{}));
-        using failures = typename collect<
+        using exit_t         = decltype(exit(::std::declval<exits_t&>(), ::std::index_sequence_for<Scopes...>{}));
+        using non_value_sigs = typename collect<
             meta::combine<::beman::execution::completion_signatures_of_t<Scopes, entry_env<Env>...>...>>::type;
     };
 
@@ -251,12 +251,12 @@ struct enter_scopes_t {
 
     /// The completion signatures when all scope and storage requirements hold.
     template <typename Sender, typename... Env>
-    using signatures_t =
-        meta::combine<::beman::execution::completion_signatures<::beman::execution::set_value_t(
-                          typename traits<Sender, Env...>::exit_t)>,
-                      typename completion_storage<typename traits<Sender, Env...>::failures>::completion_signatures>;
+    using signatures_t = meta::combine<
+        ::beman::execution::completion_signatures<::beman::execution::set_value_t(
+            typename traits<Sender, Env...>::exit_t)>,
+        typename completion_storage<typename traits<Sender, Env...>::non_value_sigs>::completion_signatures>;
 
-    /// Returns the completion signatures of `Sender` in `Env...`, including errors from failure storage.
+    /// Returns the completion signatures of `Sender` in `Env...`, including possible errors.
     template <typename Sender, typename... Env>
         requires(sizeof...(Env) != 0 || requires { typename signatures_t<Sender, Env...>; })
     static consteval auto get_completion_signatures() noexcept {
@@ -326,7 +326,9 @@ struct enter_scopes_t::state<product_type<Scopes...>, Receiver, ::std::index_seq
         state& owner_;
 
         auto get_env() const noexcept -> env_t { return ::beman::execution::get_env(owner_.receiver_); }
-        void set_value() && noexcept { ::std::move(owner_.failure_).complete(::std::move(owner_.receiver_)); }
+        void set_value() && noexcept {
+            ::std::move(owner_.non_value_completion_).complete(::std::move(owner_.receiver_));
+        }
     };
 
     /// The final receiver, owned by the enclosing `basic_state`.
@@ -334,7 +336,7 @@ struct enter_scopes_t::state<product_type<Scopes...>, Receiver, ::std::index_seq
     /// The exit senders acquired so far, in argument order.
     typename sigs::exits_t exits_{};
     /// The error or stopped completion to deliver after rollback.
-    completion_storage<typename sigs::failures> failure_;
+    completion_storage<typename sigs::non_value_sigs> non_value_completion_;
 
     /// The sender type for concurrent entry into all scopes.
     using enter_t = decltype(sigs::enter(
@@ -358,10 +360,10 @@ struct enter_scopes_t::state<product_type<Scopes...>, Receiver, ::std::index_seq
 
     void start() noexcept { ::beman::execution::start(::std::get<0>(op_)); }
 
-    /// Exits all successfully entered scopes concurrently before reporting the failure.
+    /// Exits all successfully entered scopes concurrently before reporting the error or stopped completion.
     template <typename Tag, typename... Args>
     void rollback(Tag tag, Args&&... args) noexcept {
-        failure_.store(tag, ::std::forward<Args>(args)...);
+        non_value_completion_.store(tag, ::std::forward<Args>(args)...);
         auto& next = op_.template emplace<1>(elide([&]() noexcept {
             return ::beman::execution::connect(sigs::rollback(exits_, indices{}), rollback_receiver{*this});
         }));

@@ -191,7 +191,7 @@ struct nest_scopes_t {
     template <typename Signature>
     using non_value = ::std::negation<::beman::execution::detail::is_set_value<Signature>>;
 
-    /// The combined exit sender type and possible entry failures for `Scopes` in `Env...`.
+    /// The combined exit sender type and possible error or stopped signatures during entry for `Scopes` in `Env...`.
     template <typename Scopes, typename... Env>
     struct signatures;
 
@@ -216,7 +216,7 @@ struct nest_scopes_t {
             nothrow_setup(),
             ::beman::execution::completion_signatures<>,
             ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::exception_ptr)>>;
-        using failures =
+        using non_value_sigs =
             meta::unique<meta::filter<non_value,
                                       meta::combine<::beman::execution::completion_signatures_of_t<First, Env...>,
                                                     ::beman::execution::completion_signatures_of_t<Rest, Env...>...,
@@ -229,13 +229,13 @@ struct nest_scopes_t {
 
     /// The completion signatures when all scope and storage requirements hold.
     template <typename Sender, typename... Env>
-    using signatures_t =
-        meta::combine<::beman::execution::completion_signatures<::beman::execution::set_value_t(
-                          typename traits<Sender, Env...>::exit_t)>,
-                      typename completion_storage<typename traits<Sender, Env...>::failures>::completion_signatures>;
+    using signatures_t = meta::combine<
+        ::beman::execution::completion_signatures<::beman::execution::set_value_t(
+            typename traits<Sender, Env...>::exit_t)>,
+        typename completion_storage<typename traits<Sender, Env...>::non_value_sigs>::completion_signatures>;
 
     /// Returns the completion signatures of `Sender` in `Env...`, including errors from deferred connections and
-    /// failure storage.
+    /// completion storage.
     template <typename Sender, typename... Env>
         requires(sizeof...(Env) != 0 || requires { typename signatures_t<Sender, Env...>; })
     static consteval auto get_completion_signatures() noexcept {
@@ -307,7 +307,9 @@ struct nest_scopes_t::state<product_type<Scopes...>, Receiver, ::std::index_sequ
         state& owner_;
 
         auto get_env() const noexcept -> env_t { return ::beman::execution::get_env(owner_.receiver_); }
-        void set_value() && noexcept { ::std::move(owner_.failure_).complete(::std::move(owner_.receiver_)); }
+        void set_value() && noexcept {
+            ::std::move(owner_.non_value_completion_).complete(::std::move(owner_.receiver_));
+        }
     };
 
     /// The final receiver, owned by the enclosing `basic_state`.
@@ -317,7 +319,7 @@ struct nest_scopes_t::state<product_type<Scopes...>, Receiver, ::std::index_sequ
     /// The combined exit sender for the scopes entered so far.
     exit_t acquired_{};
     /// The error or stopped completion to deliver after rollback.
-    completion_storage<typename sigs::failures> failure_;
+    completion_storage<typename sigs::non_value_sigs> non_value_completion_;
     /// The operation state for the current scope entry or for rollback.
     ::std::variant<::beman::execution::connect_result_t<Scopes, enter_receiver<Is>>...,
                    ::beman::execution::connect_result_t<exit_t, rollback_receiver>>
@@ -362,10 +364,10 @@ struct nest_scopes_t::state<product_type<Scopes...>, Receiver, ::std::index_sequ
         }
     }
 
-    /// Exits all previously entered scopes in reverse order before reporting the failure.
+    /// Exits all previously entered scopes in reverse order before reporting the error or stopped completion.
     template <typename Tag, typename... Args>
     void rollback(Tag tag, Args&&... args) noexcept {
-        failure_.store(tag, ::std::forward<Args>(args)...);
+        non_value_completion_.store(tag, ::std::forward<Args>(args)...);
         auto& next = op_.template emplace<sizeof...(Scopes)>(elide(
             [&]() noexcept { return ::beman::execution::connect(::std::move(acquired_), rollback_receiver{*this}); }));
         ::beman::execution::start(next);
