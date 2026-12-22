@@ -4,8 +4,8 @@ var indexSectionsWithContent =
   1: "abcdegijnoprstuw",
   2: "b",
   3: "a",
-  4: "cfjstuw",
-  5: "aceftuw",
+  4: "cefjnstuw",
+  5: "acefntuw",
   6: "abcdefghijlmnopqrstuvw✅❎🔴",
   7: "deiorsu"
 };

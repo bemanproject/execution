@@ -211,6 +211,9 @@ template&lt;typename Sender, typename Receiver&gt; </td></tr>
 <tr class="memdesc:a0b654ef48c8506f86552036f3d239467"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type alias to determine the operation state type returned from <span class="tt"><a class="el" href="#a4fbf35f4823d5db0af863feee680e072" title="Customization point object used to connect a sender and a receiver.">connect()</a></span>. <br /></td></tr>
 <tr class="memitem:a78fb423f6b90e29d988db33f6902118d" id="r_a78fb423f6b90e29d988db33f6902118d"><td class="memItemLeft" align="right" valign="top"><a id="a78fb423f6b90e29d988db33f6902118d" name="a78fb423f6b90e29d988db33f6902118d"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>continues_on_t</b> = ::beman::execution::detail::continues_on_t</td></tr>
+<tr class="memitem:a2bed04de2847e853fde5cf6833a6fd12" id="r_a2bed04de2847e853fde5cf6833a6fd12"><td class="memItemLeft" align="right" valign="top"><a id="a2bed04de2847e853fde5cf6833a6fd12" name="a2bed04de2847e853fde5cf6833a6fd12"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>enter_scopes_t</b> = ::beman::execution::detail::enter_scopes_t</td></tr>
+<tr class="memdesc:a2bed04de2847e853fde5cf6833a6fd12"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt"><a class="el" href="#a2bed04de2847e853fde5cf6833a6fd12" title="enter_scopes_t is the type of enter_scopes.">enter_scopes_t</a></span> is the type of <span class="tt"><a class="el" href="#ac26c82462296bae17687adbb3d5e3ac6" title="enter_scopes combines zero or more enter scope senders into a single enter scope sender.">enter_scopes</a></span>. <br /></td></tr>
 <tr class="memitem:ad8ca78d4561d080accf613df460d7c7b" id="r_ad8ca78d4561d080accf613df460d7c7b"><td class="memTemplParams" colspan="2"><a id="ad8ca78d4561d080accf613df460d7c7b" name="ad8ca78d4561d080accf613df460d7c7b"></a>
 template&lt;typename T&gt; </td></tr>
 <tr class="memitem:ad8ca78d4561d080accf613df460d7c7b template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><b>env_of_t</b> = decltype(::beman::execution::get_env(::std::declval&lt;T&gt;()))</td></tr>
@@ -254,6 +257,9 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>let_error_t</b> = ::
 using&#160;</td><td class="memItemRight" valign="bottom"><b>let_stopped_t</b> = ::beman::execution::detail::let_t&lt;<a class="el" href="structbeman_1_1execution_1_1set__stopped__t.html">::beman::execution::set_stopped_t</a>&gt;</td></tr>
 <tr class="memitem:ad46c9c5509af10235e9d0db53d4fbc86" id="r_ad46c9c5509af10235e9d0db53d4fbc86"><td class="memItemLeft" align="right" valign="top"><a id="ad46c9c5509af10235e9d0db53d4fbc86" name="ad46c9c5509af10235e9d0db53d4fbc86"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>let_value_t</b> = ::beman::execution::detail::let_t&lt;<a class="el" href="structbeman_1_1execution_1_1set__value__t.html">::beman::execution::set_value_t</a>&gt;</td></tr>
+<tr class="memitem:a8a9858114c078c456f4ef1aa75191dcb" id="r_a8a9858114c078c456f4ef1aa75191dcb"><td class="memItemLeft" align="right" valign="top"><a id="a8a9858114c078c456f4ef1aa75191dcb" name="a8a9858114c078c456f4ef1aa75191dcb"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>nest_scopes_t</b> = ::beman::execution::detail::nest_scopes_t</td></tr>
+<tr class="memdesc:a8a9858114c078c456f4ef1aa75191dcb"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt"><a class="el" href="#a8a9858114c078c456f4ef1aa75191dcb" title="nest_scopes_t is the type of nest_scopes.">nest_scopes_t</a></span> is the type of <span class="tt"><a class="el" href="#ac3e79b279be833ceb09cd6c71fd0f693" title="nest_scopes combines zero or more enter scope senders into a single enter scope sender.">nest_scopes</a></span>. <br /></td></tr>
 <tr class="memitem:a6355c68019b1677f742f5dae12a43dbd" id="r_a6355c68019b1677f742f5dae12a43dbd"><td class="memItemLeft" align="right" valign="top"><a id="a6355c68019b1677f742f5dae12a43dbd" name="a6355c68019b1677f742f5dae12a43dbd"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><b>on_t</b> = ::beman::execution::detail::on_t</td></tr>
 <tr class="memitem:af35ab485e121772ba89ffe0ff21c8bfc" id="r_af35ab485e121772ba89ffe0ff21c8bfc"><td class="memItemLeft" align="right" valign="top"><a id="af35ab485e121772ba89ffe0ff21c8bfc" name="af35ab485e121772ba89ffe0ff21c8bfc"></a>
@@ -368,6 +374,8 @@ constexpr ::beman::execution::bulk_unchunked_t&#160;</td><td class="memItemRight
 <tr class="memdesc:a4fbf35f4823d5db0af863feee680e072"><td class="mdescLeft">&#160;</td><td class="mdescRight">Customization point object used to connect a sender and a receiver.  <br /></td></tr>
 <tr class="memitem:ac82cc62b2a581cacd988ddc78cbc3bef" id="r_ac82cc62b2a581cacd988ddc78cbc3bef"><td class="memItemLeft" align="right" valign="top"><a id="ac82cc62b2a581cacd988ddc78cbc3bef" name="ac82cc62b2a581cacd988ddc78cbc3bef"></a>
 constexpr continues_on_t&#160;</td><td class="memItemRight" valign="bottom"><b>continues_on</b> {}</td></tr>
+<tr class="memitem:ac26c82462296bae17687adbb3d5e3ac6" id="r_ac26c82462296bae17687adbb3d5e3ac6"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a2bed04de2847e853fde5cf6833a6fd12">::beman::execution::enter_scopes_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac26c82462296bae17687adbb3d5e3ac6">enter_scopes</a> {}</td></tr>
+<tr class="memdesc:ac26c82462296bae17687adbb3d5e3ac6"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt"><a class="el" href="#ac26c82462296bae17687adbb3d5e3ac6" title="enter_scopes combines zero or more enter scope senders into a single enter scope sender.">enter_scopes</a></span> combines zero or more enter scope senders into a single enter scope sender.  <br /></td></tr>
 <tr class="memitem:a780c65da608de289c0c5773ff7fdd8b4" id="r_a780c65da608de289c0c5773ff7fdd8b4"><td class="memItemLeft" align="right" valign="top"><a id="a780c65da608de289c0c5773ff7fdd8b4" name="a780c65da608de289c0c5773ff7fdd8b4"></a>
 constexpr <a class="el" href="structbeman_1_1execution_1_1sequenced__policy.html">sequenced_policy</a>&#160;</td><td class="memItemRight" valign="bottom"><b>seq</b> {}</td></tr>
 <tr class="memitem:ac6a34bb97805e8015d27d3ea21137fc9" id="r_ac6a34bb97805e8015d27d3ea21137fc9"><td class="memItemLeft" align="right" valign="top"><a id="ac6a34bb97805e8015d27d3ea21137fc9" name="ac6a34bb97805e8015d27d3ea21137fc9"></a>
@@ -421,6 +429,8 @@ constexpr ::beman::execution::let_error_t&#160;</td><td class="memItemRight" val
 constexpr ::beman::execution::let_stopped_t&#160;</td><td class="memItemRight" valign="bottom"><b>let_stopped</b> {}</td></tr>
 <tr class="memitem:ac8917ac6fb4021ef7c51f5d856290d64" id="r_ac8917ac6fb4021ef7c51f5d856290d64"><td class="memItemLeft" align="right" valign="top"><a id="ac8917ac6fb4021ef7c51f5d856290d64" name="ac8917ac6fb4021ef7c51f5d856290d64"></a>
 constexpr ::beman::execution::let_value_t&#160;</td><td class="memItemRight" valign="bottom"><b>let_value</b> {}</td></tr>
+<tr class="memitem:ac3e79b279be833ceb09cd6c71fd0f693" id="r_ac3e79b279be833ceb09cd6c71fd0f693"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a8a9858114c078c456f4ef1aa75191dcb">::beman::execution::nest_scopes_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3e79b279be833ceb09cd6c71fd0f693">nest_scopes</a> {}</td></tr>
+<tr class="memdesc:ac3e79b279be833ceb09cd6c71fd0f693"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt"><a class="el" href="#ac3e79b279be833ceb09cd6c71fd0f693" title="nest_scopes combines zero or more enter scope senders into a single enter scope sender.">nest_scopes</a></span> combines zero or more enter scope senders into a single enter scope sender.  <br /></td></tr>
 <tr class="memitem:a376b83ff4dccd652f45cf998c3a498d9" id="r_a376b83ff4dccd652f45cf998c3a498d9"><td class="memItemLeft" align="right" valign="top"><a id="a376b83ff4dccd652f45cf998c3a498d9" name="a376b83ff4dccd652f45cf998c3a498d9"></a>
 constexpr <a class="el" href="structbeman_1_1execution_1_1nostopstate__t.html">nostopstate_t</a>&#160;</td><td class="memItemRight" valign="bottom"><b>nostopstate</b> {}</td></tr>
 <tr class="memitem:a2cd310f3ad5718578cc01a8b4b3416a4" id="r_a2cd310f3ad5718578cc01a8b4b3416a4"><td class="memItemLeft" align="right" valign="top"><a id="a2cd310f3ad5718578cc01a8b4b3416a4" name="a2cd310f3ad5718578cc01a8b4b3416a4"></a>
@@ -591,6 +601,33 @@ template&lt;typename Sender, typename Env = ::beman::execution::env&lt;&gt;, tem
 
 <p>Customization point object used to connect a sender and a receiver. </p>
 <p><span class="tt"><a class="el" href="#a4fbf35f4823d5db0af863feee680e072" title="Customization point object used to connect a sender and a receiver.">connect(sender, receiver)</a></span> returns the result of calling <span class="tt">sender.connect(receiver)</span>. The returned object <span class="tt">state</span> is an <span class="tt"><a class="el" href="conceptbeman_1_1execution_1_1operation__state.html">operation_state</a></span> object. </p>
+
+</div>
+</div>
+<a id="ac26c82462296bae17687adbb3d5e3ac6" name="ac26c82462296bae17687adbb3d5e3ac6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac26c82462296bae17687adbb3d5e3ac6">&#9670;&#160;</a></span>enter_scopes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a2bed04de2847e853fde5cf6833a6fd12">::beman::execution::enter_scopes_t</a> beman::execution::enter_scopes {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><span class="tt"><a class="el" href="#ac26c82462296bae17687adbb3d5e3ac6" title="enter_scopes combines zero or more enter scope senders into a single enter scope sender.">enter_scopes</a></span> combines zero or more enter scope senders into a single enter scope sender. </p>
+<p>The returned sender enters the scopes concurrently. On success, it yields a sender that exits them concurrently.</p>
+<p>If an entry fails or is stopped, <span class="tt"><a class="el" href="#ac26c82462296bae17687adbb3d5e3ac6" title="enter_scopes combines zero or more enter scope senders into a single enter scope sender.">enter_scopes</a></span> requests stop for the remaining entries and waits for all entries to complete. It then exits all successfully entered scopes concurrently, including those that entered after the stop request. It reports the error or stopped completion only after all exits have completed.</p>
+<p>With no arguments, <span class="tt"><a class="el" href="#ac26c82462296bae17687adbb3d5e3ac6" title="enter_scopes combines zero or more enter scope senders into a single enter scope sender.">enter_scopes</a></span> returns a no-op scope. With one argument, it returns a decay-copy of the sender. </p>
 
 </div>
 </div>
@@ -770,6 +807,33 @@ int main() {
     assert(had_stopped);
 }
 </pre> 
+</div>
+</div>
+<a id="ac3e79b279be833ceb09cd6c71fd0f693" name="ac3e79b279be833ceb09cd6c71fd0f693"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3e79b279be833ceb09cd6c71fd0f693">&#9670;&#160;</a></span>nest_scopes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a8a9858114c078c456f4ef1aa75191dcb">::beman::execution::nest_scopes_t</a> beman::execution::nest_scopes {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><span class="tt"><a class="el" href="#ac3e79b279be833ceb09cd6c71fd0f693" title="nest_scopes combines zero or more enter scope senders into a single enter scope sender.">nest_scopes</a></span> combines zero or more enter scope senders into a single enter scope sender. </p>
+<p>The returned sender enters the scopes one at a time in argument order. On success, it yields a sender that exits them in reverse order.</p>
+<p>If entry fails or is stopped, <span class="tt"><a class="el" href="#ac3e79b279be833ceb09cd6c71fd0f693" title="nest_scopes combines zero or more enter scope senders into a single enter scope sender.">nest_scopes</a></span> exits the previously entered scopes in reverse order before forwarding the error or stopped completion.</p>
+<p>With no arguments, <span class="tt"><a class="el" href="#ac3e79b279be833ceb09cd6c71fd0f693" title="nest_scopes combines zero or more enter scope senders into a single enter scope sender.">nest_scopes</a></span> returns a no-op scope. With one argument, it returns a decay-copy of the sender. </p>
+
 </div>
 </div>
 <a id="ae2ed13e395a573ad12e2f930dd3c1506" name="ae2ed13e395a573ad12e2f930dd3c1506"></a>

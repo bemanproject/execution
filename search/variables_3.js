@@ -1,7 +1,6 @@
 var searchData=
 [
-  ['set_5ferror_0',['set_error',['../namespacebeman_1_1execution.html#a0c818e99f3355da27e1b2742a6412e80',1,'beman::execution']]],
-  ['set_5fstopped_1',['set_stopped',['../namespacebeman_1_1execution.html#a303495814a79f042a0887317843d6187',1,'beman::execution']]],
-  ['set_5fvalue_2',['set_value',['../namespacebeman_1_1execution.html#a2f2729b1fe16de7afe5bb7c5e64cd670',1,'beman::execution']]],
-  ['sync_5fwait_3',['sync_wait',['../namespacebeman_1_1execution.html#a43774ecef52b77ef5d3f668bfcc51519',1,'beman::execution']]]
+  ['just_0',['just',['../namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da',1,'beman::execution']]],
+  ['just_5ferror_1',['just_error',['../namespacebeman_1_1execution.html#a4043903f88f6bb02acdf1c1c369f4ead',1,'beman::execution']]],
+  ['just_5fstopped_2',['just_stopped',['../namespacebeman_1_1execution.html#a6406f8f62cb941fe811fedeebf0b985f',1,'beman::execution']]]
 ];

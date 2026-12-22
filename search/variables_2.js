@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['just_0',['just',['../namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da',1,'beman::execution']]],
-  ['just_5ferror_1',['just_error',['../namespacebeman_1_1execution.html#a4043903f88f6bb02acdf1c1c369f4ead',1,'beman::execution']]],
-  ['just_5fstopped_2',['just_stopped',['../namespacebeman_1_1execution.html#a6406f8f62cb941fe811fedeebf0b985f',1,'beman::execution']]]
+  ['forwarding_5fquery_0',['forwarding_query',['../namespacebeman_1_1execution.html#a9b0f7f25fb2dfd00f655321db3a2d18f',1,'beman::execution']]]
 ];
