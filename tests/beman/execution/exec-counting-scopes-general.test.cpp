@@ -8,6 +8,7 @@
 import std;
 #else
 #include <concepts>
+#include <iostream>
 #include <tuple>
 #include <type_traits>
 #endif
@@ -48,6 +49,62 @@ auto test_scope_lifetime() -> void {
     test_std::counting_scope scope;
     test::lifetime(scope.join());
 }
+
+auto test_association() -> void {
+    struct scope : test_detail::counting_scope_base {
+        struct token : test_detail::counting_scope_base::token_base {
+            token(test_detail::counting_scope_base& t) : test_detail::counting_scope_base::token_base(&t) {}
+        };
+        struct node : test_detail::counting_scope_base::node {
+            auto complete() noexcept -> void override { flag = true; }
+            auto complete_inline() noexcept -> void override { flag = true; }
+            bool flag{};
+        };
+    };
+
+    scope::node node;
+
+    // Test that the node gets invoked when the scope gets joined.
+    {
+        ASSERT(false == node.flag);
+        test_detail::counting_scope_base scope;
+        scope.start_node(&node);
+        ASSERT(true == std::exchange(node.flag, false));
+    }
+
+    // Test that a joined scope doesn't hand out valid associations.
+    {
+        ASSERT(false == node.flag);
+        test_detail::counting_scope_base scope;
+        scope.start_node(&node);
+        ASSERT(true == std::exchange(node.flag, false));
+        auto assoc1{scope::token(scope).try_associate()};
+        ASSERT(!static_cast<bool>(assoc1));
+        auto assoc2{assoc1.try_associate()};
+        ASSERT(!static_cast<bool>(assoc2));
+        auto assoc3{std::move(assoc2)};
+        ASSERT(!static_cast<bool>(assoc2));
+    }
+
+    // Test that a scope hands out valid associations before it is joined.
+    {
+        ASSERT(false == node.flag);
+        test_detail::counting_scope_base scope;
+        auto                             assoc1{scope::token(scope).try_associate()};
+        ASSERT(static_cast<bool>(assoc1));
+        auto assoc2{assoc1.try_associate()};
+        ASSERT(static_cast<bool>(assoc2));
+        scope.start_node(&node);
+        ASSERT(static_cast<bool>(assoc2));
+        auto assoc3{assoc2.try_associate()};
+        ASSERT(static_cast<bool>(assoc3));
+        auto assoc4{std::move(assoc3)};
+        ASSERT(!static_cast<bool>(assoc3));
+        ASSERT(static_cast<bool>(assoc4));
+        scope.close();
+    }
+    ASSERT(true == std::exchange(node.flag, false));
+}
 } // namespace
 
 // ----------------------------------------------------------------------------
@@ -56,4 +113,5 @@ TEST(exec_counting_scopes_general) {
     test_scope_join();
     test_scope_state_type();
     test_scope_lifetime();
+    test_association();
 }
