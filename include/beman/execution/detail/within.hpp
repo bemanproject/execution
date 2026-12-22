@@ -149,13 +149,20 @@ struct within_t {
             ::beman::execution::detail::meta::combine<typename storage::completion_signatures, scope_failures>>;
     };
 
+    /// The completion signatures when all scope and storage requirements hold.
+    template <typename Sender, typename... Env>
+    using signatures_t = typename get_signatures<::std::remove_cvref_t<Sender>, Env...>::type;
+
   public:
     /// Returns the completion signatures of the `within` sender `Sender` in `Env...`. Omitting the environment
     /// requires non-dependent completion signatures.
     template <typename Sender, typename... Env>
-    static consteval auto get_completion_signatures() noexcept ->
-        typename get_signatures<::std::remove_cvref_t<Sender>, Env...>::type {
-        return {};
+        requires(sizeof...(Env) != 0 || requires { typename signatures_t<Sender, Env...>; })
+    static consteval auto get_completion_signatures() noexcept {
+        // Deducing void makes get_completion_signatures reject this environment instead of falling back to the
+        // environment-free query.
+        if constexpr (requires { typename signatures_t<Sender, Env...>; })
+            return signatures_t<Sender, Env...>{};
     }
 
     template <::beman::execution::enter_scope_sender Scope,
