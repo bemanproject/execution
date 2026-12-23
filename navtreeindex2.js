@@ -1,10 +1,5 @@
 var NAVTREEINDEX2 =
 {
-"structbeman_1_1execution26_1_1scheduler__tag.html":[10,0,0,1,13],
-"structbeman_1_1execution26_1_1sender__adaptor__closure.html":[10,0,0,1,14],
-"structbeman_1_1execution26_1_1sender__tag.html":[10,0,0,1,15],
-"structbeman_1_1execution26_1_1set__error__t.html":[10,0,0,1,16],
-"structbeman_1_1execution26_1_1set__stopped__t.html":[10,0,0,1,17],
 "structbeman_1_1execution26_1_1set__value__t.html":[10,0,0,1,18],
 "structbeman_1_1execution26_1_1start__t.html":[10,0,0,1,19],
 "structbeman_1_1execution26_1_1with__awaitable__senders.html":[10,0,0,1,20],

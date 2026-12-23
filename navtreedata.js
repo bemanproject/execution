@@ -26,11 +26,8 @@ var NAVTREE =
 [
   [ "beman::execution", "index.html", [
     [ "Asynchronous Operation Support", "index.html", null ],
-    [ "contributing", "md_docs_2contributing.html", [
-      [ "Contributing to <span class=\"tt\">beman::execution</span>", "md_docs_2contributing.html#autotoc_md0", null ]
-    ] ],
-    [ "implementation-status", "md_docs_2implementation-status.html", [
-      [ "Implementation Status", "md_docs_2implementation-status.html#autotoc_md1", null ],
+    [ "Contributing to <span class=\"tt\">beman::execution</span>", "md_docs_2contributing.html", null ],
+    [ "Implementation Status", "md_docs_2implementation-status.html", [
       [ "🔴🔴🔴 <a href=\"https://wg21.link/exec\">exec</a> Execution control library", "md_docs_2implementation-status.html#autotoc_md2", [
         [ "✅✅✅ <a href=\"https://wg21.link/exec.general\">exec.general</a> General", "md_docs_2implementation-status.html#autotoc_md3", null ],
         [ "✅✅✅ <a href=\"https://wg21.link/exec.queryable\">exec.queryable</a> Query and queryables", "md_docs_2implementation-status.html#autotoc_md4", [
@@ -156,9 +153,7 @@ var NAVTREE =
         ] ]
       ] ]
     ] ],
-    [ "intro_examples", "md_docs_2intro__examples.html", [
-      [ "Introduction by Example", "md_docs_2intro__examples.html#autotoc_md108", null ]
-    ] ],
+    [ "Introduction by Example", "md_docs_2intro__examples.html", null ],
     [ "Supporting Modules", "md_docs_2modules.html", [
       [ "History of Adding Module Support", "md_docs_2modules.html#autotoc_md110", [
         [ "Use <span class=\"tt\">export using</span>", "md_docs_2modules.html#autotoc_md111", null ],
@@ -171,27 +166,23 @@ var NAVTREE =
       [ "Modules vs. Testing", "md_docs_2modules.html#autotoc_md117", null ],
       [ "Conclusion", "md_docs_2modules.html#autotoc_md118", null ]
     ] ],
-    [ "overview", "md_docs_2overview.html", [
-      [ "std::execution Overview", "md_docs_2overview.html#autotoc_md119", [
-        [ "Terms", "md_docs_2overview.html#autotoc_md120", null ],
-        [ "Concepts", "md_docs_2overview.html#autotoc_md121", null ],
-        [ "Queries", "md_docs_2overview.html#autotoc_md122", null ],
-        [ "Customization Point Objects", "md_docs_2overview.html#autotoc_md123", null ],
-        [ "Senders", "md_docs_2overview.html#autotoc_md124", [
-          [ "Sender Factories", "md_docs_2overview.html#autotoc_md125", null ],
-          [ "Sender Adaptors", "md_docs_2overview.html#autotoc_md126", null ],
-          [ "Sender Consumers", "md_docs_2overview.html#autotoc_md127", null ]
-        ] ],
-        [ "Schedulers", "md_docs_2overview.html#autotoc_md128", null ],
-        [ "Helpers", "md_docs_2overview.html#autotoc_md129", null ],
-        [ "Stop Token", "md_docs_2overview.html#autotoc_md130", null ],
-        [ "Exposition Only", "md_docs_2overview.html#autotoc_md131", null ]
-      ] ]
+    [ "std::execution Overview", "md_docs_2overview.html", [
+      [ "Terms", "md_docs_2overview.html#autotoc_md120", null ],
+      [ "Concepts", "md_docs_2overview.html#autotoc_md121", null ],
+      [ "Queries", "md_docs_2overview.html#autotoc_md122", null ],
+      [ "Customization Point Objects", "md_docs_2overview.html#autotoc_md123", null ],
+      [ "Senders", "md_docs_2overview.html#autotoc_md124", [
+        [ "Sender Factories", "md_docs_2overview.html#autotoc_md125", null ],
+        [ "Sender Adaptors", "md_docs_2overview.html#autotoc_md126", null ],
+        [ "Sender Consumers", "md_docs_2overview.html#autotoc_md127", null ]
+      ] ],
+      [ "Schedulers", "md_docs_2overview.html#autotoc_md128", null ],
+      [ "Helpers", "md_docs_2overview.html#autotoc_md129", null ],
+      [ "Stop Token", "md_docs_2overview.html#autotoc_md130", null ],
+      [ "Exposition Only", "md_docs_2overview.html#autotoc_md131", null ]
     ] ],
     [ "Questions", "md_docs_2questions.html", null ],
-    [ "resources", "md_docs_2resources.html", [
-      [ "Resources Related to <span class=\"tt\">beman::execution</span>", "md_docs_2resources.html#autotoc_md133", null ]
-    ] ],
+    [ "Resources Related to <span class=\"tt\">beman::execution</span>", "md_docs_2resources.html", null ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -216,8 +207,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "affine_8hpp_source.html",
-"md_docs_2implementation-status.html#autotoc_md25",
-"structbeman_1_1execution26_1_1scheduler__tag.html"
+"md_docs_2implementation-status.html#autotoc_md27",
+"structbeman_1_1execution26_1_1set__value__t.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
