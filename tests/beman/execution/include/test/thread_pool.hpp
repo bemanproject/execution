@@ -97,11 +97,12 @@ struct test::thread_pool {
             template <typename R>
             state(R&& r, test::thread_pool* p) : node{}, receiver(std::forward<R>(r)), pool(p) {}
             void start() & noexcept {
+                auto& condition = this->pool->condition;
                 {
                     std::lock_guard cerberus(this->pool->mutex);
                     this->next = std::exchange(this->pool->stack, this);
                 }
-                this->pool->condition.notify_one();
+                condition.notify_one();
             }
             void run() override { test_std::set_value(std::move(this->receiver)); }
         };
