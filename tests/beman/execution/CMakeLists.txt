@@ -21,6 +21,7 @@ list(
     exec-dependent-sender.test
     exec-domain-default.test
     exec-env.test
+    exec-enter-scopes.test
     exec-fwd-env.test
     exec-general.test
     exec-getcomplsigs.test
@@ -39,6 +40,7 @@ list(
     exec-into-variant.test
     exec-just.test
     exec-let.test
+    exec-nest-scopes.test
     exec-on.test
     exec-parallel-scheduler.test
     exec-opstate-start.test
@@ -159,6 +161,14 @@ foreach(test ${execution_tests})
         )
     endif()
 endforeach()
+
+# The MSVC AddressSanitizer build exceeds the standard COFF section limit.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(
+        beman.execution.exec-enter-scopes.test
+        PRIVATE /bigobj
+    )
+endif()
 
 # Disable ThreadSanitizer for this specific test target (Clang only)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")

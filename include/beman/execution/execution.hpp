@@ -21,6 +21,7 @@ import beman.execution.detail.counting_scope;
 import beman.execution.detail.dependent_sender;
 import beman.execution.detail.enter_scope_sender_in;
 import beman.execution.detail.enter_scope_sender;
+import beman.execution.detail.enter_scopes;
 import beman.execution.detail.env;
 import beman.execution.detail.exit_scope_sender_in;
 import beman.execution.detail.exit_scope_sender_of_t;
@@ -45,6 +46,7 @@ import beman.execution.detail.inline_scheduler;
 import beman.execution.detail.into_variant;
 import beman.execution.detail.just;
 import beman.execution.detail.let;
+import beman.execution.detail.nest_scopes;
 import beman.execution.detail.matching_sig;
 import beman.execution.detail.on;
 import beman.execution.detail.operation_state;
@@ -99,6 +101,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/enter_scope_sender_in.hpp>
 #include <beman/execution/detail/enter_scope_sender.hpp>
+#include <beman/execution/detail/enter_scopes.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
 #include <beman/execution/detail/exit_scope_sender_in.hpp>
@@ -125,6 +128,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/let.hpp>
 #include <beman/execution/detail/matching_sig.hpp>
+#include <beman/execution/detail/nest_scopes.hpp>
 #include <beman/execution/detail/on.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/parallel_scheduler.hpp>

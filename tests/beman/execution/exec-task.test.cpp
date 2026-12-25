@@ -290,33 +290,148 @@ auto test_task_scheduler_affinity() -> void {
         auto tsk = [&]() -> test_std::task<void, env> {
             auto sch = co_await test_std::read_env(test_std::get_start_scheduler);
             co_await test_std::just();
-            ASSERT(sch.count() == 0uz);
+            ASSERT(sch.count() == 1uz);
             auto i = co_await test_std::then(test_std::just(), []() noexcept { return 42; });
             ASSERT(i == 42);
-            ASSERT(sch.count() == 0uz);
+            ASSERT(sch.count() == 1uz);
             co_await test_std::schedule(pool.get_scheduler());
-            ASSERT(sch.count() == 1uz);
-            co_await test_std::affine(test_std::just());
-            ASSERT(sch.count() == 1uz);
-            co_await test_std::affine(test_std::when_all(test_std::just(), test_std::just()));
-            ASSERT(sch.count() == 1uz);
-            co_await test_std::affine(test_std::schedule(pool.get_scheduler()));
             ASSERT(sch.count() == 2uz);
+            co_await test_std::affine(test_std::just());
+            ASSERT(sch.count() == 2uz);
+            co_await test_std::affine(test_std::when_all(test_std::just(), test_std::just()));
+            ASSERT(sch.count() == 2uz);
+            co_await test_std::affine(test_std::schedule(pool.get_scheduler()));
+            ASSERT(sch.count() == 3uz);
             co_await test_std::affine(test_std::affine(test_std::schedule(pool.get_scheduler())));
-            ASSERT(sch.count() == 3uz);
+            ASSERT(sch.count() == 4uz);
             co_await test_std::then(test_std::affine(test_std::just() | test_std::then([] {})), [] {});
-            ASSERT(sch.count() == 3uz);
+            ASSERT(sch.count() == 4uz);
             co_await test_std::affine(test_std::when_all(test_std::just(), test_std::schedule(pool.get_scheduler())));
-            ASSERT(sch.count() == 4uz);
+            ASSERT(sch.count() == 5uz);
             co_await test_std::bulk(test_std::just(), test_std::par, 1uz, [](std::size_t) {});
-            ASSERT(sch.count() == 4uz);
+            ASSERT(sch.count() == 5uz);
             co_await inline_task();
-            ASSERT(sch.count() == 5uz);
+            ASSERT(sch.count() == 6uz);
             co_await std::invoke([]() -> test_std::task<void, env> { co_return; });
-            ASSERT(sch.count() == 5uz);
+            ASSERT(sch.count() == 6uz);
         };
         test_std::sync_wait(tsk());
     }
+}
+
+// A scheduler for a thread pool which a task can't get from its environment:
+// it is either default-constructed or made from a scheduler of another type.
+template <bool FromOtherScheduler>
+struct own_pool_scheduler {
+    using scheduler_concept = test_std::scheduler_tag;
+
+    inline static test::thread_pool* pool{};
+
+    own_pool_scheduler()
+        requires(!FromOtherScheduler)
+    = default;
+    template <typename Other>
+        requires(FromOtherScheduler && !std::same_as<Other, own_pool_scheduler>)
+    explicit own_pool_scheduler(const Other&) noexcept {}
+
+    struct env {
+        auto query(test_std::get_completion_scheduler_t<test_std::set_value_t>) const noexcept -> own_pool_scheduler;
+    };
+    struct sender {
+        using sender_concept = test_std::sender_tag;
+
+        template <typename...>
+        static consteval auto get_completion_signatures() noexcept
+            -> test_std::completion_signatures<test_std::set_value_t()> {
+            return {};
+        }
+
+        auto get_env() const noexcept -> env { return {}; }
+
+        template <test_std::receiver Receiver>
+        auto connect(Receiver receiver) && {
+            return test_std::connect(pool->get_scheduler().schedule(), std::move(receiver));
+        }
+    };
+
+    auto schedule() const noexcept -> sender { return {}; }
+    auto query(test_std::get_forward_progress_guarantee_t) const noexcept -> test_std::forward_progress_guarantee {
+        return test_std::forward_progress_guarantee::weakly_parallel;
+    }
+    auto operator==(const own_pool_scheduler&) const noexcept -> bool = default;
+};
+
+template <bool FromOtherScheduler>
+auto own_pool_scheduler<FromOtherScheduler>::env::query(
+    test_std::get_completion_scheduler_t<test_std::set_value_t>) const noexcept -> own_pool_scheduler {
+    if constexpr (FromOtherScheduler) {
+        return own_pool_scheduler(test_std::inline_scheduler{});
+    } else {
+        return own_pool_scheduler();
+    }
+}
+
+template <bool FromOtherScheduler>
+struct own_pool_env {
+    using start_scheduler_type = own_pool_scheduler<FromOtherScheduler>;
+};
+
+template <bool FromOtherScheduler>
+auto test_task_starts_on_own_scheduler(std::thread::id pool_thread) -> void {
+    using env = own_pool_env<FromOtherScheduler>;
+    static std::thread::id expected;
+    expected = pool_thread;
+
+    static auto child = []() -> test_std::task<bool, env> {
+        const bool before = std::this_thread::get_id() == expected; // nothing has been awaited yet
+        co_await test_std::just();
+        co_return before&& std::this_thread::get_id() == expected;
+    };
+
+    // connected to a receiver
+    auto [connected] = test_std::sync_wait(child()).value();
+    ASSERT(connected);
+
+    // awaited by a task with another scheduler
+    auto parent = []() -> test_std::task<bool> {
+        const auto id     = std::this_thread::get_id();
+        const bool result = co_await child();
+        ASSERT(std::this_thread::get_id() == id); // back on the parent's scheduler
+        co_return result;
+    };
+    auto [awaited_by_sender] = test_std::sync_wait(parent()).value();
+    ASSERT(awaited_by_sender);
+
+    // awaited directly, i.e. without affine
+    auto inline_parent        = []() -> test_std::task<bool, no_affinity> { co_return co_await child(); };
+    auto [awaited_by_awaiter] = test_std::sync_wait(inline_parent()).value();
+    ASSERT(awaited_by_awaiter);
+}
+
+auto test_task_start_scheduling() -> void {
+    test::thread_pool pool;
+    own_pool_scheduler<false>::pool = &pool;
+    own_pool_scheduler<true>::pool  = &pool;
+
+    auto [pool_thread] = test_std::sync_wait(test_std::schedule(pool.get_scheduler()) |
+                                             test_std::then([] { return std::this_thread::get_id(); }))
+                             .value();
+    ASSERT(pool_thread != std::this_thread::get_id());
+
+    test_task_starts_on_own_scheduler<false>(pool_thread);
+    test_task_starts_on_own_scheduler<true>(pool_thread);
+
+    // no scheduling is needed if the task's scheduler is, or wraps, the start scheduler
+    struct env {
+        using start_scheduler_type = counting_scheduler;
+    };
+    counting_scheduler sched;
+    test_std::sync_wait(test_std::write_env([]() -> test_std::task<void, env> { co_return; }(),
+                                            test_std::prop{test_std::get_start_scheduler, sched}));
+    ASSERT(sched.count() == 0uz);
+    test_std::sync_wait(test_std::write_env([]() -> test_std::task<> { co_return; }(),
+                                            test_std::prop{test_std::get_start_scheduler, sched}));
+    ASSERT(sched.count() == 0uz);
 }
 
 auto test_task_stopped_completion() -> void {
@@ -516,6 +631,7 @@ TEST(exec_task) {
     test_task_is_lazy_and_completes_with_values();
     test_task_awaits_senders_and_tasks();
     test_task_scheduler_affinity();
+    test_task_start_scheduling();
     test_task_stopped_completion();
 #ifdef __cpp_exceptions
     test_task_errors();

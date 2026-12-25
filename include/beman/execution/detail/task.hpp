@@ -26,6 +26,8 @@ import std;
 import beman.execution.detail.affine;
 import beman.execution.detail.as_awaitable;
 import beman.execution.detail.completion_signatures;
+import beman.execution.detail.connect;
+import beman.execution.detail.connect_result_t;
 import beman.execution.detail.decayed_same_as;
 import beman.execution.detail.env;
 import beman.execution.detail.env_of_t;
@@ -36,6 +38,7 @@ import beman.execution.detail.get_scheduler;
 import beman.execution.detail.get_scheduler_allocator;
 import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.get_stop_token;
+import beman.execution.detail.infallible_scheduler;
 import beman.execution.detail.inline_scheduler;
 import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.meta.bind;
@@ -47,12 +50,15 @@ import beman.execution.detail.meta.size;
 import beman.execution.detail.meta.to;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.receiver;
+import beman.execution.detail.schedule;
+import beman.execution.detail.schedule_result_t;
 import beman.execution.detail.scheduler;
 import beman.execution.detail.sender;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.simple_allocator;
+import beman.execution.detail.start;
 import beman.execution.detail.stoppable_source;
 import beman.execution.detail.stoppable_token;
 import beman.execution.detail.stop_callback_for_t;
@@ -69,6 +75,8 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/affine.hpp>
 #include <beman/execution/detail/as_awaitable.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/connect_result_t.hpp>
 #include <beman/execution/detail/decayed_same_as.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
@@ -79,6 +87,7 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/get_scheduler_allocator.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
+#include <beman/execution/detail/infallible_scheduler.hpp>
 #include <beman/execution/detail/inline_scheduler.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/meta_bind.hpp>
@@ -90,12 +99,15 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/meta_to.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/receiver.hpp>
+#include <beman/execution/detail/schedule.hpp>
+#include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/simple_allocator.hpp>
+#include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/stoppable_source.hpp>
 #include <beman/execution/detail/stoppable_token.hpp>
 #include <beman/execution/detail/stop_callback_for_t.hpp>
@@ -134,16 +146,19 @@ class handle {
 
     auto reset() noexcept -> void { this->h.reset(); }
 
-    template <typename... A>
-    auto start(A&&... a) noexcept {
-        return this->h->start(::std::forward<A>(a)...);
-    }
-
     auto release() noexcept -> ::std::coroutine_handle<Promise> {
         return ::std::coroutine_handle<Promise>::from_promise(*this->h.release());
     }
 
-    auto get() const noexcept -> Promise* { return this->h.get(); }
+    auto get() const noexcept -> ::std::coroutine_handle<Promise> {
+        if (this->h) {
+            return ::std::coroutine_handle<Promise>::from_promise(*this->h);
+        } else {
+            return {};
+        }
+    }
+
+    auto promise() const noexcept -> Promise* { return this->h.get(); }
 
     auto get_env() const noexcept { return ::beman::execution::get_env(*this->h); }
 };
@@ -493,6 +508,56 @@ auto make_sched(const Env& env) -> Sched {
     }
 }
 
+struct resume_receiver {
+    using receiver_concept = ::beman::execution::receiver_tag;
+
+    auto set_value() noexcept -> void { this->handle.resume(); }
+
+    ::std::coroutine_handle<> handle;
+};
+
+template <typename TaskSch>
+struct indirect_starter {
+    using op_state_t =
+        ::beman::execution::connect_result_t<::beman::execution::schedule_result_t<TaskSch>, resume_receiver>;
+
+    indirect_starter(TaskSch sched, ::std::coroutine_handle<> handle)
+        : op_state(::beman::execution::connect(::beman::execution::schedule(::std::move(sched)),
+                                               resume_receiver{handle})) {}
+
+    auto start_coro(::std::coroutine_handle<>) noexcept -> ::std::coroutine_handle<> {
+        ::beman::execution::start(this->op_state);
+        return ::std::noop_coroutine();
+    }
+
+    op_state_t op_state;
+};
+
+template <typename TaskSch>
+struct direct_starter {
+    direct_starter(const TaskSch&, ::std::coroutine_handle<>) noexcept {}
+
+    static auto start_coro(::std::coroutine_handle<> coro) noexcept -> ::std::coroutine_handle<> { return coro; }
+};
+
+template <typename TaskSch, typename>
+struct select_starter {
+    using type = indirect_starter<TaskSch>;
+};
+
+template <typename TaskSch, typename Env>
+    requires ::std::invocable<::beman::execution::get_start_scheduler_t, Env>
+struct select_starter<TaskSch, Env> {
+    using env_sch_t                     = ::std::invoke_result_t<::beman::execution::get_start_scheduler_t, Env>;
+    static constexpr bool no_scheduling = ::std::same_as<TaskSch, ::std::remove_cvref_t<env_sch_t>> ||
+                                          ::std::same_as<TaskSch, ::beman::execution::inline_scheduler> ||
+                                          ::std::same_as<TaskSch, ::beman::execution::task_scheduler>;
+    using type = ::std::conditional_t<no_scheduling, direct_starter<TaskSch>, indirect_starter<TaskSch>>;
+};
+
+template <typename TaskSch, typename Env>
+using starter = typename select_starter<TaskSch, Env>::type;
+
 template <typename Value, typename Environment>
 // ReSharper disable once CppPolymorphicClassWithNonVirtualPublicDestructor
 class state_base : public result_type<Value, error_types_of_t<Environment>> {
@@ -538,6 +603,8 @@ struct state : state_base<Value, Environment> {
     using stop_token_type          = typename state_base<Value, Environment>::stop_token_type;
     using upstream_stop_token_type = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<Receiver>>;
     using propagator_type = ::beman::execution::detail::stop_propagator<upstream_stop_token_type, stop_source_type>;
+    using starter_type =
+        ::beman::execution::detail::task::starter<scheduler_type, ::beman::execution::env_of_t<Receiver>>;
 
     template <typename H, typename Env>
     state(Receiver r, H h, const Env& env)
@@ -547,9 +614,13 @@ struct state : state_base<Value, Environment> {
               ::beman::execution::detail::task::make_sched<scheduler_type>(::beman::execution::get_env(this->rcvr))),
           propagator(::std::in_place, ::beman::execution::get_stop_token(env)),
           holder(env),
-          handle(::std::move(h)) {}
+          handle(::std::move(h)),
+          starter(*this->scheduler, this->handle.get()) {}
 
-    auto start() & noexcept -> void { this->handle.start(this).resume(); }
+    auto start() & noexcept -> void {
+        this->handle.promise()->set_state(this);
+        this->starter.start_coro(this->handle.get()).resume();
+    }
 
   private:
     auto do_complete() noexcept -> ::std::coroutine_handle<> final {
@@ -581,6 +652,7 @@ struct state : state_base<Value, Environment> {
     ::std::optional<propagator_type>                                propagator;
     env_holder<Environment, ::beman::execution::env_of_t<Receiver>> holder;
     ::beman::execution::detail::task::handle<OwnPromise>            handle;
+    [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] starter_type              starter;
 };
 
 template <typename Value, typename Environment, typename OwnPromise, typename ParentPromise>
@@ -593,20 +665,24 @@ class awaiter : public state_base<Value, Environment> {
     using stop_token_type          = typename state_base<Value, Environment>::stop_token_type;
     using upstream_stop_token_type = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<ParentPromise>>;
     using propagator_type = ::beman::execution::detail::stop_propagator<upstream_stop_token_type, stop_source_type>;
+    using starter_type =
+        ::beman::execution::detail::task::starter<scheduler_type, ::beman::execution::env_of_t<ParentPromise>>;
 
     explicit awaiter(::std::coroutine_handle<ParentPromise> parent, handle<OwnPromise> h, const auto& env)
         : parent(parent),
           scheduler(::beman::execution::detail::task::make_sched<scheduler_type>(env)),
           propagator(::beman::execution::get_stop_token(env)),
           holder(env),
-          handle(::std::move(h)) {}
+          handle(::std::move(h)),
+          starter(this->scheduler, this->handle.get()) {}
 
     static constexpr auto await_ready() noexcept -> bool { return false; }
 
     auto await_suspend([[maybe_unused]] ::std::coroutine_handle<ParentPromise> p) noexcept
         -> ::std::coroutine_handle<> {
         assert(p == this->parent);
-        return this->handle.start(this);
+        this->handle.promise()->set_state(this);
+        return this->starter.start_coro(this->handle.get());
     }
 
     auto await_resume() noexcept(noexcept(this->result_resume())) -> Value { return this->result_resume(); }
@@ -640,6 +716,7 @@ class awaiter : public state_base<Value, Environment> {
     propagator_type                                                      propagator;
     env_holder<Environment, ::beman::execution::env_of_t<ParentPromise>> holder;
     ::beman::execution::detail::task::handle<OwnPromise>                 handle;
+    [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] starter_type                   starter;
 };
 
 template <typename Promise>
@@ -755,7 +832,8 @@ class promise_type : public ::beman::execution::detail::task::promise_base<Value
     }
 
     template <typename U, typename OtherEnvironment>
-        requires ::std::same_as<start_scheduler_of_t<OtherEnvironment>, scheduler_type>
+        requires ::std::same_as<start_scheduler_of_t<OtherEnvironment>, scheduler_type> ||
+                 ::std::same_as<start_scheduler_of_t<OtherEnvironment>, ::beman::execution::task_scheduler>
     auto await_transform(::beman::execution::task<U, OtherEnvironment> other) {
         return ::beman::execution::as_awaitable(::std::move(other), *this);
     }
@@ -768,11 +846,6 @@ class promise_type : public ::beman::execution::detail::task::promise_base<Value
     }
 
     auto get_env() const noexcept -> ::beman::execution::detail::task::promise_env<promise_type> { return {this}; }
-
-    auto start(::beman::execution::detail::task::state_base<Value, Environment>* state) -> ::std::coroutine_handle<> {
-        this->set_state(state);
-        return ::std::coroutine_handle<promise_type>::from_promise(*this);
-    }
 
     auto notify_complete() noexcept -> ::std::coroutine_handle<> { return this->get_state()->complete(); }
 

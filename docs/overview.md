@@ -1,5 +1,8 @@
-# `std::execution` Overview
-<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+# std::execution Overview
+
+<!--
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+-->
 
 This page provides an overview of the components in `std::execution`. The documentation on this page doesn’t represent all details of the specification. However, it should capture enough details to be a suitable resource to determine how the various components are used.
 

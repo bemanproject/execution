@@ -22,6 +22,7 @@ import beman.execution.detail.counting_scope;
 import beman.execution.detail.default_domain;
 export import beman.execution.detail.enter_scope_sender;
 export import beman.execution.detail.enter_scope_sender_in;
+export import beman.execution.detail.enter_scopes;
 export import beman.execution.detail.indeterminate_domain;
 export import beman.execution.detail.env;
 export import beman.execution.detail.env_of_t;
@@ -48,6 +49,7 @@ export import beman.execution.detail.inplace_stop_source; // [stopsource.inplace
 import beman.execution.detail.into_variant;
 export import beman.execution.detail.just;
 import beman.execution.detail.let;
+export import beman.execution.detail.nest_scopes;
 import beman.execution.detail.never_stop_token;
 import beman.execution.detail.nostopstate;
 import beman.execution.detail.on;
