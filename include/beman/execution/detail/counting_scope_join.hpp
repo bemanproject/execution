@@ -33,6 +33,7 @@ import beman.execution.detail.start;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/counting_scope_base.hpp>
 #include <beman/execution/detail/default_impls.hpp>

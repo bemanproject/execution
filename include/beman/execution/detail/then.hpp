@@ -47,6 +47,7 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.transform_sender;
 import beman.execution.detail.value_signature;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/call_result_t.hpp>
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
@@ -69,7 +70,6 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/nested_sender_has_affine.hpp>
 #include <beman/execution/detail/remap_attrs.hpp>
 #include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/sender_adaptor.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_error.hpp>

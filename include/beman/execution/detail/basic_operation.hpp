@@ -25,8 +25,10 @@ import beman.execution.detail.tag_of_t;
 import beman.execution.detail.valid_specialization;
 #else
 #include <beman/execution/detail/basic_state.hpp>
+#include <beman/execution/detail/connect_all.hpp>
 #include <beman/execution/detail/connect_all_result.hpp>
 #include <beman/execution/detail/impls_for.hpp>
+#include <beman/execution/detail/indices_for.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/sender_decompose.hpp>
 #include <beman/execution/detail/start.hpp>

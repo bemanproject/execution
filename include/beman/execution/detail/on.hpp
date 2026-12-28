@@ -44,6 +44,7 @@ import beman.execution.detail.transform_sender;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/call_with_default.hpp>
+#include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/continues_on.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/default_domain.hpp>
@@ -67,6 +68,7 @@ import beman.execution.detail.transform_sender;
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_for.hpp>
+#include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/starts_on.hpp>
 #include <beman/execution/detail/transform_sender.hpp>
 #endif

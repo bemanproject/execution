@@ -29,12 +29,14 @@ import beman.execution.detail.sender_decompose;
 #include <beman/execution/detail/basic_operation.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/connect_all.hpp>
 #include <beman/execution/detail/decays_to.hpp>
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/product_type.hpp>
+#include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_decompose.hpp>
 #endif

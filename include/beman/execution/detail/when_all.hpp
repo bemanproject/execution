@@ -68,9 +68,11 @@ import beman.execution.detail.transform_sender;
 import beman.execution.detail.type_list;
 import beman.execution.detail.value_types_of_t;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/compl_domain.hpp>
 #include <beman/execution/detail/common_domain.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/decayed_type_list.hpp>
@@ -85,6 +87,7 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_domain.hpp>
+#include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
@@ -98,6 +101,7 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/meta_transform.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/nested_sender_has_affine.hpp>
+#include <beman/execution/detail/never_stop_token.hpp>
 #include <beman/execution/detail/on_stop_request.hpp>
 #include <beman/execution/detail/prop.hpp>
 #include <beman/execution/detail/sender.hpp>
@@ -106,6 +110,7 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
+#include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/stop_callback_for_t.hpp>
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/transform_sender.hpp>

@@ -18,6 +18,7 @@ import beman.execution.detail.scope_association;
 import beman.execution.detail.sender;
 import beman.execution.detail.sender_in;
 #else
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/scope_association.hpp>
 #include <beman/execution/detail/sender.hpp>

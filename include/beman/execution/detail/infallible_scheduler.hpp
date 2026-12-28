@@ -16,6 +16,7 @@ import std;
 import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.scheduler;
+import beman.execution.detail.scheduler_tag;
 import beman.execution.detail.schedule_result_t;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
@@ -25,6 +26,7 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/scheduler.hpp>
+#include <beman/execution/detail/scheduler_tag.hpp>
 #include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>

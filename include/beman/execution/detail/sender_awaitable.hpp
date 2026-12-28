@@ -32,8 +32,10 @@ import beman.execution.detail.unit;
 #include <beman/execution/detail/as_except_ptr.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/connect_result_t.hpp>
+#include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_env.hpp>
+#include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/single_sender_value_type.hpp>
 #include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/unit.hpp>

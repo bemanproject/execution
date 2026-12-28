@@ -32,7 +32,10 @@ import beman.execution.detail.sender;
 import beman.execution.detail.sender_in;
 import beman.execution.detail.sender_adaptor_closure;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/child_type.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/forward_like.hpp>

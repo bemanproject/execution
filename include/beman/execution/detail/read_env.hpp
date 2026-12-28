@@ -32,6 +32,7 @@ import beman.execution.detail.sender;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_value;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/data_type.hpp>
@@ -44,6 +45,7 @@ import beman.execution.detail.set_value;
 #include <beman/execution/detail/get_start_scheduler.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/make_sender.hpp>
+#include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #endif

@@ -45,7 +45,9 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.value_types_of_t;
 import beman.execution.detail.variant_or_empty;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/child_type.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
@@ -69,8 +71,10 @@ import beman.execution.detail.variant_or_empty;
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/sends_stopped.hpp>
 #include <beman/execution/detail/set_error.hpp>
+#include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/value_types_of_t.hpp>
+#include <beman/execution/detail/variant_or_empty.hpp>
 #endif
 
 // ----------------------------------------------------------------------------

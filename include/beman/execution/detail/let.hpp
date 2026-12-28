@@ -63,7 +63,10 @@ import beman.execution.detail.start;
 import beman.execution.detail.type_list;
 #else
 #include <beman/execution/detail/allocator_aware_forward.hpp>
+#include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/call_result_t.hpp>
 #include <beman/execution/detail/child_type.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
@@ -76,6 +79,10 @@ import beman.execution.detail.type_list;
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/gather_signatures.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
+#include <beman/execution/detail/get_completion_scheduler.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
+#include <beman/execution/detail/get_domain.hpp>
+#include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/hide_completion_queries.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/join_env.hpp>
@@ -88,13 +95,15 @@ import beman.execution.detail.type_list;
 #include <beman/execution/detail/meta_transform.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/movable_value.hpp>
+#include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/sched_env.hpp>
 #include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/sender_adaptor.hpp>
+#include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
+#include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/type_list.hpp>
 #endif
 
