@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['mem_20members_0',['✅✅🔴 &lt;a href=&quot;https://wg21.link/exec.simple.counting.mem&quot;&gt;exec.simple.counting.mem&lt;/a&gt; Members',['../md_docs_2implementation-status.html#autotoc_md99',1,'']]],
+  ['mem_20members_0',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.simple.counting.mem&quot;&gt;exec.simple.counting.mem&lt;/a&gt; Members',['../md_docs_2implementation-status.html#autotoc_md99',1,'']]],
   ['member_20functions_1',['✅✅❎ &lt;a href=&quot;https://wg21.link/exec.run.loop.members&quot;&gt;exec.run.loop.members&lt;/a&gt; Member functions',['../md_docs_2implementation-status.html#autotoc_md79',1,'']]],
-  ['members_2',['✅✅🔴 &lt;a href=&quot;https://wg21.link/exec.simple.counting.mem&quot;&gt;exec.simple.counting.mem&lt;/a&gt; Members',['../md_docs_2implementation-status.html#autotoc_md99',1,'']]],
+  ['members_2',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.simple.counting.mem&quot;&gt;exec.simple.counting.mem&lt;/a&gt; Members',['../md_docs_2implementation-status.html#autotoc_md99',1,'']]],
   ['members_3',['✅✅🔴 &lt;a href=&quot;https://wg21.link/task.members&quot;&gt;task.members&lt;/a&gt; &lt;span class=&quot;tt&quot;&gt;task&lt;/span&gt; members',['../md_docs_2implementation-status.html#autotoc_md89',1,'']]],
   ['members_20member_20functions_4',['✅✅❎ &lt;a href=&quot;https://wg21.link/exec.run.loop.members&quot;&gt;exec.run.loop.members&lt;/a&gt; Member functions',['../md_docs_2implementation-status.html#autotoc_md79',1,'']]],
   ['members_20task_20members_5',['✅✅🔴 &lt;a href=&quot;https://wg21.link/task.members&quot;&gt;task.members&lt;/a&gt; &lt;span class=&quot;tt&quot;&gt;task&lt;/span&gt; members',['../md_docs_2implementation-status.html#autotoc_md89',1,'']]],

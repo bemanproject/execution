@@ -258,7 +258,7 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>🔴🔴🔴 <a href="https://wg21.link/exec.snd.expos#51">exec.snd.expos p51</a> <code><em>not-a-sender</em></code></li>
 <li>🔴🔴🔴 <a href="https://wg21.link/exec.snd.expos#52">exec.snd.expos p52</a> <code><em>not-a-scheduler</em></code></li>
 <li>🔴🔴🔴 <a href="https://wg21.link/exec.snd.expos#53">exec.snd.expos p53</a> <code><em>decay-copyable-result-datums</em></code></li>
-<li>🔴🔴🔴 <a href="https://wg21.link/exec.snd.expos#54">exec.snd.expos p54</a> <code><em>allocator-aware-forward(obj, env)</em></code></li>
+<li>✅🔴🔴 <a href="https://wg21.link/exec.snd.expos#54">exec.snd.expos p54</a> <code><em>allocator-aware-forward(obj, env)</em></code></li>
 <li>✅🔴🔴 <a href="https://wg21.link/exec.snd.expos#56">exec.snd.expos p56</a> <code><em>call-with-default(fn, value, args...)</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/call_with_default.hpp"><span class="tt">call_with_default.hpp</span></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#59">exec.snd.expos p59</a> <code><em>inline-attrs</em>&lt;T&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inline_attrs.hpp"><span class="tt">inline_attrs.hpp</span></a></li>
 </ul>
@@ -465,46 +465,46 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <h4 class="doxsection"><a class="anchor" id="autotoc_md91"></a>
 ✅✅🔴 <a href="https://wg21.link/task.promise">task.promise</a> Class template <span class="tt">task::promise_type</span></h4>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
-🔴🔴🔴 <a href="https://wg21.link/exec.scope">exec.scope</a> Execution scope utilities</h2>
+✅✅✅ <a href="https://wg21.link/exec.scope">exec.scope</a> Execution scope utilities</h2>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md93"></a>
-✅🔴🔴 <a href="https://wg21.link/exec.scope.concepts">exec.scope.concepts</a> Execution scope concepts</h3>
+✅✅✅ <a href="https://wg21.link/exec.scope.concepts">exec.scope.concepts</a> Execution scope concepts</h3>
 <ul>
-<li>✅🔴🔴 <a href="https://wg21.link/exec.scope.concepts#1">exec.scope.concepts p1</a> <span class="tt">scope_association</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_association.hpp"><span class="tt">scope_association.hpp</span></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.scope.concepts#3">exec.scope.concepts p3</a> <span class="tt">scope_token</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_token.hpp"><span class="tt">scope_token.hpp</span></a></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.scope.concepts#1">exec.scope.concepts p1</a> <span class="tt">scope_association</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_association.hpp"><span class="tt">scope_association.hpp</span></a></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.scope.concepts#3">exec.scope.concepts p3</a> <span class="tt">scope_token</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_token.hpp"><span class="tt">scope_token.hpp</span></a></li>
 </ul>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md94"></a>
-🔴🔴🔴 <a href="https://wg21.link/exec.counting.scopes">exec.counting.scopes</a> Counting scopes</h3>
+✅✅✅ <a href="https://wg21.link/exec.counting.scopes">exec.counting.scopes</a> Counting scopes</h3>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md95"></a>
-🔴🔴🔴 <a href="https://wg21.link/exec.counting.scopes.general">exec.counting.scopes.general</a> General</h4>
+✅✅✅ <a href="https://wg21.link/exec.counting.scopes.general">exec.counting.scopes.general</a> General</h4>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.counting.scopes.general#3">exec.counting.scopes.general p3</a> <code><em>scope-join-t</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope_join.hpp"><span class="tt">counting_scope_join.hpp</span></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.counting.scopes.general#3">exec.counting.scopes.general p3</a> <code><em>scope-state-type</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope_base.hpp"><span class="tt">counting_scope_base.hpp</span></a></li>
-<li>🔴🔴🔴 <a href="https://wg21.link/exec.counting.scopes.general#5">exec.counting.scopes.general p5</a> <code><em>association-t</em></code></li>
+<li>✅✅❎ <a href="https://wg21.link/exec.counting.scopes.general#5">exec.counting.scopes.general p5</a> <code><em>association-t</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope_base.hpp"><span class="tt">counting_scope_base.hpp</span></a>: <span class="tt">counting_scope_base::assoc_t</span></li>
 </ul>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md96"></a>
-✅✅🔴 <a href="https://wg21.link/exec.scope.simple.counting">exec.scope.simple.counting</a> Simple Counting Scope</h4>
+✅✅✅ <a href="https://wg21.link/exec.scope.simple.counting">exec.scope.simple.counting</a> Simple Counting Scope</h4>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md97"></a>
-✅✅🔴 <a href="https://wg21.link/exec.scope.simple.counting.general">exec.scope.simple.counting.general</a> <span class="tt">simple_counting_scope</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/simple_counting_scope.hpp"><span class="tt">simple_counting_scope.hpp</span></a></h5>
+✅✅✅ <a href="https://wg21.link/exec.scope.simple.counting.general">exec.scope.simple.counting.general</a> <span class="tt">simple_counting_scope</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/simple_counting_scope.hpp"><span class="tt">simple_counting_scope.hpp</span></a></h5>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md98"></a>
-✅✅🔴 <a href="https://wg21.link/exec.simple.counting.ctor">exec.simple.counting.ctor</a> Constructor and Destructor</h5>
+✅✅✅ <a href="https://wg21.link/exec.simple.counting.ctor">exec.simple.counting.ctor</a> Constructor and Destructor</h5>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md99"></a>
-✅✅🔴 <a href="https://wg21.link/exec.simple.counting.mem">exec.simple.counting.mem</a> Members</h5>
+✅✅✅ <a href="https://wg21.link/exec.simple.counting.mem">exec.simple.counting.mem</a> Members</h5>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md100"></a>
-✅✅🔴 <a href="https://wg21.link/exec.simple.counting.token">exec.simple.counting.token</a> Token</h5>
+✅✅❎ <a href="https://wg21.link/exec.simple.counting.token">exec.simple.counting.token</a> Token</h5>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
-✅✅🔴 <a href="https://wg21.link/exec.scope.counting">exec.scope.counting</a> Counting Scope</h4>
+✅✅✅ <a href="https://wg21.link/exec.scope.counting">exec.scope.counting</a> Counting Scope</h4>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md102"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.par.scheduler">exec.par.scheduler</a> Parallel scheduler: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler.hpp"><span class="tt">parallel_scheduler.hpp</span></a></h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
-✅✅🔴 <a href="https://wg21.link/exec.parschedrepl">exec.parschedrepl</a> Namespace <span class="tt">parallel_scheduler_replacement</span></h2>
+✅✅✅ <a href="https://wg21.link/exec.parschedrepl">exec.parschedrepl</a> Namespace <span class="tt">parallel_scheduler_replacement</span></h2>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
 ❎❎❎ <a href="https://wg21.link/exec.parschedrepl.general">exec.parschedrepl.general</a> General</h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
-✅✅🔴 <a href="https://wg21.link/exec.parschedrepl.recvproxy">exec.parschedrepl.recvproxy</a> Receiver proxies: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><span class="tt">parallel_scheduler_replacement.hpp</span></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.parschedrepl.recvproxy">exec.parschedrepl.recvproxy</a> Receiver proxies: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><span class="tt">parallel_scheduler_replacement.hpp</span></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
-✅✅🔴 <a href="https://wg21.link/exec.parschedrepl.query">exec.parschedrepl.query</a> <span class="tt">query_parallel_scheduler_backend</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><span class="tt">parallel_scheduler_replacement.hpp</span></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.parschedrepl.query">exec.parschedrepl.query</a> <span class="tt">query_parallel_scheduler_backend</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><span class="tt">parallel_scheduler_replacement.hpp</span></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md107"></a>
-✅✅🔴 <a href="https://wg21.link/exec.parschedrepl.psb">exec.parschedrepl.psb</a> Class <span class="tt">parallel_scheduler_backend</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><span class="tt">parallel_scheduler_replacement.hpp</span></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.parschedrepl.psb">exec.parschedrepl.psb</a> Class <span class="tt">parallel_scheduler_backend</span>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><span class="tt">parallel_scheduler_replacement.hpp</span></a></h3>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

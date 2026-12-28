@@ -259,7 +259,8 @@ Example</summary>
 <details >
 <summary >
 <code>scheduler&lt;<em>Scheduler</em>&gt;</code></summary>
-<p><a class="anchor" id="scheduler"></a> Schedulers are used to specify the execution context where the asynchronous work is to be executed. A scheduler is a lightweight handle providing a <code><a href="#schedule">schedule</a></code> operation yielding a <code><a href="#sender">sender</a></code> with a value <a href="#completion-signals">completion signal</a> without parameters. The completion is on the respective execution context.</p>
+<p><a class="anchor" id="scheduler"></a></p>
+<p>Schedulers are used to specify the execution context where the asynchronous work is to be executed. A scheduler is a lightweight handle providing a <code><a href="#schedule">schedule</a></code> operation yielding a <code><a href="#sender">sender</a></code> with a value <a href="#completion-signals">completion signal</a> without parameters. The completion is on the respective execution context.</p>
 <p>Requirements for <code><em>Scheduler</em></code>:</p><ul>
 <li>The type <code><em>Scheduler</em>::scheduler_concept</code> is an alias for <span class="tt">scheduler_tag</span> or a type derived thereof.</li>
 <li><code><a href="#schedule">schedule</a>(<em>scheduler</em>) -&gt; <a href="#sender">sender</a></code></li>
@@ -272,6 +273,51 @@ Example</summary>
 <li><code>std::copy_constructible&lt;<em>Scheduler</em>&gt;</code></li>
 <li><code>std::execution::get_forward_progress_guarantee(<em>scheduler</em>) -&gt; std::execution::forward_progress_guarantee</code> </li>
 </ul>
+</details>
+<details >
+<summary >
+<code>scope_association&lt;<em>Assoc</em>&gt;</code></summary>
+<p><a class="anchor" id="scope_association"></a></p>
+<p>The concept <code>scope_association&lt;<em>Assoc</em>&gt;</code> determines if <code><em>Assoc</em></code> supports the operations necessary to be used as a scope association. The syntactic requirements on <code><em>Assoc</em></code> (checked by the concept) are:</p>
+<ul>
+<li>The type <code><em>Assoc</em></code> has to be default initializable.</li>
+<li>The type <code><em>Assoc</em></code> has to be <span class="tt">nothrow</span> move constructible.</li>
+<li>The type <code><em>Assoc</em></code> has to be <span class="tt">nothrow</span> move assignable.</li>
+<li>The type <code><em>Assoc</em></code> has to be movable.</li>
+<li>Objects of the type <code><em>Assoc</em></code> have <span class="tt">nothrow</span> conversion to <span class="tt">bool</span>.</li>
+<li><span class="tt">const</span> objects of the type <code><em>Assoc</em></code> have a member <span class="tt">try_associate()</span> returning an object of type <code><em>Assoc</em></code>.</li>
+</ul>
+<p>In addition to the syntactic requirements, a scope association has some semantic requirements which won't be checked by the concept. In the below let <code><em>a</em></code> be a non-<span class="tt">const</span> object of type <code><em>Assoc</em></code> and let <code><em>ca</em></code> be a <span class="tt">const</span> object of type <code><em>Assoc</em></code>:</p>
+<ul>
+<li>An object of type <code><em>Assoc</em></code> is <em>engaged</em> if it owns an association with a scope.</li>
+<li><code>static_cast&lt;bool&gt;(<em>ca</em>)</code> is <code>true</code> if and only if <code><em>ca</em></code> is engaged.</li>
+<li>A default constructed object is not engaged, i.e., <code>static_cast&lt;bool&gt;(<em>Assoc</em>()) == false</code>.</li>
+<li>No two objects of type <code><em>Assoc</em></code> own the same association.</li>
+<li>Destroying an engaged object releases the association.</li>
+<li>Move construction transfers the association to the newly constructed object, i.e., the original object is disengaged after the move construction.</li>
+<li>Move assignment to an object <code><em>a</em></code> releases the association of <code><em>a</em></code> and transfers the association from the source to <code><em>a</em></code>, i.e., the original object is disengaged after the move assignment.</li>
+<li>If <code><em>ca</em></code> is engaged, <code><em>ca</em>.try_associate()</code> can return an object owning a new association with the same scope <code><em>ca</em></code> is associated with. Whether a new association can be created depends on the scope's state.</li>
+<li>If <code><em>ca</em></code> is not engaged, <code><em>ca</em>.try_associate()</code> returns a non-engaged object.</li>
+</ul>
+<p></p>
+</details>
+<details >
+<summary >
+<code>scope_token&lt;<em>Token</em>&gt;</code></summary>
+<p><a class="anchor" id="scope_token"></a></p>
+<p>The concept <code>scope_token&lt;<em>Token</em>&gt;</code> tests if <code><em>Token</em></code> is a <em>scope token</em>. Each scope token is associated with an <em>associated scope</em> and it can be used to create associations between senders and the associated scope. Let <code><em>ct</em></code> be a <code>const</code> object of type <code><em>Token</em></code>:</p>
+<ul>
+<li>The type <code><em>Token</em></code> has to be <code>copyable</code>.</li>
+<li>Using <code><em>ct</em>.try_associate()</code> creates a <a href="#scope_association">scope association</a>.</li>
+<li>Using <code><em>ct</em>.wrap(<em>sndr</em>)</code> creates a new sender.</li>
+</ul>
+<p>The following semantic requirements for a scope token are not checked by the concept:</p>
+<ul>
+<li>No exceptions are thrown from copy or move construction or copy or move assignment.</li>
+<li>If the result of <code><em>ct</em>.try_associate()</code> is engaged, it is a new association with the scope associated with <code><em>ct</em></code>. Whether the operation returns an engaged object depends on the state of the scope associated with <code><em>ct</em></code>.</li>
+<li>If <code><em>sndr</em></code> is a <a href="#sender"><code>sender</code></a>, then the result of <code><em>ct</em>.wrap(<em>sndr</em>)</code> is a <a href="#sender"><code>sender</code></a> with the same completion signatures as <code><em>sndr</em></code> for all environments <code><em>E</em></code> for which <code><a href="#sender_in">sender_in</a>&lt;decltype((<em>sndr</em>)), <em>E</em>&gt;</code> is <code>true</code>.</li>
+</ul>
+<p></p>
 </details>
 <details >
 <summary >
@@ -891,8 +937,15 @@ Example</summary>
 </details>
 <details >
 <summary >
+<code>spawn(<em>sndr</em>, <em>token</em>) -&gt; void</code></summary>
+<p><a class="anchor" id="spawn"></a></p>
+<p>TODO </p>
+</details>
+<details >
+<summary >
 <code>spawn_future(<em>sndr</em>, <em>token</em>) -&gt; <em>sender</em></code></summary>
-<p><a class="anchor" id="spawn_future"></a> </p>
+<p><a class="anchor" id="spawn_future"></a></p>
+<p>TODO </p>
 </details>
 <details >
 <summary >
@@ -902,12 +955,14 @@ Example</summary>
 <details >
 <summary >
 <code>stopped_as_error(<em>sndr</em>)</code></summary>
-<p><a class="anchor" id="stopped_as_error"></a> </p>
+<p><a class="anchor" id="stopped_as_error"></a></p>
+<p>TODO </p>
 </details>
 <details >
 <summary >
 <code>stopped_as_optional(<em>sndr</em>)</code></summary>
-<p><a class="anchor" id="stopped_as_optional"></a> </p>
+<p><a class="anchor" id="stopped_as_optional"></a></p>
+<p>TODO </p>
 </details>
 <details >
 <summary >
@@ -970,11 +1025,6 @@ Sender Consumers</h2>
 <summary >
 <code>sync_wait_with_variant(<em>sender</em>) -&gt; std::optional&lt;std::variant&lt;std::tuple&lt;T...&gt;...&gt;&gt;</code></summary>
 <p><a class="anchor" id="sync_wait_with_variant"></a> </p>
-</details>
-<details >
-<summary >
-<code>spawn(<em>sndr</em>, <em>token</em>) -&gt; void</code></summary>
-<p><a class="anchor" id="spawn"></a> </p>
 </details>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
 Schedulers</h1>
@@ -1109,6 +1159,64 @@ Example</summary>
 <li><span class="tt">task_scheduler</span></li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
+Scopes</h1>
+<details >
+<summary >
+<code>simple_counting_scope</code></summary>
+<p><a class="anchor" id="simple_counting_scope"></a></p>
+<p>A <code>simple_counting_scope</code> maintains a count of <a href="#scope_association">associations</a>. There are a few operations involving a <code>simple_counting_scope</code>:</p>
+<ol>
+<li>
+It can be default constructed. It can't be copied, moved, or assigned. </li>
+<li>
+It can be destroyed in an appropriate state (essentially, the scope was never used or <code>join()</code> has completed; see below). Destroying a <code>simple_counting_scope</code> when inappropriate results in <code>std::terminate()</code> being invoked. </li>
+<li>
+The member <code>get_token()</code> yields a <a href="#scope_token"><code>scope_token</code></a> which can be used to associate objects with the scope, e.g., using the <a href="#spawn"><code>spawn</code></a> algorithm. </li>
+<li>
+Invoking the member <code>close()</code> causes any further attempt to create a new association for the <code>simple_counting_scope</code> to fail. </li>
+<li>
+The member <code>join()</code> yields a <a href="#sender"><code>sender</code></a> which, when <a href="#start"><code>start</code>ed</a>, completes when the <code>simple_counting_scope</code> doesn't have any more associations. <a href="#start"><code>start</code>ing</a> such a sender does not <code>close</code> a scope although once it completes, i.e., when there are no associations anymore (which may be immediate), the scope won't accept any new associations. </li>
+</ol>
+<p>Once there was any association used with a scope <code>s</code>, it can only be destroyed once a <a href="#sender"><code>sender</code></a> returned from <code>s.join()</code> was <a href="#connect"><code>connect</code>ed</a> to a <a href="#receiver"><code>receiver</code></a>, the resulting <a href="#operation_state"><code>operation_state</code></a> was <a href="#start"><code>start</code>ed</a>, and the operation completed: this signal indicates that <code>s</code> doesn't hold any further association.</p>
+<p>Note that associations will also fail if there are already <code>simple_counting_scope::max_associations</code> outstanding associations, i.e., there are three conditions for new associations being unavailable for a <code>simple_counting_scope s</code>:</p>
+<ol>
+<li>
+<code>s.close()</code> was invoked. </li>
+<li>
+The result of <code>s.join()</code> was <a href="#start"><code>start</code>ed</a> and the operation completed. </li>
+<li>
+<code>s</code> currently manages <code>s.max_associations</code> associations. </li>
+</ol>
+<p>Using any of the operations <code>get_token</code>, <code>join</code>, <a href="#start"><code>start</code>ing</a> the corresponding <a href="#sender"><code>sender</code></a>, <code>close</code>, and associating/disassociating objects on a <code>simple_counting_scope</code> object does not introduce a data race, i.e., these operations behave as atomic operations. The <a href="#sender"><code>sender</code></a> returned from <code>join()</code> either completes immediately when <a href="#start"><code>start</code>ed</a> or it completes on the <a href="#scheduler"><code>scheduler</code></a> obtained by applying <a href="#get_start_scheduler"><code>get_start_scheduler</code></a> to the <a href="#receiver"><code>receiver</code></a>'s environment (unless the scheduling operation fails, in which case it completes with that error or a stopped signal).</p>
+<p></p>
+</details>
+<details >
+<summary >
+<code>counting_scope</code></summary>
+<p><a class="anchor" id="counting_scope"></a></p>
+<p>A <code>counting_scope</code> behaves like a <a href="#simple_counting_scope"><code>simple_counting_scope</code></a> except that it adds stop support, e.g., for shutdown:</p>
+<ul>
+<li>
+Its <a href="#scope_token">scope token</a> (returned from <code>get_token()</code>) provides a <code>wrap(<em>sndr</em>)</code> member function which adds an environment providing a <a href="#get_stop_token"><code>get_stop_token</code></a> query yielding a <a href="#stoppable_token"><code>stoppable_token</code></a> combining the <a href="#stoppable_token">stop tokens</a> from the <a href="#receiver"><code>receiver</code></a>'s environment and the scope (a <a href="#simple_counting_scope"><code>simple_counting_scope</code></a>'s <a href="#scope_token">scope token</a> <code>wrap</code> member returns its argument unchanged). </li>
+<li>
+The member <code>request_stop()</code> causes a stop request on the <a href="#stoppable_token">stop token</a> provided by the scope. Note that <code>request_stop()</code> does not <code>close()</code> the scope and the stop request is permanent. <code>request_stop()</code> doesn't introduce a data race. </li>
+</ul>
+<p>A reasonable use of the member functions on a <code>counting_scope s</code> could be:</p>
+<ol>
+<li>
+Start relevant work using, e.g., <code><a href="#spawn">spawn</a>(<em><a href="#sender">sndr</a></em>, s.get_token())</code>. </li>
+<li>
+Once relevant work was <a href="#spawn"><code>spawn</code>ed</a> a <a href="#sender"><code>sender</code></a> returned from <code>s.join()</code> is <a href="#start"><code>start</code>ed</a>. If there is no associated work, <a href="#start"><code>start</code>ing</a> the <code>join <a href="#sender">sender</a></code> immediately moves <code>s</code> into a state not allowing any further associations. </li>
+<li>
+The shutdown sequence is started using <code>s.close()</code> to avoid new work getting associated with <code>s</code>. </li>
+<li>
+<code>s.request_stop()</code> is invoked to cancel outstanding work. </li>
+<li>
+The completion of the <code>join <a href="#sender">sender</a></code> is awaited before <code>s</code> can be destroyed. </li>
+</ol>
+<p></p>
+</details>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
 Helpers</h1>
 <ul>
 <li><span class="tt">apply_sender</span></li>
@@ -1218,7 +1326,7 @@ otherwise ill-formed. </li>
 <ul>
 <li><span class="tt">with_awaitable_senders</span></li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
 Stop Token</h1>
 <ul>
 <li><a class="anchor" id="never_stop_token"></a></li>
@@ -1227,7 +1335,7 @@ Stop Token</h1>
 <li><span class="tt">stop_token</span></li>
 <li><span class="tt">inplace_stop_token</span></li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md132"></a>
 Exposition Only</h1>
 <details >
 <summary >

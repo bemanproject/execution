@@ -1,7 +1,7 @@
 var dir_79a9bf21e7d1060cf0c7b66341aa9f76 =
 [
     [ "affine.hpp", "affine_8hpp_source.html", null ],
-    [ "allocator_aware_move.hpp", "allocator__aware__move_8hpp_source.html", null ],
+    [ "allocator_aware_forward.hpp", "allocator__aware__forward_8hpp_source.html", null ],
     [ "almost_scheduler.hpp", "almost__scheduler_8hpp_source.html", null ],
     [ "apply_sender.hpp", "apply__sender_8hpp_source.html", null ],
     [ "as_awaitable.hpp", "as__awaitable_8hpp_source.html", null ],

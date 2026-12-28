@@ -104,6 +104,7 @@ var NAVTREEINDEX1 =
 "md_docs_2overview.html#autotoc_md129":[5,6],
 "md_docs_2overview.html#autotoc_md130":[5,7],
 "md_docs_2overview.html#autotoc_md131":[5,8],
+"md_docs_2overview.html#autotoc_md132":[5,9],
 "md_docs_2questions.html":[6],
 "md_docs_2resources.html":[7],
 "meta__bind_8hpp_source.html":[11,0,1,0,0,0,111],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "structbeman_1_1execution26_1_1scheduler__tag.html":[10,0,0,1,13],
 "structbeman_1_1execution26_1_1sender__adaptor__closure.html":[10,0,0,1,14],
 "structbeman_1_1execution26_1_1sender__tag.html":[10,0,0,1,15],
-"structbeman_1_1execution26_1_1set__error__t.html":[10,0,0,1,16],
-"structbeman_1_1execution26_1_1set__stopped__t.html":[10,0,0,1,17]
+"structbeman_1_1execution26_1_1set__error__t.html":[10,0,0,1,16]
 };

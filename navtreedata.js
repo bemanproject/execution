@@ -131,25 +131,25 @@ var NAVTREE =
             [ "✅✅🔴 <a href=\"https://wg21.link/task.promise\">task.promise</a> Class template <span class=\"tt\">task::promise_type</span>", "md_docs_2implementation-status.html#autotoc_md91", null ]
           ] ]
         ] ],
-        [ "🔴🔴🔴 <a href=\"https://wg21.link/exec.scope\">exec.scope</a> Execution scope utilities", "md_docs_2implementation-status.html#autotoc_md92", [
-          [ "✅🔴🔴 <a href=\"https://wg21.link/exec.scope.concepts\">exec.scope.concepts</a> Execution scope concepts", "md_docs_2implementation-status.html#autotoc_md93", null ],
-          [ "🔴🔴🔴 <a href=\"https://wg21.link/exec.counting.scopes\">exec.counting.scopes</a> Counting scopes", "md_docs_2implementation-status.html#autotoc_md94", [
-            [ "🔴🔴🔴 <a href=\"https://wg21.link/exec.counting.scopes.general\">exec.counting.scopes.general</a> General", "md_docs_2implementation-status.html#autotoc_md95", null ],
-            [ "✅✅🔴 <a href=\"https://wg21.link/exec.scope.simple.counting\">exec.scope.simple.counting</a> Simple Counting Scope", "md_docs_2implementation-status.html#autotoc_md96", [
-              [ "✅✅🔴 <a href=\"https://wg21.link/exec.scope.simple.counting.general\">exec.scope.simple.counting.general</a> <span class=\"tt\">simple_counting_scope</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/simple_counting_scope.hpp\"><span class=\"tt\">simple_counting_scope.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md97", null ],
-              [ "✅✅🔴 <a href=\"https://wg21.link/exec.simple.counting.ctor\">exec.simple.counting.ctor</a> Constructor and Destructor", "md_docs_2implementation-status.html#autotoc_md98", null ],
-              [ "✅✅🔴 <a href=\"https://wg21.link/exec.simple.counting.mem\">exec.simple.counting.mem</a> Members", "md_docs_2implementation-status.html#autotoc_md99", null ],
-              [ "✅✅🔴 <a href=\"https://wg21.link/exec.simple.counting.token\">exec.simple.counting.token</a> Token", "md_docs_2implementation-status.html#autotoc_md100", null ]
+        [ "✅✅✅ <a href=\"https://wg21.link/exec.scope\">exec.scope</a> Execution scope utilities", "md_docs_2implementation-status.html#autotoc_md92", [
+          [ "✅✅✅ <a href=\"https://wg21.link/exec.scope.concepts\">exec.scope.concepts</a> Execution scope concepts", "md_docs_2implementation-status.html#autotoc_md93", null ],
+          [ "✅✅✅ <a href=\"https://wg21.link/exec.counting.scopes\">exec.counting.scopes</a> Counting scopes", "md_docs_2implementation-status.html#autotoc_md94", [
+            [ "✅✅✅ <a href=\"https://wg21.link/exec.counting.scopes.general\">exec.counting.scopes.general</a> General", "md_docs_2implementation-status.html#autotoc_md95", null ],
+            [ "✅✅✅ <a href=\"https://wg21.link/exec.scope.simple.counting\">exec.scope.simple.counting</a> Simple Counting Scope", "md_docs_2implementation-status.html#autotoc_md96", [
+              [ "✅✅✅ <a href=\"https://wg21.link/exec.scope.simple.counting.general\">exec.scope.simple.counting.general</a> <span class=\"tt\">simple_counting_scope</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/simple_counting_scope.hpp\"><span class=\"tt\">simple_counting_scope.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md97", null ],
+              [ "✅✅✅ <a href=\"https://wg21.link/exec.simple.counting.ctor\">exec.simple.counting.ctor</a> Constructor and Destructor", "md_docs_2implementation-status.html#autotoc_md98", null ],
+              [ "✅✅✅ <a href=\"https://wg21.link/exec.simple.counting.mem\">exec.simple.counting.mem</a> Members", "md_docs_2implementation-status.html#autotoc_md99", null ],
+              [ "✅✅❎ <a href=\"https://wg21.link/exec.simple.counting.token\">exec.simple.counting.token</a> Token", "md_docs_2implementation-status.html#autotoc_md100", null ]
             ] ],
-            [ "✅✅🔴 <a href=\"https://wg21.link/exec.scope.counting\">exec.scope.counting</a> Counting Scope", "md_docs_2implementation-status.html#autotoc_md101", null ]
+            [ "✅✅✅ <a href=\"https://wg21.link/exec.scope.counting\">exec.scope.counting</a> Counting Scope", "md_docs_2implementation-status.html#autotoc_md101", null ]
           ] ]
         ] ],
         [ "✅✅🔴 <a href=\"https://wg21.link/exec.par.scheduler\">exec.par.scheduler</a> Parallel scheduler: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler.hpp\"><span class=\"tt\">parallel_scheduler.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md102", null ],
-        [ "✅✅🔴 <a href=\"https://wg21.link/exec.parschedrepl\">exec.parschedrepl</a> Namespace <span class=\"tt\">parallel_scheduler_replacement</span>", "md_docs_2implementation-status.html#autotoc_md103", [
+        [ "✅✅✅ <a href=\"https://wg21.link/exec.parschedrepl\">exec.parschedrepl</a> Namespace <span class=\"tt\">parallel_scheduler_replacement</span>", "md_docs_2implementation-status.html#autotoc_md103", [
           [ "❎❎❎ <a href=\"https://wg21.link/exec.parschedrepl.general\">exec.parschedrepl.general</a> General", "md_docs_2implementation-status.html#autotoc_md104", null ],
-          [ "✅✅🔴 <a href=\"https://wg21.link/exec.parschedrepl.recvproxy\">exec.parschedrepl.recvproxy</a> Receiver proxies: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp\"><span class=\"tt\">parallel_scheduler_replacement.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md105", null ],
-          [ "✅✅🔴 <a href=\"https://wg21.link/exec.parschedrepl.query\">exec.parschedrepl.query</a> <span class=\"tt\">query_parallel_scheduler_backend</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp\"><span class=\"tt\">parallel_scheduler_replacement.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md106", null ],
-          [ "✅✅🔴 <a href=\"https://wg21.link/exec.parschedrepl.psb\">exec.parschedrepl.psb</a> Class <span class=\"tt\">parallel_scheduler_backend</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp\"><span class=\"tt\">parallel_scheduler_replacement.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md107", null ]
+          [ "✅✅✅ <a href=\"https://wg21.link/exec.parschedrepl.recvproxy\">exec.parschedrepl.recvproxy</a> Receiver proxies: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp\"><span class=\"tt\">parallel_scheduler_replacement.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md105", null ],
+          [ "✅✅✅ <a href=\"https://wg21.link/exec.parschedrepl.query\">exec.parschedrepl.query</a> <span class=\"tt\">query_parallel_scheduler_backend</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp\"><span class=\"tt\">parallel_scheduler_replacement.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md106", null ],
+          [ "✅✅✅ <a href=\"https://wg21.link/exec.parschedrepl.psb\">exec.parschedrepl.psb</a> Class <span class=\"tt\">parallel_scheduler_backend</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp\"><span class=\"tt\">parallel_scheduler_replacement.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md107", null ]
         ] ]
       ] ]
     ] ],
@@ -177,9 +177,10 @@ var NAVTREE =
         [ "Sender Consumers", "md_docs_2overview.html#autotoc_md127", null ]
       ] ],
       [ "Schedulers", "md_docs_2overview.html#autotoc_md128", null ],
-      [ "Helpers", "md_docs_2overview.html#autotoc_md129", null ],
-      [ "Stop Token", "md_docs_2overview.html#autotoc_md130", null ],
-      [ "Exposition Only", "md_docs_2overview.html#autotoc_md131", null ]
+      [ "Scopes", "md_docs_2overview.html#autotoc_md129", null ],
+      [ "Helpers", "md_docs_2overview.html#autotoc_md130", null ],
+      [ "Stop Token", "md_docs_2overview.html#autotoc_md131", null ],
+      [ "Exposition Only", "md_docs_2overview.html#autotoc_md132", null ]
     ] ],
     [ "Questions", "md_docs_2questions.html", null ],
     [ "Resources Related to <span class=\"tt\">beman::execution</span>", "md_docs_2resources.html", null ],
@@ -208,7 +209,7 @@ var NAVTREEINDEX =
 [
 "affine_8hpp_source.html",
 "md_docs_2implementation-status.html#autotoc_md27",
-"structbeman_1_1execution26_1_1set__value__t.html"
+"structbeman_1_1execution26_1_1set__stopped__t.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

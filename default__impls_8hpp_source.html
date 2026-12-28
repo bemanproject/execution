@@ -111,7 +111,7 @@ $(function(){initNavTree('default__impls_8hpp_source.html','',''); });
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#ifdef BEMAN_HAS_MODULES</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">import</span> beman.execution.detail.allocator_aware_move;</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">import</span> beman.execution.detail.allocator_aware_forward;</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">import</span> beman.execution.detail.callable;</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">import</span> beman.execution.detail.env;</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">import</span> beman.execution.detail.forward_like;</div>
@@ -122,7 +122,7 @@ $(function(){initNavTree('default__impls_8hpp_source.html','',''); });
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">import</span> beman.execution.detail.sender_decompose;</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">import</span> beman.execution.detail.start;</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;beman/execution/detail/allocator_aware_move.hpp&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="preprocessor">#include &lt;beman/execution/detail/allocator_aware_forward.hpp&gt;</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="preprocessor">#include &lt;beman/execution/detail/callable.hpp&gt;</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="preprocessor">#include &lt;beman/execution/detail/env.hpp&gt;</span></div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="preprocessor">#include &lt;beman/execution/detail/forward_like.hpp&gt;</span></div>
@@ -172,12 +172,12 @@ $(function(){initNavTree('default__impls_8hpp_source.html','',''); });
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="comment">// reference is accounted for by basic_state.</span></div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Sender, <span class="keyword">typename</span> Receiver&gt;</div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keyword">auto</span> operator()(Sender&amp;&amp; sender, Receiver&amp; receiver) <span class="keyword">const</span></div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            <span class="keyword">noexcept</span>(<span class="keyword">noexcept</span>(::beman::execution::detail::allocator_aware_move(</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            <span class="keyword">noexcept</span>(<span class="keyword">noexcept</span>(::beman::execution::detail::allocator_aware_forward(</div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>                ::beman::execution::detail::forward_like&lt;Sender&gt;(get_data(::std::declval&lt;Sender&gt;())), receiver)))</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>                -&gt; <span class="keyword">decltype</span>(<span class="keyword">auto</span>) {</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>            <span class="keyword">auto</span>&amp;&amp; data{get_data(::std::forward&lt;Sender&gt;(sender))};</div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>            return ::beman::execution::detail::allocator_aware_move(</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>            return ::beman::execution::detail::allocator_aware_forward(</div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>                ::beman::execution::detail::forward_like&lt;Sender&gt;(data), receiver);</div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        }</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    };</div>
