@@ -1566,7 +1566,7 @@ TODO
 <summary><code><i>not-a-scheduler</i></code></summary>
 <a id="not-a-scheduler"></a>
 
-The class <code><i>not-a-scheduler</i></code> is a <a href="#scheduler"><code>scheduler</code></a> without being usable as a scheduler due to the <a href="#scheduler"><code>schedule</code></a> operation returing a <a href="#not-a-sedner"><code><i>not-a-sender</i></code></a>. This class is used by sender senders to deal with specific errors.
+The class <code><i>not-a-scheduler</i></code> is a <a href="#scheduler"><code>scheduler</code></a> without being usable as a scheduler due to the <a href="#scheduler"><code>schedule</code></a> operation returning a <a href="#not-a-sedner"><code><i>not-a-sender</i></code></a>. This class is used by sender senders to deal with specific errors.
 </detail>
 
 <details>
