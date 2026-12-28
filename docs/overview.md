@@ -1556,7 +1556,7 @@ Determines if objects of type <code>T</code> are movable, non-array values:
 </details>
 
 <details>
-<summar><code><i>not-a-scheduler</i></code></summary>
+<summary><code><i>not-a-scheduler</i></code></summary>
 <a id="not-a-scheduler"></a>
 
 TODO
