@@ -92,6 +92,7 @@ export import beman.execution.detail.type_list;
 export import beman.execution.detail.valid_completion_for;
 export import beman.execution.detail.valid_completion_signatures;
 export import beman.execution.detail.valid_specialization;
+export import beman.execution.detail.value_signature;
 export import beman.execution.detail.variant_or_empty;
 export import beman.execution.detail.with_await_transform;
 export import beman.execution.detail.write_env;

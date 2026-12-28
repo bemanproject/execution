@@ -1268,6 +1268,19 @@ auto test_child_type() -> void {
     static_assert(std::same_as<int&&, test_detail::child_type<child_sender<bool, char, int, double>, 0>>);
     static_assert(std::same_as<double&&, test_detail::child_type<child_sender<bool, char, int, double>, 1>>);
 }
+
+auto test_value_signature() -> void {
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<void>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<const void>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<volatile void>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<const volatile void>>);
+    static_assert(std::same_as<test_std::set_value_t(int), test_detail::value_signature_t<int>>);
+    static_assert(std::same_as<test_std::set_value_t(int, int&), test_detail::value_signature_t<int, int&>>);
+
+    static_assert(std::same_as<test_detail::set_value_sig_t<void>, test_detail::value_signature_t<void>>);
+    static_assert(std::same_as<test_detail::set_value_sig_t<int>, test_detail::value_signature_t<int>>);
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1298,4 +1311,5 @@ TEST(exec_snd_expos) {
     test_make_sender<int>();
     test_data_type();
     test_child_type();
+    test_value_signature();
 }

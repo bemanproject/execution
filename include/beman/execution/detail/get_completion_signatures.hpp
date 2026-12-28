@@ -24,6 +24,7 @@ import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.transform_sender;
+import beman.execution.detail.value_signature;
 import beman.execution.detail.valid_completion_signatures;
 #else
 #include <beman/execution/detail/await_result_type.hpp>
@@ -32,8 +33,12 @@ import beman.execution.detail.valid_completion_signatures;
 #include <beman/execution/detail/env_promise.hpp>
 #include <beman/execution/detail/is_awaitable.hpp>
 #include <beman/execution/detail/is_constant.hpp>
+#include <beman/execution/detail/set_error.hpp>
+#include <beman/execution/detail/set_stopped.hpp>
+#include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/transform_sender.hpp>
 #include <beman/execution/detail/valid_completion_signatures.hpp>
+#include <beman/execution/detail/value_signature.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -98,15 +103,9 @@ consteval auto get_completion_signatures() -> ::beman::execution::detail::valid_
         using result_type =
             ::beman::execution::detail::await_result_type<new_sender_type,
                                                           ::beman::execution::detail::env_promise<Env>...>;
-        if constexpr (::std::same_as<void, result_type>) {
-            return ::beman::execution::completion_signatures<::beman::execution::set_value_t(),
-                                                             ::beman::execution::set_error_t(::std::exception_ptr),
-                                                             ::beman::execution::set_stopped_t()>{};
-        } else {
-            return ::beman::execution::completion_signatures<::beman::execution::set_value_t(result_type),
-                                                             ::beman::execution::set_error_t(::std::exception_ptr),
-                                                             ::beman::execution::set_stopped_t()>{};
-        }
+        return ::beman::execution::completion_signatures<::beman::execution::detail::set_value_sig_t<result_type>,
+                                                         ::beman::execution::set_error_t(::std::exception_ptr),
+                                                         ::beman::execution::set_stopped_t()>{};
     } else if constexpr (sizeof...(Env) == 0)
         return (BEMAN_EXECUTION_THROW(::beman::execution::detail::dependent_sender_error<Sender>()),
                 ::beman::execution::completion_signatures<>{});

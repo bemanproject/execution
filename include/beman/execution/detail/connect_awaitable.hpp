@@ -47,7 +47,7 @@ namespace beman::execution::detail {
  */
 template <typename Awaiter, typename Receiver>
 using awaiter_completion_signatures = ::beman::execution::completion_signatures<
-    ::beman::execution::detail::value_signature_t<::beman::execution::detail::await_result_type<
+    ::beman::execution::detail::set_value_sig_t<::beman::execution::detail::await_result_type<
         Awaiter,
         ::beman::execution::detail::connect_awaitable_promise<Receiver>>>,
     ::beman::execution::set_error_t(::std::exception_ptr),
