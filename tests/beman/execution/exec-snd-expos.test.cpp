@@ -32,6 +32,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/make_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/operation_state.hpp>
+#include <beman/execution/detail/overload_set.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/query_with_default.hpp>
 #include <beman/execution/detail/sched_env.hpp>
@@ -1281,6 +1282,24 @@ auto test_value_signature() -> void {
     static_assert(std::same_as<test_detail::set_value_sig_t<void>, test_detail::value_signature_t<void>>);
     static_assert(std::same_as<test_detail::set_value_sig_t<int>, test_detail::value_signature_t<int>>);
 }
+
+auto test_overload_set() -> void {
+    static_assert(requires { test_detail::overload_set{}; });
+
+    static_assert(requires { test_detail::overload_set([]() {}); });
+    static_assert(requires { test_detail::overload_set{[]() {}}(); });
+
+    static_assert(requires { test_detail::overload_set([]() {}, [](int) {}); });
+    static_assert(requires { test_detail::overload_set{[]() {}, [](int) {}}; });
+    static_assert(requires { test_detail::overload_set{[]() {}, [](int) {}}(); });
+
+    static_assert(requires { test_detail::overload_set([](auto) {}, [](int) {}); });
+    static_assert(requires { test_detail::overload_set([](auto) {}, [](int) {})(0); });
+    static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0); });
+    static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0l); });
+    static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0l) == 1);
+    static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0) == 2);
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1312,4 +1331,5 @@ TEST(exec_snd_expos) {
     test_data_type();
     test_child_type();
     test_value_signature();
+    test_overload_set();
 }

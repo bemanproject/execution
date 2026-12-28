@@ -1535,6 +1535,23 @@ Determines if objects of type <code>T</code> are movable, non-array values:
 </details>
 
 <details>
+<summary><code><i>overload-set</i>&lt;<i>Fun</i>...&gt;</code></summary>
+<a id='overload-set'></a>
+
+The class template <code><i>overload-set</i>&lt;<i>Fun</i>...&gt;</code> turns a set of function objects <code><i>Fun</i>...</code> into a function object whose overload set is made up of the function objects. Only class types are supported: neither function pointers nor member function pointers are supported.
+
+<details>
+<summary>Example</summary>
+
+```c++
+assert(1 == std::invoke(overload-set{[](auto){ return 1; }, [](int){ return 2; }}, 0l));
+assert(2 == std::invoke(overload-set{[](auto){ return 1; }, [](int){ return 2; }}, 0));
+```
+</details>
+
+</details>
+
+<details>
 <summary><code>struct <i>product-type</i>&lt;T...&gt;</code></summary>
 <a id='product-type'></a>
 The type <code><i>product-type</i>&lt;T...&gt;</code> is a <code>tuple</code>-like type.

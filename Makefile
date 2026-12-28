@@ -45,6 +45,10 @@ EXAMPLE   = beman.execution.examples.stop_token
 
 ################################################
 ifeq (${hostSystemName},Darwin)
+  #-dk: this works for me:
+  # cmake -B build/simple-gcc --preset gcc-release -DCMAKE_OSX_SYSROOT=$(xcrun --show-sdk-path)
+  # cmake --build build/simple-gcc
+
   # export LLVM_PREFIX:=$(shell brew --prefix llvm)
   # export LLVM_DIR:=$(shell realpath ${LLVM_PREFIX})
   # export PATH:=${LLVM_DIR}/bin:${PATH}
