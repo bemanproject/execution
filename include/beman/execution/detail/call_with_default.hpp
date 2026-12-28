@@ -18,8 +18,7 @@ template <typename Fn, typename Default, typename... Args>
 consteval auto call_with_default_noexcept() -> bool {
     if constexpr (requires(Fn&& fn, Args&&... args) { ::std::forward<Fn>(fn)(::std::forward<Args>(args)...); }) {
         return noexcept(::std::declval<Fn>()(::std::declval<Args>()...));
-    }
-    else {
+    } else {
         return noexcept(static_cast<Default>(::std::declval<Default>()));
     }
 }
