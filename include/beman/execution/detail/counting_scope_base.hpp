@@ -45,7 +45,7 @@ class beman::execution::detail::counting_scope_base : ::beman::execution::detail
         virtual auto complete_inline() noexcept -> void = 0;
         node*        next{};
     };
-    auto start_node(node*) -> void;
+    auto start_node(node*) noexcept -> void;
 
   protected:
     class assoc_t {
@@ -131,6 +131,7 @@ inline beman::execution::detail::counting_scope_base::~counting_scope_base() {
 }
 
 inline auto beman::execution::detail::counting_scope_base::close() noexcept -> void {
+    ::std::lock_guard kerberos(this->mutex);
     switch (this->state) {
     default:
         break;
@@ -183,7 +184,7 @@ inline auto beman::execution::detail::counting_scope_base::disassociate() noexce
     }
 }
 
-inline auto beman::execution::detail::counting_scope_base::start_node(node* n) -> void {
+inline auto beman::execution::detail::counting_scope_base::start_node(node* n) noexcept -> void {
     ::std::unique_lock guard(this->mutex);
     if (this->count == 0u) {
         this->state = state_t::joined;

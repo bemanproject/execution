@@ -18,7 +18,7 @@ import std;
 #include <variant>
 #endif
 #ifdef BEMAN_HAS_MODULES
-import beman.execution.detail.allocator_aware_move;
+import beman.execution.detail.allocator_aware_forward;
 import beman.execution.detail.child_type;
 import beman.execution.detail.basic_sender;
 import beman.execution.detail.call_result_t;
@@ -62,7 +62,7 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.start;
 import beman.execution.detail.type_list;
 #else
-#include <beman/execution/detail/allocator_aware_move.hpp>
+#include <beman/execution/detail/allocator_aware_forward.hpp>
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/connect.hpp>
@@ -316,7 +316,7 @@ struct let_t {
 
         static constexpr auto get_state{
             []<typename Sender, typename Receiver>(Sender&& sender, Receiver&& receiver) noexcept(
-                noexcept(::beman::execution::detail::allocator_aware_move(
+                noexcept(::beman::execution::detail::allocator_aware_forward(
                     ::std::declval<::beman::execution::detail::child_type<Sender>>, receiver))) {
                 auto& fun{sender.template get<1>()};
                 auto& child{sender.template get<2>()};
@@ -343,7 +343,7 @@ struct let_t {
                     args_t                 args;
                     ops_t                  ops2;
                 };
-                return state_t{beman::execution::detail::allocator_aware_move(
+                return state_t{beman::execution::detail::allocator_aware_forward(
                                    ::beman::execution::detail::forward_like<Sender>(fun), receiver),
                                ::beman::execution::detail::let_t<Completion>::let_env(
                                    child, ::beman::execution::get_env(receiver)),

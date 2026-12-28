@@ -1,8 +1,6 @@
 # Resources Related to `beman::execution`
 <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
 
-<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-
 This page has links to some resources related to this repository:
 
 * Lucian Radu Teodorescu's [Overload](https://accu.org/journals/nonmembers/overload_issue_members/) article [Senders/Receivers: An Introduction](https://accu.org/journals/overload/32/184/teodorescu/).

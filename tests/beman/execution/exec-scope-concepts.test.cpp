@@ -81,11 +81,11 @@ struct token {
     }
 };
 
-struct test_assocation_default {};
-struct test_assocation_non_default {
-    test_assocation_non_default(int) {}
+struct test_association_default {};
+struct test_association_non_default {
+    test_association_non_default(int) {}
 };
-template <bool Ctor, bool Assign, bool Conversion, bool Try, typename AssociateBase = test_assocation_default>
+template <bool Ctor, bool Assign, bool Conversion, bool Try, typename AssociateBase = test_association_default>
 struct test_association : AssociateBase {
     test_association()                                                           = default;
     test_association(test_association&&) noexcept(Ctor)                          = default;
@@ -99,7 +99,7 @@ auto test_scope_association() -> void {
     static_assert(not test_std::scope_association<association<false>>);
     static_assert(test_std::scope_association<test_association<true, true, true, true>>);
     static_assert(
-        not test_std::scope_association<test_association<true, true, true, true, test_assocation_non_default>>);
+        not test_std::scope_association<test_association<true, true, true, true, test_association_non_default>>);
     static_assert(not test_std::scope_association<test_association<false, true, true, true>>);
     static_assert(not test_std::scope_association<test_association<true, false, true, true>>);
     static_assert(not test_std::scope_association<test_association<true, true, false, true>>);
