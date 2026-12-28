@@ -97,7 +97,7 @@ Each section containing subelements reflects the state of the "worst" element.
 ### ✅✅✅ [exec.opstate.start](https://wg21.link/exec.opstate.start) `execution::start`: [`start.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/start.hpp)
 ## 🔴🔴🔴 [exec.snd](https://wg21.link/exec.snd) Senders
 ### ❎❎❎ [exec.snd.general](https://wg21.link/exec.snd.general) General
-### 🔴🔴🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
+### ✅🔴🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
 
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV</i>(env)</code>: [`fwd_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV-T</i>(Env)</code>: [`fwd_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
@@ -130,7 +130,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [exec.snd.expos p50](https://wg21.link/exec.snd.expos#50) <code><i>overload-set</i>&lt;Funs...&gt;</code>: [`overload_set.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/overload_set.hpp)
 - ✅✅✅ [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>: [`not_a_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_sender.hpp)
 - ✅✅✅ [exec.snd.expos p52](https://wg21.link/exec.snd.expos#52) <code><i>not-a-scheduler</i></code>: [`not_a_scheduler.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_scheduler.hpp)
-- 🔴🔴🔴 [exec.snd.expos p53](https://wg21.link/exec.snd.expos#53) <code><i>decay-copyable-result-datums</i></code>
+- ✅✅✅ [exec.snd.expos p53](https://wg21.link/exec.snd.expos#53) <code><i>decay-copyable-result-datums</i></code>: [`decay_copyable_result_datums.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/decay_copyable_result_datums.hpp)
 - ✅🔴🔴 [exec.snd.expos p54](https://wg21.link/exec.snd.expos#54) <code><i>allocator-aware-forward(obj, env)</i></code>
 - ✅✅✅ [exec.snd.expos p56](https://wg21.link/exec.snd.expos#56) <code><i>call-with-default(fn, value, args...)</i></code>: [`call_with_default.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/call_with_default.hpp)
 - ✅✅🔴 [exec.snd.expos p59](https://wg21.link/exec.snd.expos#59) <code><i>inline-attrs</i>&lt;T&gt;</code>: [`inline_attrs.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inline_attrs.hpp)

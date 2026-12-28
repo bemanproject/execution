@@ -24,6 +24,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/connect_all.hpp>
 #include <beman/execution/detail/connect_all_result.hpp>
 #include <beman/execution/detail/data_type.hpp>
+#include <beman/execution/detail/decay_copyable_result_datums.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/dependent_sender_error.hpp>
 #include <beman/execution/detail/env_type.hpp>
@@ -1331,6 +1332,44 @@ auto test_call_with_default() -> void {
     static_assert(noexcept(test_detail::call_with_default([](bool v) { return v; }, 42, true)) == false);
     static_assert(noexcept(test_detail::call_with_default([](bool v) noexcept { return v; }, 42, true)) == true);
 }
+
+template <typename... Sigs>
+concept test_decay_copyable = requires {
+    typename std::integral_constant<
+        bool,
+        (test_detail::decay_copyable_result_datums(test_std::completion_signatures<Sigs...>{}), true)>;
+};
+
+auto test_decay_copyable_result_datums() -> void {
+    static_assert(test_decay_copyable<>);
+    static_assert(test_decay_copyable<test_std::set_value_t()>);
+    static_assert(test_decay_copyable<test_std::set_value_t(int)>);
+    static_assert(test_decay_copyable<test_std::set_value_t(int, int)>);
+    static_assert(test_decay_copyable<test_std::set_error_t(int)>);
+    static_assert(test_decay_copyable<test_std::set_stopped_t()>);
+
+    static_assert(test_decay_copyable<test_std::set_value_t(const std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(const std::unique_ptr<int>&)>);
+
+    static_assert(test_decay_copyable<test_std::set_error_t(const std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_error_t(std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_error_t(std::unique_ptr<int>&&)>);
+    static_assert(!test_decay_copyable<test_std::set_error_t(std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_error_t(const std::unique_ptr<int>&)>);
+
+    static_assert(!test_decay_copyable<test_std::set_value_t(int, std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&, int)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(int, std::unique_ptr<int>&, int)>);
+
+    static_assert(!test_decay_copyable<test_std::set_value_t(), test_std::set_value_t(std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&), test_std::set_value_t()>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(),
+                                       test_std::set_value_t(std::unique_ptr<int>&),
+                                       test_std::set_value_t()>);
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1366,4 +1405,5 @@ TEST(exec_snd_expos) {
     test_not_a_sender();
     test_not_a_scheduler();
     test_call_with_default();
+    test_decay_copyable_result_datums();
 }

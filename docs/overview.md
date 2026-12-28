@@ -1461,6 +1461,13 @@ if it has one of these three forms:
 </details>
 
 <details>
+<summary><code><i>decay-copyable-result-datums</i>(<a href="#completion_signatures"><i>completion-signatures</i></a>)</code></summary>
+<a id="decay-copyable-result-datums"></a>
+
+The function <code><i>decay-copyable-result-datums</i>(<a href="#completion_signatures"><i>completion-signatures</i></a>)</code> takes a specialization of <a href="#completion_signatures"><code>completion_signatures</code></a> as argument and throws an exception (making the function invocation a non-`constexpr` one) if any of these argument type <code>T</code> of any signatures isn't constructible from <code>T</code> to <code>decay_t&lt;T&gt;</code>, i.e., an lvalue would need to be copied but can't be copied.
+</details>
+
+<details>
 <summary><code>concept <i>decays-to</i>&lt;From, To&gt;</code></summary>
 <a id='decays-to'></a>
 Determines if <code>To</code> is the result of decaying the type <code>From</code>:
