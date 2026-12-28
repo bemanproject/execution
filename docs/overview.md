@@ -1,8 +1,5 @@
 # std::execution Overview
-
-<!--
-SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
--->
+<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
 
 This page provides an overview of the components in `std::execution`. The documentation on this page doesn’t represent all details of the specification. However, it should capture enough details to be a suitable resource to determine how the various components are used.
 
@@ -184,6 +181,7 @@ static_assert(not std::execution::receiver_of<example_receiver,
 <details>
 <summary><code>scheduler&lt;<i>Scheduler</i>&gt;</code></summary>
 <a id='scheduler'></a>
+
 Schedulers are used to specify the execution context where the asynchronous work is to be executed. A scheduler is a lightweight handle providing a <code><a href='#schedule'>schedule</a></code> operation yielding a <code><a href='#sender'>sender</a></code> with a value <a href='#completion-signals'>completion signal</a> without parameters. The completion is on the respective execution context.
 
 Requirements for <code>_Scheduler_</code>:
@@ -198,6 +196,59 @@ Requirements for <code>_Scheduler_</code>:
 - <code>std::equality_comparable&lt;_Scheduler_&gt;</code>
 - <code>std::copy_constructible&lt;_Scheduler_&gt;</code>
 - <code>std::execution::get_forward_progress_guarantee(<i>scheduler</i>) -&gt; std::execution::forward_progress_guarantee</code>
+</details>
+
+<details>
+<summary><code>scope_association&lt;<i>Assoc</i>&gt;</code></summary>
+<a id='scope_association'></a>
+
+The concept <code>scope_association&lt;<i>Assoc</i>&gt;</code> determines if
+<code><i>Assoc</i></code> supports the operations necessary to be used as a
+scope association. The syntactic requirements on <code><i>Assoc</i></code>
+(checked by the concept) are:
+
+- The type <code><i>Assoc</i></code> has to be default initializable.
+- The type <code><i>Assoc</i></code> has to be `nothrow` move constructible.
+- The type <code><i>Assoc</i></code> has to be `nothrow` move assignable.
+- The type <code><i>Assoc</i></code> has to be movable.
+- Objects of the type <code><i>Assoc</i></code> have `nothrow` conversion to `bool`.
+- `const` objects of the type <code><i>Assoc</i></code> have a member `try_associate()` returning an object of type <code><i>Assoc</i></code>.
+
+In addition to the syntactic requirements, a scope association has some
+semantic requirements which won't be checked by the concept. In the below let
+<code><i>a</i></code> be a non-`const` object of type <code><i>Assoc</i></code> and let <code><i>ca</i></code> be a `const` object of type <code><i>Assoc</i></code>:
+
+- An object of type <code><i>Assoc</i></code> is _engaged_ if it owns an association with a scope.
+- <code>static_cast&lt;bool&gt;(<i>ca</i>)</code> is <code>true</code> if and only if <code><i>ca</i></code> is engaged.
+- A default constructed object is not engaged, i.e., <code>static_cast&lt;bool&gt;(<i>Assoc</i>()) == false</code>.
+- No two objects of type <code><i>Assoc</i></code> own the same association.
+- Destroying an engaged object releases the association.
+- Move construction transfers the association to the newly constructed object, i.e., the original object is disengaged after the move construction.
+- Move assignment to an object <code><i>a</i></code> releases the association of <code><i>a</i></code> and transfers the association from the source to <code><i>a</i></code>, i.e., the original object is disengaged after the move assignment.
+- If <code><i>ca</i></code> is engaged, <code><i>ca</i>.try_associate()</code> can return an object owning a new association with the same scope <code><i>ca</i></code> is associated with. Whether a new association can be created depends on the scope's state.
+- If <code><i>ca</i></code> is not engaged, <code><i>ca</i>.try_associate()</code> returns a non-engaged object.
+
+</details>
+
+<details>
+<summary><code>scope_token&lt;<i>Token</i>&gt;</code></summary>
+<a id='scope_token'></a>
+
+The concept <code>scope_token&lt;<i>Token</i>&gt;</code> tests if <code><i>Token</i></code> is
+a _scope token_. Each scope token is associated with an _associated scope_ and it can be used
+to create associations between senders and the associated scope. Let <code><i>ct</i></code> be
+a <code>const</code> object of type <code><i>Token</i></code>:
+
+- The type <code><i>Token</i></code> has to be <code>copyable</code>.
+- Using <code><i>ct</i>.try_associate()</code> creates a <a href="#scope_association">scope association</a>.
+- Using <code><i>ct</i>.wrap(<i>sndr</i>)</code> creates a new sender.
+
+The following semantic requirements for a scope token are not checked by the concept:
+
+- No exceptions are thrown from copy or move construction or copy or move assignment.
+- If the result of <code><i>ct</i>.try_associate()</code> is engaged, it is a new association with the scope associated with <code><i>ct</i></code>. Whether the operation returns an engaged object depends on the state of the scope associated with <code><i>ct</i></code>.
+- If <code><i>sndr</i></code> is a <a href='#sender'><code>sender</code></a>, then the result of <code><i>ct</i>.wrap(<i>sndr</i>)</code> is a <a href='#sender'><code>sender</code></a> with the same completion signatures as <code><i>sndr</i></code> for all environments <code><i>E</i></code> for which <code><a href='#sender_in'>sender_in</a>&lt;decltype((<i>sndr</i>)), <i>E</i>&gt;</code> is <code>true</code>.
+
 </details>
 
 <details>
@@ -879,8 +930,17 @@ is to allow schedulers to customize how to transition off the execution context.
 </details>
 
 <details>
+<summary><code>spawn(<i>sndr</i>, <i>token</i>) -&gt; void</code></summary>
+<a id='spawn'></a>
+
+TODO
+</details>
+
+<details>
 <summary><code>spawn_future(<i>sndr</i>, <i>token</i>) -&gt; <i>sender</i></code></summary>
 <a id='spawn_future'></a>
+
+TODO
 </details>
 
 <details>
@@ -895,11 +955,15 @@ where the scheduler's sender completes.
 <details>
 <summary><code>stopped_as_error(<i>sndr</i>)</code></summary>
 <a id='stopped_as_error'></a>
+
+TODO
 </details>
 
 <details>
 <summary><code>stopped_as_optional(<i>sndr</i>)</code></summary>
 <a id='stopped_as_optional'></a>
+
+TODO
 </details>
 
 <details>
@@ -981,11 +1045,6 @@ Note that `write_env` affects the sender passed as first argument or, when using
 <details>
 <summary><code>sync_wait_with_variant(<i>sender</i>) -&gt; std::optional&lt;std::variant&lt;std::tuple&lt;T...&gt;...&gt;&gt;</code></summary>
 <a id='sync_wait_with_variant'></a>
-</details>
-
-<details>
-<summary><code>spawn(<i>sndr</i>, <i>token</i>) -&gt; void</code></summary>
-<a id='spawn'></a>
 </details>
 
 ## Schedulers
@@ -1140,6 +1199,61 @@ The only guaranteed property is <a href="#get_stop_token"><code>get_stop_token_t
 </details>
 
 - `task_scheduler`
+
+## Scopes
+
+<details>
+<summary><code>simple_counting_scope</code></summary>
+<a id="simple_counting_scope"></a>
+
+A <code>simple_counting_scope</code> maintains a count of <a
+href="#scope_association">associations</a>.  There are a few operations
+involving a <code>simple_counting_scope</code>:
+
+<ol>
+<li>It can be default constructed. It can't be copied, moved, or assigned.</li>
+<li>It can be destroyed in an appropriate state (essentially, the scope was never used or <code>join()</code> has completed; see below). Destroying a <code>simple_counting_scope</code> when inappropriate results in <code>std::terminate()</code> being invoked.</li>
+<li>The member <code>get_token()</code> yields a <a href="#scope_token"><code>scope_token</code></a> which can be used to associate objects with the scope, e.g., using the <a href="#spawn"><code>spawn</code></a> algorithm.</li>
+<li>Invoking the member <code>close()</code> causes any further attempt to create a new association for the <code>simple_counting_scope</code> to fail.</li>
+<li>The member <code>join()</code> yields a <a href="#sender"><code>sender</code></a> which, when <a href="#start"><code>start</code>ed</a>, completes when the <code>simple_counting_scope</code> doesn't have any more associations. <a href="#start"><code>start</code>ing</a> such a sender does not <code>close</code> a scope although once it completes, i.e., when there are no associations anymore (which may be immediate), the scope won't accept any new associations.</li>
+</ol>
+
+Once there was any association used with a scope <code>s</code>, it can only be destroyed once a <a href="#sender"><code>sender</code></a> returned from <code>s.join()</code> was <a href="#connect"><code>connect</code>ed</a> to a <a href="#receiver"><code>receiver</code></a>, the resulting <a href="#operation_state"><code>operation_state</code></a> was <a href="#start"><code>start</code>ed</a>, and the operation completed: this signal indicates that <code>s</code> doesn't hold any further association.
+
+Note that associations will also fail if there are already <code>simple_counting_scope::max_associations</code> outstanding associations, i.e., there are three conditions for new associations being unavailable for a <code>simple_counting_scope s</code>:
+
+<ol>
+<li><code>s.close()</code> was invoked.</li>
+<li>The result of <code>s.join()</code> was <a href="#start"><code>start</code>ed</a> and the operation completed.</li>
+<li><code>s</code> currently manages <code>s.max_associations</code> associations.</li>
+</ol>
+
+Using any of the operations <code>get_token</code>, <code>join</code>, <a href="#start"><code>start</code>ing</a> the corresponding <a href="#sender"><code>sender</code></a>, <code>close</code>, and associating/disassociating objects on a <code>simple_counting_scope</code> object does not introduce a data race, i.e., these operations behave as atomic operations. The <a href="#sender"><code>sender</code></a> returned from <code>join()</code> either completes immediately when <a href="#start"><code>start</code>ed</a> or it completes on the <a href="#scheduler"><code>scheduler</code></a> obtained by applying <a href="#get_start_scheduler"><code>get_start_scheduler</code></a> to the <a href="#receiver"><code>receiver</code></a>'s environment (unless the scheduling operation fails, in which case it completes with that error or a stopped signal).
+
+</details>
+
+<details>
+<summary><code>counting_scope</code></summary>
+<a id="counting_scope"></a>
+
+A <code>counting_scope</code> behaves like a <a href="#simple_counting_scope"><code>simple_counting_scope</code></a> except that it adds stop support, e.g., for shutdown:
+
+<ul>
+<li>Its <a href="#scope_token">scope token</a> (returned from <code>get_token()</code>) provides a <code>wrap(<i>sndr</i>)</code> member function which adds an environment providing a <a href="#get_stop_token"><code>get_stop_token</code></a> query yielding a <a href="#stoppable_token"><code>stoppable_token</code></a> combining the <a href="#stoppable_token">stop tokens</a> from the <a href="#receiver"><code>receiver</code></a>'s environment and the scope (a <a href="#simple_counting_scope"><code>simple_counting_scope</code></a>'s <a href="#scope_token">scope token</a> <code>wrap</code> member returns its argument unchanged).</li>
+<li>The member <code>request_stop()</code> causes a stop request on the <a href="#stoppable_token">stop token</a> provided by the scope. Note that <code>request_stop()</code> does not <code>close()</code> the scope and the stop request is permanent. <code>request_stop()</code> doesn't introduce a data race.</li>
+</ul>
+
+A reasonable use of the member functions on a <code>counting_scope s</code> could be:
+
+<ol>
+<li>Start relevant work using, e.g., <code><a href="#spawn">spawn</a>(<i><a href="#sender">sndr</a></i>, s.get_token())</code>.</li>
+<li>Once relevant work was <a href="#spawn"><code>spawn</code>ed</a> a <a href="#sender"><code>sender</code></a> returned from <code>s.join()</code> is <a href="#start"><code>start</code>ed</a>. If there is no associated work, <a href="#start"><code>start</code>ing</a> the <code>join <a href="#sender">sender</a></code> immediately moves <code>s</code> into a state not allowing any further associations.</li>
+<li>The shutdown sequence is started using <code>s.close()</code> to avoid new work getting associated with <code>s</code>.</li>
+<li><code>s.request_stop()</code> is invoked to cancel outstanding work.</li>
+<li>The completion of the <code>join <a href="#sender">sender</a></code> is awaited before <code>s</code> can be destroyed.</li>
+</ol>
+
+</details>
 
 ## Helpers
 

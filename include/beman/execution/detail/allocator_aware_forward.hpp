@@ -1,8 +1,8 @@
-// include/beman/execution/detail/allocator_aware_move.hpp          -*-C++-*-
+// include/beman/execution/detail/allocator_aware_forward.hpp       -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#ifndef INCLUDED_BEMAN_EXECUTION_DETAIL_ALLOCATOR_AWARE_MOVE
-#define INCLUDED_BEMAN_EXECUTION_DETAIL_ALLOCATOR_AWARE_MOVE
+#ifndef INCLUDED_BEMAN_EXECUTION_DETAIL_ALLOCATOR_AWARE_FORWARD
+#define INCLUDED_BEMAN_EXECUTION_DETAIL_ALLOCATOR_AWARE_FORWARD
 
 #include <beman/execution/detail/common.hpp>
 #ifdef BEMAN_HAS_IMPORT_STD
@@ -58,13 +58,13 @@ auto make_with_allocator(const Alloc& alloc, T&& obj) noexcept(
  * initializes an object from the result. Otherwise a new object is created using the allocator.
  */
 template <typename T, typename Context>
-auto allocator_aware_move(T&& obj, Context&&) noexcept -> T&& {
+auto allocator_aware_forward(T&& obj, Context&&) noexcept -> T&& {
     return ::std::forward<T>(obj);
 }
 
 template <typename T, typename Context>
     requires ::std::invocable<::beman::execution::get_allocator_t, ::beman::execution::env_of_t<Context>>
-auto allocator_aware_move(T&& obj, Context&& context) noexcept(
+auto allocator_aware_forward(T&& obj, Context&& context) noexcept(
     noexcept(::beman::execution::detail::make_with_allocator(
         ::beman::execution::get_allocator(::beman::execution::get_env(context)), ::std::forward<T>(obj))))
     -> ::std::remove_cvref_t<T> {
@@ -75,4 +75,4 @@ auto allocator_aware_move(T&& obj, Context&& context) noexcept(
 
 // ----------------------------------------------------------------------------
 
-#endif // INCLUDED_BEMAN_EXECUTION_DETAIL_ALLOCATOR_AWARE_MOVE
+#endif // INCLUDED_BEMAN_EXECUTION_DETAIL_ALLOCATOR_AWARE_FORWARD

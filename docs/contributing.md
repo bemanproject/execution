@@ -1,5 +1,4 @@
 # Contributing to `beman::execution`
-
 <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
 
 We welcome all constructive contributions! You will have something you

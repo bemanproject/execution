@@ -32,7 +32,7 @@ target_sources(
             BASE_DIRS ${PROJECT_SOURCE_DIR}/include
             FILES
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/affine.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/allocator_aware_move.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/allocator_aware_forward.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/almost_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/apply_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/as_awaitable.hpp
@@ -285,7 +285,7 @@ if(BEMAN_USE_MODULES)
                     execution.cppm
                     execution-detail.cppm
                     affine.cppm
-                    allocator_aware_move.cppm
+                    allocator_aware_forward.cppm
                     almost_scheduler.cppm
                     apply_sender.cppm
                     as_awaitable.cppm

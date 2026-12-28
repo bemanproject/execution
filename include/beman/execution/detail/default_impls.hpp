@@ -11,7 +11,7 @@ import std;
 #include <utility>
 #endif
 #ifdef BEMAN_HAS_MODULES
-import beman.execution.detail.allocator_aware_move;
+import beman.execution.detail.allocator_aware_forward;
 import beman.execution.detail.callable;
 import beman.execution.detail.env;
 import beman.execution.detail.forward_like;
@@ -22,7 +22,7 @@ import beman.execution.detail.product_type;
 import beman.execution.detail.sender_decompose;
 import beman.execution.detail.start;
 #else
-#include <beman/execution/detail/allocator_aware_move.hpp>
+#include <beman/execution/detail/allocator_aware_forward.hpp>
 #include <beman/execution/detail/callable.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
@@ -77,12 +77,12 @@ struct default_impls {
         // reference is accounted for by basic_state.
         template <typename Sender, typename Receiver>
         auto operator()(Sender&& sender, Receiver& receiver) const
-            noexcept(noexcept(::beman::execution::detail::allocator_aware_move(
+            noexcept(noexcept(::beman::execution::detail::allocator_aware_forward(
                 ::beman::execution::detail::forward_like<Sender>(get_data(::std::declval<Sender>())), receiver)))
                 -> decltype(auto) {
             auto&& data{get_data(::std::forward<Sender>(sender))};
 
-            return ::beman::execution::detail::allocator_aware_move(
+            return ::beman::execution::detail::allocator_aware_forward(
                 ::beman::execution::detail::forward_like<Sender>(data), receiver);
         }
     };
