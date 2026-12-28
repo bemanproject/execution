@@ -62,6 +62,7 @@ export import beman.execution.detail.meta.transform;
 export import beman.execution.detail.meta.unique;
 export import beman.execution.detail.movable_value;
 export import beman.execution.detail.non_assignable;
+export import beman.execution.detail.not_a_sender;
 export import beman.execution.detail.nothrow_callable;
 export import beman.execution.detail.nothrow_connectable;
 export import beman.execution.detail.notify;

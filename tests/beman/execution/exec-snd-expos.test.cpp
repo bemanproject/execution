@@ -24,6 +24,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/connect_all_result.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
+#include <beman/execution/detail/dependent_sender_error.hpp>
 #include <beman/execution/detail/env_type.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/impls_for.hpp>
@@ -31,6 +32,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/make_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
+#include <beman/execution/detail/not_a_sender.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/overload_set.hpp>
 #include <beman/execution/detail/product_type.hpp>
@@ -38,6 +40,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/sched_env.hpp>
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/sender.hpp>
+#include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/state_type.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
@@ -1300,6 +1303,13 @@ auto test_overload_set() -> void {
     static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0l) == 1);
     static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0) == 2);
 }
+
+auto test_not_a_sender() -> void {
+    static_assert(0 < sizeof(beman::execution::detail::not_a_sender));
+    static_assert(test_std::sender<beman::execution::detail::not_a_sender>);
+    static_assert(!test_std::sender_in<beman::execution::detail::not_a_sender, test_std::env<>>);
+    //-dk:TODO requires C++26 static_assert(!test_std::dependent_sender<beman::execution::detail::not_a_sender>);
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1332,4 +1342,5 @@ TEST(exec_snd_expos) {
     test_child_type();
     test_value_signature();
     test_overload_set();
+    test_not_a_sender();
 }

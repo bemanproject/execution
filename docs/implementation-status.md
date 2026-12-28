@@ -50,6 +50,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [<code><i>queryable</i>&lt;Q&gt;</code>](https://wg21.link/exec.queryable.concept#1): [`queryable.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp)
 - ✅✅✅ [<code><i>single-sender-value_type</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/exec.queryable.concept#1): [`single_sender_value_type.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender_value_type.hpp)
 - ✅✅✅ [<code><i>single-sender</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/exec.queryable.concept#1): [`single_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender.hpp)
+- ✅✅✅ [<code>dependent_sender_error</code>](https://wg21.link/execution.sym): [`dependent_sender_error.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender_error.hpp)
 
 ## ✅✅✅ [exec.queries](https://wg21.link/exec.queries) Queries
 ### ✅✅✅ [exec.queries.expos](https://wg21.link/exec.queries.expos) Query utilities
@@ -127,7 +128,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅🔴 [exec.snd.expos p35](https://wg21.link/exec.snd.expos#35) <code><i>default-impls</i></code>: [`default_impls.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp) 🚨 verify <code><i>check-types</i></code> and <code><i>impls-for</i></code> members
 - ✅✅🔴 [exec.snd.expos p43](https://wg21.link/exec.snd.expos#43) <code><i>basic-sender</i>&lt;Tag, Data, Child...&gt;</code>: [`basic_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp)
 - ✅✅✅ [exec.snd.expos p50](https://wg21.link/exec.snd.expos#50) <code><i>overload-set</i>&lt;Funs...&gt;</code>: [`overload_set.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/overload_set.hpp)
-- 🔴🔴🔴 [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>
+- ✅✅✅ [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>: [`not_a_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_sender.hpp)
 - 🔴🔴🔴 [exec.snd.expos p52](https://wg21.link/exec.snd.expos#52) <code><i>not-a-scheduler</i></code>
 - 🔴🔴🔴 [exec.snd.expos p53](https://wg21.link/exec.snd.expos#53) <code><i>decay-copyable-result-datums</i></code>
 - ✅🔴🔴 [exec.snd.expos p54](https://wg21.link/exec.snd.expos#54) <code><i>allocator-aware-forward(obj, env)</i></code>

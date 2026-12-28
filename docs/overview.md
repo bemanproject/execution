@@ -1292,6 +1292,13 @@ It has two exposition-only member templates:
 - `default_domain`
 
 <details>
+<summary><code>dependent_sender_error</code></summary>
+<a id="dependent_sender_error"></a>
+
+The class <code>dependent_sender_error</code> is derived from <code>std::exception</code> without any further additions.
+</details>
+
+<details>
 <summary><code>env&lt;Ev...&gt;</code></summary>
 <a id='env'></a>
 The expression <code>env(<i>ev</i>...)</code> creates an environment by combining the environments
@@ -1532,6 +1539,22 @@ If <code>same_as&lt;F1, R1(A1...)&gt;</code> and <code>same_as&lt;F2, R2(A2...)&
 <a id='movable-value'></a>
 Determines if objects of type <code>T</code> are movable, non-array values:
 <code>move_constructible&lt;decay_t&lt;T&gt;&gt; &amp;&amp; constructible_from&lt;decay_t&lt;T&gt;, T&gt; &amp;&amp; (!is_array_v&lt;remove_reference_t&lt;T&gt;&gt;)</code>
+</details>
+
+<details>
+<summar><code><i>not-a-scheduler</i></code></summary>
+<a id="not-a-scheduler"></a>
+
+TODO
+</details>
+
+<details>
+<summary><code><i>not-a-sender</i></code></summary>
+<a id="not-a-sender"></a>
+
+The class <code><i>not-a-sender</i></code> is a <a href="#sender"><code>sender</code></a> but with its always throwing <a href="#get_completion_signatures"><code>get_completion_signatures</code></a> it isn't a <a href="#sender_in"><code>sender_in</code></a>. It is used to the result
+of <a href="#schedule"><code>schedule</code></a> operation of <a href="#not-a-scheduler"><code><i>not-a-scheduler</i></code></a>.
+
 </details>
 
 <details>

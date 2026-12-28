@@ -69,11 +69,16 @@ consteval auto checked_complsigs() {
                           ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>()
                       } -> ::beman::execution::detail::valid_completion_signatures;
                   }) {
-        if constexpr (::beman::execution::detail::is_constant<
-                          ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>()>) {
+        if constexpr (requires {
+                          typename ::std::integral_constant<
+                              bool,
+                              (::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>(), true)>;
+                      }) {
             return ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>();
         } else {
-            return (BEMAN_EXECUTION_THROW(Exception()), ::beman::execution::completion_signatures<>{});
+            return (::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>(),
+                    BEMAN_EXECUTION_THROW(Exception()),
+                    ::beman::execution::completion_signatures<>{});
         }
     } else {
         return (BEMAN_EXECUTION_THROW(Exception()), ::beman::execution::completion_signatures<>{});
