@@ -160,6 +160,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/new_object.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/non_assignable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nostopstate.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/not_a_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/not_a_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nothrow_callable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nothrow_connectable.hpp
@@ -416,6 +417,7 @@ if(BEMAN_USE_MODULES)
                     notify.cppm
                     non_assignable.cppm
                     nostopstate.cppm
+                    not_a_scheduler.cppm
                     not_a_sender.cppm
                     nothrow_callable.cppm
                     nothrow_connectable.cppm

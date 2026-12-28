@@ -100,3 +100,12 @@ helper the spec calls `allocator-aware-forward`.)
 
 Doing that check properly requires C++26 but the library currently also compiles
 for earlier revisions.
+
+## `not_a_scheduler` is a `scheduler`
+
+The specification seems to hint at <code><i>not-a-scheduler</i></code> match the
+<code>scheduler</code> concept but still not being a scheduler because its sender
+isn't a usable scheduler. However, it doesn't actually list the relevant members: it
+is lacking an equality operator and a `get_forward_progress_guarantee` query. This
+implementations version has both of these and, thus, `scheduler<not_a_scheduler>` is
+`true`.

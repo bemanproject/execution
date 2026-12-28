@@ -17,6 +17,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/basic_receiver.hpp>
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/basic_state.hpp>
+#include <beman/execution/detail/call_with_default.hpp>
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_tag.hpp>
@@ -33,6 +34,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/make_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/not_a_sender.hpp>
+#include <beman/execution/detail/not_a_scheduler.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/overload_set.hpp>
 #include <beman/execution/detail/product_type.hpp>
@@ -1310,6 +1312,25 @@ auto test_not_a_sender() -> void {
     static_assert(!test_std::sender_in<beman::execution::detail::not_a_sender, test_std::env<>>);
     //-dk:TODO requires C++26 static_assert(!test_std::dependent_sender<beman::execution::detail::not_a_sender>);
 }
+
+auto test_not_a_scheduler() -> void {
+    static_assert(0 < sizeof(beman::execution::detail::not_a_scheduler));
+    static_assert(test_std::scheduler<beman::execution::detail::not_a_scheduler>);
+}
+
+auto test_call_with_default() -> void {
+    static_assert(requires { test_detail::call_with_default([]() { return true; }, 42); });
+    static_assert(std::same_as<decltype(test_detail::call_with_default([]() { return true; }, 42)), bool>);
+    static_assert(std::same_as<decltype(test_detail::call_with_default([](bool v) { return v; }, 42)), int>);
+    ASSERT(test_detail::call_with_default([](bool v) { return v; }, 42) == 42);
+    static_assert(std::same_as<decltype(test_detail::call_with_default([](bool v) { return v; }, 42), true), bool>);
+    ASSERT(test_detail::call_with_default([](bool v) { return v; }, 42, true) == true);
+    ASSERT(test_detail::call_with_default([](bool v) { return v; }, 42, false) == false);
+
+    static_assert(noexcept(test_detail::call_with_default([](bool v) { return v; }, 42)) == true);
+    static_assert(noexcept(test_detail::call_with_default([](bool v) { return v; }, 42, true)) == false);
+    static_assert(noexcept(test_detail::call_with_default([](bool v) noexcept { return v; }, 42, true)) == true);
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1343,4 +1364,6 @@ TEST(exec_snd_expos) {
     test_value_signature();
     test_overload_set();
     test_not_a_sender();
+    test_not_a_scheduler();
+    test_call_with_default();
 }

@@ -36,6 +36,8 @@ import beman.execution.detail.get_stop_token;
 import beman.execution.detail.infallible_scheduler;
 import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.new_object;
+import beman.execution.detail.not_a_scheduler;
+import beman.execution.detail.not_a_sender;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.psched_bulk_sender;
 import beman.execution.detail.parallel_scheduler_replacement;
@@ -78,6 +80,8 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/infallible_scheduler.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/new_object.hpp>
+#include <beman/execution/detail/not_a_scheduler.hpp>
+#include <beman/execution/detail/not_a_sender.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/psched_bulk_sender.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
@@ -345,33 +349,33 @@ class task_scheduler {
     using scheduler_concept = ::beman::execution::scheduler_tag;
     class sender;
     struct domain {
-        struct not_a_scheduler {};
         template <typename Sndr>
             requires ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t> ||
                      ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_unchunked_t>
         static auto transform_sender(::beman::execution::set_value_t, Sndr&& sndr, const auto& env) {
             auto&& [_, data, child]  = ::std::forward<Sndr>(sndr);
-            auto [policy, shape, fn] = ::beman::execution::detail::forward_like<Sndr>(data);
             auto sch                 = ::beman::execution::detail::call_with_default(
                 ::beman::execution::get_completion_scheduler<::beman::execution::set_value_t>,
-                not_a_scheduler{},
+                ::beman::execution::detail::not_a_scheduler{},
                 ::beman::execution::get_env(child),
                 ::beman::execution::detail::fwd_env(env));
 
-            static_assert(::std::same_as<decltype(sch), task_scheduler>,
-                          "the completion scheduler of `sndr` shall be a `task_scheduler`.");
-
-            using policy_type = ::std::remove_cvref_t<decltype(policy)>;
-            static constexpr bool is_chunked =
-                ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>;
-            static constexpr bool is_parallel_policy =
-                ::std::same_as<policy_type, ::beman::execution::parallel_policy> ||
-                ::std::same_as<policy_type, ::beman::execution::parallel_unsequenced_policy>;
-            return ::beman::execution::detail::make_psched_bulk_sender<is_chunked, is_parallel_policy>(
-                sch.backend_,
-                ::std::move(shape),
-                ::std::move(fn),
-                ::beman::execution::detail::forward_like<Sndr>(child));
+            if constexpr (::std::same_as<decltype(sch), task_scheduler>) {
+                auto [policy, shape, fn] = ::beman::execution::detail::forward_like<Sndr>(data);
+                using policy_type        = ::std::remove_cvref_t<decltype(policy)>;
+                static constexpr bool is_chunked =
+                    ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>;
+                static constexpr bool is_parallel_policy =
+                    ::std::same_as<policy_type, ::beman::execution::parallel_policy> ||
+                    ::std::same_as<policy_type, ::beman::execution::parallel_unsequenced_policy>;
+                return ::beman::execution::detail::make_psched_bulk_sender<is_chunked, is_parallel_policy>(
+                    sch.backend_,
+                    ::std::move(shape),
+                    ::std::move(fn),
+                    ::beman::execution::detail::forward_like<Sndr>(child));
+            } else {
+                return ::beman::execution::detail::not_a_sender{};
+            }
         }
     };
 

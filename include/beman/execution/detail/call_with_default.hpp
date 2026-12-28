@@ -14,17 +14,23 @@ import std;
 // ----------------------------------------------------------------------------
 
 namespace beman::execution::detail {
-template <typename Tag, typename DefaultValue, typename Env, typename... Args>
-    requires requires(const Tag& tag, const Env& env, Args&&... args) { tag(env, ::std::forward<Args>(args)...); }
-constexpr auto call_with_default(Tag, DefaultValue&&, const Env& env, Args&&... args) noexcept(
-    noexcept(Tag()(env, ::std::forward<Args>(args)...))) -> decltype(auto) {
-    return Tag()(env, ::std::forward<Args>(args)...);
+template <typename Fn, typename Default, typename... Args>
+consteval auto call_with_default_noexcept() -> bool {
+    if constexpr (requires(Fn&& fn, Args&&... args) { ::std::forward<Fn>(fn)(::std::forward<Args>(args)...); }) {
+        return noexcept(::std::declval<Fn>()(::std::declval<Args>()...));
+    }
+    else {
+        return noexcept(static_cast<Default>(::std::declval<Default>()));
+    }
 }
 
-template <typename Tag, typename DefaultValue, typename Env, typename... Args>
-constexpr auto call_with_default(Tag, DefaultValue&& value, const Env&, const Args&...) noexcept(
-    noexcept(static_cast<DefaultValue>(std::forward<DefaultValue>(value)))) -> decltype(auto) {
-    return static_cast<DefaultValue>(std::forward<DefaultValue>(value));
+template <typename Fn, typename Default, typename... Args>
+constexpr auto call_with_default(Fn&& fn, Default&& value, Args&&... args) noexcept(
+    ::beman::execution::detail::call_with_default_noexcept<Fn, Default, Args...>()) -> decltype(auto) {
+    if constexpr (requires { ::std::forward<Fn>(fn)(::std::forward<Args>(args)...); })
+        return ::std::forward<Fn>(fn)(::std::forward<Args>(args)...);
+    else
+        return static_cast<Default>(::std::forward<Default>(value));
 }
 } // namespace beman::execution::detail
 

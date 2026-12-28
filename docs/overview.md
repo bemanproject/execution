@@ -1405,6 +1405,20 @@ and if <code>Promise</code> supports a suitable <code>unhandled_stopped()</code>
 </details>
 
 <details>
+<summary><code><i>call-with-default</i>(<i>fn</i>, <i>def</i>, <i>args...</i>)</code></summary>
+<a id="call-with-default"></a>
+
+The function <code><i>call-with-default</i>(<i>fn</i>, <i>def</i>, <i>args...</i>)</code> returns
+
+<ol>
+<li>the result of <code><i>fn</i>(<i>args...</i>)</code> if this expression is valid,</li>
+<li>the result of <code><i>def</i> otherwise</li>
+</ol>
+
+The <code>noexcept</code> of the function call is what <code>noexcept(<i>result-expr</i>)</code> yields.
+</details>
+
+<details>
 <summary><code>concept <i>class-type</i>&lt;T&gt;</code></summary>
 <a id='class-type'></a>
 Determines if the type <code>T</code> is a decayed class type:
@@ -1547,6 +1561,13 @@ Determines if objects of type <code>T</code> are movable, non-array values:
 
 TODO
 </details>
+
+<details>
+<summary><code><i>not-a-scheduler</i></code></summary>
+<a id="not-a-scheduler"></a>
+
+The class <code><i>not-a-scheduler</i></code> is a <a href="#scheduler"><code>scheduler</code></a> without being usable as a scheduler due to the <a href="#scheduler"><code>schedule</code></a> operation returing a <a href="#not-a-sedner"><code><i>not-a-sender</i></code></a>. This class is used by sender senders to deal with specific errors.
+</detail>
 
 <details>
 <summary><code><i>not-a-sender</i></code></summary>
