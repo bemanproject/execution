@@ -259,7 +259,7 @@ struct bulk_algo_t {
                         !::std::invocable< //::std::remove_cvref_t<::beman::execution::detail::child_type<data_t>>&,
                             ::std::remove_cvref_t<::beman::execution::detail::data_type<data_t>>,
                             Ts&...>) {
-                        //-dk:TODO BEMAN_EXECUTION_THROW(bulk_exception{});
+                        //-dk:TODO fix bulk::check_types BEMAN_EXECUTION_THROW(bulk_exception{});
                     }
                 };
                 auto cs =

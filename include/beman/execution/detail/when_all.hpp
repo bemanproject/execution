@@ -20,11 +20,13 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.basic_sender;
+import beman.execution.detail.child_type;
 import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.common_domain;
 import beman.execution.detail.compl_domain;
+import beman.execution.detail.decay_copyable_result_datums;
 import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.decayed_type_list;
 import beman.execution.detail.default_domain;
@@ -38,9 +40,11 @@ import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_completion_domain;
+import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_domain;
 import beman.execution.detail.get_stop_token;
 import beman.execution.detail.impls_for;
+import beman.execution.detail.indices_for;
 import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.is_decay_copyable_sigs;
 import beman.execution.detail.join_env;
@@ -69,11 +73,13 @@ import beman.execution.detail.type_list;
 import beman.execution.detail.value_types_of_t;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/compl_domain.hpp>
 #include <beman/execution/detail/common_domain.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
+#include <beman/execution/detail/decay_copyable_result_datums.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/decayed_type_list.hpp>
 #include <beman/execution/detail/default_domain.hpp>
@@ -86,10 +92,12 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_domain.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
 #include <beman/execution/detail/impls_for.hpp>
+#include <beman/execution/detail/indices_for.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/is_decay_copyable_sigs.hpp>
 #include <beman/execution/detail/join_env.hpp>
@@ -462,6 +470,22 @@ struct when_all_t {
             }
         };
         static constexpr auto complete{complete_impl{}};
+
+        struct when_all_exception : ::std::exception {};
+
+        template <typename Sender, typename... Env>
+        static consteval auto check_types() -> void {
+            auto fn{[]<typename Child>() {
+                auto cs = ::beman::execution::get_completion_signatures<Child, when_all_env<Env>...>();
+                if constexpr (2 <= cs.count_of(::beman::execution::set_value)) {
+                    BEMAN_EXECUTION_THROW(when_all_exception{});
+                }
+                ::beman::execution::detail::decay_copyable_result_datums(cs);
+            }};
+            [fn]<::std::size_t... I>(::std::index_sequence<I...>) {
+                (fn.template operator()<::beman::execution::detail::child_type<Sender, I>>(), ...);
+            }(::beman::execution::detail::indices_for<Sender>{});
+        }
     };
 };
 
