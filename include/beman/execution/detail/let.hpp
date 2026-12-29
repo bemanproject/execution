@@ -424,12 +424,10 @@ struct let_t {
             auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender>,
                                                                     ::beman::execution::detail::fwd_env_t<Env>...>();
             auto fn = []<class... Ts>(Completion (*)(Ts...)) {
-                constexpr bool is_valid_let_sender{};
-                if constexpr (!((::std::constructible_from<::std::decay_t<Ts>, Ts> && ...) &&
-                                    ::std::invocable<let_fn, ::std::decay_t<Ts>&...> &&
-                                    ::beman::execution::sender<
-                                        ::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>> &&
-                                    sizeof...(Env) == 0 ||
+                if constexpr (!(((::std::constructible_from<::std::decay_t<Ts>, Ts> && ...) &&
+                                 ::std::invocable<let_fn, ::std::decay_t<Ts>&...> &&
+                                 ::beman::execution::sender<::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>> &&
+                                 sizeof...(Env) == 0) ||
                                 ::beman::execution::sender_in<
                                     ::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>,
                                     decltype(::beman::execution::detail::join_env(
