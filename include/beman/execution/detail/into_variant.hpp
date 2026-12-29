@@ -23,12 +23,14 @@ import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.dependent_sender;
 import beman.execution.detail.dependent_sender_error;
+import beman.execution.detail.decay_copyable_result_datums;
 import beman.execution.detail.env;
 import beman.execution.detail.env_of_t;
 import beman.execution.detail.error_types_of_t;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.gather_signatures;
+import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
@@ -52,6 +54,7 @@ import beman.execution.detail.variant_or_empty;
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/default_impls.hpp>
+#include <beman/execution/detail/decay_copyable_result_datums.hpp>
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/dependent_sender_error.hpp>
 #include <beman/execution/detail/env.hpp>
@@ -60,6 +63,7 @@ import beman.execution.detail.variant_or_empty;
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/gather_signatures.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
@@ -208,6 +212,13 @@ struct into_variant_t : ::beman::execution::sender_adaptor_closure<into_variant_
             }
         };
         static constexpr auto complete{complete_impl{}};
+
+        template <typename Sndr, typename... Env>
+        static consteval auto check_types() -> void {
+            auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sndr>,
+                                                                    ::beman::execution::detail::fwd_env_t<Env>...>();
+            ::beman::execution::detail::decay_copyable_result_datums(cs);
+        }
     };
 };
 
