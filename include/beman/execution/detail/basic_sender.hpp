@@ -19,6 +19,7 @@ import beman.execution.detail.connect_all;
 import beman.execution.detail.decays_to;
 import beman.execution.detail.dependent_sender;
 import beman.execution.detail.env;
+import beman.execution.detail.first_of;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.product_type;
@@ -33,6 +34,7 @@ import beman.execution.detail.sender_decompose;
 #include <beman/execution/detail/decays_to.hpp>
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/env.hpp>
+#include <beman/execution/detail/first_of.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/product_type.hpp>
@@ -116,17 +118,12 @@ struct basic_sender : ::beman::execution::detail::product_type<Tag, Data, Child.
         return {::std::forward<Self>(self), ::std::move(receiver)};
     }
 #endif
-    template <typename T, typename...>
-    struct first_of {
-        using type = T;
-    };
-
     template <::beman::execution::detail::decays_to<basic_sender> Self, typename... Env>
         requires((sizeof...(Env) == 1) || (... && !::beman::execution::dependent_sender<Child>)) &&
                 requires { Tag::template get_completion_signatures<Self, Env...>(); }
     static consteval auto
     get_completion_signatures() noexcept(noexcept(Tag::template get_completion_signatures<Self, Env...>())) {
-        using E = typename first_of<Env..., ::beman::execution::env<>>::type;
+        using E = ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>;
         ::beman::execution::detail::get_impls_for<Tag>::template check_types<Self, E>();
         return Tag::template get_completion_signatures<Self, Env...>();
     }

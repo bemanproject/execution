@@ -33,6 +33,7 @@ export import beman.execution.detail.default_impls;
 export import beman.execution.detail.enable_sender;
 export import beman.execution.detail.env_promise;
 export import beman.execution.detail.env_type;
+export import beman.execution.detail.first_of;
 export import beman.execution.detail.forward_like;
 export import beman.execution.detail.fwd_env;
 export import beman.execution.detail.gather_signatures;

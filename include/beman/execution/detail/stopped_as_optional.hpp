@@ -19,6 +19,7 @@ import std;
 import beman.execution.detail.child_type;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.env;
+import beman.execution.detail.first_of;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.just;
@@ -39,6 +40,7 @@ import beman.execution.detail.then;
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
+#include <beman/execution/detail/first_of.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/just.hpp>
@@ -87,6 +89,22 @@ struct stopped_as_optional_t : ::beman::execution::sender_adaptor_closure<stoppe
                     redirect_completion<::beman::execution::set_stopped_t, ::beman::execution::set_value_t, false>,
                 value_construction_exception>(child);
         };
+        struct stopped_as_optional_exception : ::std::exception {};
+
+        template <typename Sender, typename... Env>
+        static consteval auto check_types() -> void {
+            ::beman::execution::detail::default_impls::check_types<Sender, Env...>();
+            using env_t = ::beman::execution::detail::first_of_t<::beman::execution::detail::fwd_env_t<Env>...,
+                                                                 ::beman::execution::env<>>;
+            if constexpr (!requires {
+                              requires(!::std::same_as<void,
+                                                       ::beman::execution::detail::single_sender_value_type<
+                                                           ::beman::execution::detail::child_type<Sender>,
+                                                           env_t>>);
+                          }) {
+                BEMAN_EXECUTION_THROW(stopped_as_optional_exception{});
+            }
+        }
     };
 
     template <::beman::execution::detail::sender_for<stopped_as_optional_t> Sndr, typename Env>
