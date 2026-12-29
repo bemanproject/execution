@@ -200,7 +200,7 @@ if(BEMAN_EXECUTION_INSTALL_CONFIG_FILE_PACKAGE AND NOT CMAKE_SKIP_INSTALL_RULES)
     add_test(
         NAME find-package-test
         COMMAND
-            ${CMAKE_CTEST_COMMAND} # --verbose
+            ${CMAKE_CTEST_COMMAND} #
             --output-on-failure -C $<CONFIG> #
             --build-and-test "${CMAKE_SOURCE_DIR}/examples"
             "${CMAKE_CURRENT_BINARY_DIR}/find-package-test" #
@@ -217,6 +217,8 @@ if(BEMAN_EXECUTION_INSTALL_CONFIG_FILE_PACKAGE AND NOT CMAKE_SKIP_INSTALL_RULES)
             "-D CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}"
             "-D CMAKE_CXX_STANDARD_REQUIRED=${CMAKE_CXX_STANDARD_REQUIRED}"
             "-D CMAKE_PREFIX_PATH=${CMAKE_BINARY_DIR}/stagedir"
-            "-D CMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
+            "-D CMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}" #
+            --test-command ${CMAKE_CTEST_COMMAND} -C $<CONFIG>
+            --output-on-failure --no-tests=error
     )
 endif()
