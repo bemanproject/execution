@@ -22,6 +22,7 @@ import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.env;
 import beman.execution.detail.forward_like;
+import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.make_sender;
@@ -45,6 +46,7 @@ import beman.execution.detail.valid_completion_signatures;
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
+#include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/make_sender.hpp>
@@ -222,6 +224,14 @@ struct associate_t {
             auto operator()(auto& state, auto&&) const noexcept -> void { state.run(); }
         };
         static constexpr auto start{start_impl{}};
+
+        template <typename Sender, typename... Env>
+        static consteval auto check_types() -> void {
+            using associate_data_t = ::std::remove_cvref_t<::beman::execution::detail::data_type<Sender>>;
+            using child_type_t     = associate_data_t::wrap_sender;
+            (void)::beman::execution::get_completion_signatures<child_type_t,
+                                                                ::beman::execution::detail::fwd_env_t<Env>...>();
+        }
     };
 };
 
