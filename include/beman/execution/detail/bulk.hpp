@@ -16,8 +16,10 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.basic_sender;
+import beman.execution.detail.child_type;
 import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_signatures_of_t;
+import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.env;
 import beman.execution.detail.execution_policy;
@@ -28,6 +30,7 @@ import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
 import beman.execution.detail.meta.unique;
 import beman.execution.detail.nested_sender_has_affine;
+import beman.execution.detail.overload_set;
 import beman.execution.detail.product_type;
 import beman.execution.detail.remap_attrs;
 import beman.execution.detail.sender;
@@ -38,8 +41,10 @@ import beman.execution.detail.set_error;
 import beman.execution.detail.set_value;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
+#include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
@@ -50,6 +55,7 @@ import beman.execution.detail.set_value;
 #include <beman/execution/detail/meta_combine.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/nested_sender_has_affine.hpp>
+#include <beman/execution/detail/overload_set.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/remap_attrs.hpp>
 #include <beman/execution/detail/sender.hpp>
@@ -241,6 +247,27 @@ struct bulk_algo_t {
             }
         };
         static constexpr complete_impl complete{};
+
+        struct bulk_exception : ::std::exception {};
+
+        template <typename Sender, typename... Env>
+        static consteval auto check_types() -> void {
+            if constexpr (IsChunked) {
+                auto fn = []<typename... Ts>(::beman::execution::set_value_t (*)(Ts...)) {
+                    using data_t = ::beman::execution::detail::data_type<Sender>;
+                    if constexpr (
+                        !::std::invocable< //::std::remove_cvref_t<::beman::execution::detail::child_type<data_t>>&,
+                            ::std::remove_cvref_t<::beman::execution::detail::data_type<data_t>>,
+                            Ts&...>) {
+                        //-dk:TODO BEMAN_EXECUTION_THROW(bulk_exception{});
+                    }
+                };
+                auto cs =
+                    ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender>,
+                                                                  ::beman::execution::detail::fwd_env_t<Env>...>();
+                cs.for_each(::beman::execution::detail::overload_set(fn, [](auto) {}));
+            }
+        }
     };
 };
 
