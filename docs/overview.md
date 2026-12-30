@@ -316,9 +316,10 @@ The concept <code>sender_in&lt;<i>Sender, Env</i>&gt;</code> tests whether <code
 </details>
 
 <details>
-<summary><code><i>sender-to</i>&lt;<i>Sender, Receiver</i>&gt;</code></summary>
+<summary><code><i>sender_to</i>&lt;<i>Sender, Receiver</i>&gt;</code></summary>
+<a id="sender_to"></a>
 
-The concept <code><i>sender-to</i>&lt;<i>Sender, Receiver</i>&gt;</code> tests if <code><a href='#sender_in'>std::execution::sender_in</a>&lt;_Sender_, <a href='#env_of_t'>std::execution::env_of_t</a>&lt;_Receiver_&gt;&gt;</code> is true, and if <code>_Receiver_</code> can receive all <a href='#completion-signals'>completion signals</a> which can be sent by <code>_Sender_</code>, and if <code>_Sender_</code> can be <code><a href='#connect'>connect</a></code>ed to <code>_Receiver_</code>.
+The concept <code><i>sender_to</i>&lt;<i>Sender, Receiver</i>&gt;</code> tests if <code><a href='#sender_in'>std::execution::sender_in</a>&lt;_Sender_, <a href='#env_of_t'>std::execution::env_of_t</a>&lt;_Receiver_&gt;&gt;</code> is true, and if <code>_Receiver_</code> can receive all <a href='#completion-signals'>completion signals</a> which can be sent by <code>_Sender_</code>, and if <code>_Sender_</code> can be <code><a href='#connect'>connect</a></code>ed to <code>_Receiver_</code>.
 
 To determine if <code>_Receiver_</code> can receive all <a href='#completion-signals'>completion signals</a> from <code>_Sender_</code> it checks that for each <code>_Signature_</code> in <code><a href='#get_completion_signatures'>std::execution::get_completion_signatures</a>&lt;_Sender_, <a href='#env_of_t'>std::execution::env_of_t</a>&lt;_Receiver_&gt;&gt;()</code> the test <code><a href='#receiver_of'>std::execution::receiver_of</a>&lt;_Receiver_, <a href='#completion_signatures'>completion_signatures</a>&lt;_Signature_&gt;&gt;</code> yields true. To determine if <code>_Sender_</code> can be <code><a href='#connect'>connect</a></code>ed to <code>_Receiver_</code> the concept checks if <code><a href='#connect'>connect</a>(std::declval&lt;_Sender_&gt;(), std::declval&lt;_Receiver_&gt;())</code> is a valid expression.
 </details>
@@ -1461,6 +1462,13 @@ if it has one of these three forms:
 </details>
 
 <details>
+<summary><code><i>connect-awaitable-promise</i></code></summary>
+<a id="connect-awaitable-promise"></a>
+
+The class <code><i>connect-awaitable-promise</i></code> is a promise type intended to be used for a task type (<a href="#operation-state-task"><i>operation-state-task</i></a>) which is synthesized for awaiters which are <code><a href="#connect">connect</a></code>ed to a receiver.
+</details>
+
+<details>
 <summary><code><i>decay-copyable-result-datums</i>(<a href="#completion_signatures"><i>completion-signatures</i></a>)</code></summary>
 <a id="decay-copyable-result-datums"></a>
 
@@ -1587,6 +1595,13 @@ of <a href="#schedule"><code>schedule</code></a> operation of <a href="#not-a-sc
 </details>
 
 <details>
+<summary><code><i>operation-state-task</i></code></summary>
+<a id="operation-state-task"></a>
+
+The class <code><i>operation-state-task</i></code> provide a <a href="#sender">sender</a> interfrace to an awaitaible: this type gets created to <code>co_await</code> an awaiter, using the type (<a href="#connect-awaitable-promise"><i>connect-awaitable-promise</i></a>) as its promise type.
+</details>
+
+<details>
 <summary><code><i>overload-set</i>&lt;<i>Fun</i>...&gt;</code></summary>
 <a id='overload-set'></a>
 
@@ -1675,6 +1690,13 @@ The type <code><i>scope-state-type</i></code> is used to represent the state a c
 <summary><code><i>sender-awaitable</i>&lt;Sndr, Promise&gt;</code></summary>
 <a id='sender-awaitable'></a>
 The specialization <code><i>sender-awaitable</i>&lt;Sndr, Promise&gt;</code> is an awaiter implemented by getting the result of the <code>Sndr</code> completion.
+</details>
+
+<details>
+<summary><code>concept <i>sender-for</i>&lt;<i>Sndr</i>, <i>Tag</i>&gt;</code></summary>
+<a id='sender-for'></a>
+
+The <code>concept <i>sender-for</i>&lt;<i>Sndr</i>, <i>Tag</i>&gt;</code> if <code><i>Sndr</i></code> uses the tag <code><i>Tag</i></code> (via <code><a href="#tag_of">tag_of&lt;</a><i>Sndr</i>&gt;</code>).
 </details>
 
 <details>

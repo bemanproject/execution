@@ -11,6 +11,7 @@ list(
     dis-task_scheduler-allocation.test
     dis-counting_scope-allocation.test
     exec-affine.test
+    exec-as-awaitable.test
     exec-associate.test
     exec-awaitable.test
     exec-bulk.test

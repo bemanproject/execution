@@ -124,3 +124,20 @@ when `single-sender-value-type` is `void` or ill-formed.
 
 - `basic-sender` always passes a single `E` to `check-types` instead of forwarding the pack
 - likewise `read_env`'s single-Env `check-types` should use a pack.
+
+## `stopped_as_optional` and `stopped_as_error` are dependent with a non-dependent child
+
+[exec.adapt.general] p3.5 says an adaptor whose children are all non-dependent is itself
+non-dependent. In the library, `dependent_sender<decltype(stopped_as_error(just(1), 0))>`
+and `dependent_sender<decltype(stopped_as_optional(just(1)))>` are both `true`:
+`get_completion_signatures<Sndr>()` without an environment throws
+`dependent_sender_error`, because both algorithms only provide their completion
+signatures via `transform_sender`, which needs an environment.
+
+The spec has the same shape (both are `make-sender(...)` plus a `transform_sender` that
+is only applied when an environment is given). Without an environment the spec's
+`basic-sender` derives the signatures from the untransformed sender, whose
+`default-impls::complete` just forwards the child's completions, so the result isn't
+dependent but its signatures are those of the child, not of the adaptor. LWG candidate:
+either these adaptors are dependent by design (and p3.5 needs an exception), or they
+need completion signatures that don't rely on `transform_sender`.

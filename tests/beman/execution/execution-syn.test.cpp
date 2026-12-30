@@ -24,6 +24,7 @@ import beman.execution.detail;
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_await_completion_adaptor.hpp>
 #include <beman/execution/detail/indeterminate_domain.hpp>
+#include <beman/execution/detail/class_type.hpp>
 #include <beman/execution/detail/sender_adaptor.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/decays_to.hpp>
@@ -515,6 +516,18 @@ auto test_dependent_sender_error() -> void {
     test_std::dependent_sender_error{};
     static_assert(std::is_base_of_v<std::exception, test_std::dependent_sender_error>);
 }
+
+auto test_class_type() -> void {
+    struct foo {};
+    union bar {};
+    enum e {};
+
+    static_assert(test_detail::class_type<foo>);
+    static_assert(!test_detail::class_type<const foo>);
+    static_assert(!test_detail::class_type<foo[]>);
+    static_assert(!test_detail::class_type<bar>);
+    static_assert(!test_detail::class_type<e>);
+}
 } // namespace
 
 TEST(execution_syn) {
@@ -535,4 +548,5 @@ TEST(execution_syn) {
     test_exec_env();
     test_execution_policies();
     test_dependent_sender_error();
+    test_class_type();
 }
