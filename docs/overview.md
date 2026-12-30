@@ -1670,6 +1670,29 @@ The specialization <code><i>sender-awaitable</i>&lt;Sndr, Promise&gt;</code> is 
 </details>
 
 <details>
+<summary><code>concept <i>sender-in-of-impl</i>&lt;<i>Sndr</i>, <i>Completion</i>, <i>E</i>...&gt;</code></summary>
+<a id='sender-in-of-impl'></a>
+
+The <code>concept <i>sender-in-of-impl</i>&lt;<i>Sndr</i>, <i>Completion</i>, <i>E</i>...&gt;</code> tests whether <code><a href="#sender_in">sender_in</a>&lt;<i>Sndr</i>, <i>E</i>...&gt;</code> is <code>true</code> and <code><i>Sndr</i></code>'s only <a href="#set_value"><code>set_value_t</code></a> completion signature has the signature <code><i>Completion</i></code> when using the environment <code><i>E</i>...</code>.
+</details>
+
+<details>
+<summary><code>concept <i>sender-in-of</i>&lt;<i>Sndr</i>, <i>E</i>, <i>V</i>...&gt;</code></summary>
+<a id='sender-in-of'></a>
+
+The <code>concept <i>sender-in-of</i>&lt;<i>Sndr</i>, <i>E</i>, <i>V</i>...&gt;</code> tests whether <code><a href="#sender_in">sender_in</a>&lt;<i>Sndr</i>, <i>E</i>&gt;</code> is <code>true</code> and <code><i>Sndr</i></code>'s only <a href="#set_value"><code>set_value_t</code></a> completion signature has the signature <a href="#set_value"><code>set_value_t(<i>V</i>...)</code></a> when using the environment <code><i>E</i></code>.
+
+</details>
+
+<details>
+<summary><code>concept <i>sender-of</i>&lt;<i>Sndr</i>, <i>V</i>...&gt;</code></summary>
+<a id='sender-of'></a>
+
+The <code>concept <i>sender-of</i>&lt;<i>Sndr</i>, <i>V</i>...&gt;</code> tests whether <code><a href="#sender_in">sender_in</a>&lt;<i>Sndr</i>&gt;</code> is <code>true</code> and <code><i>Sndr</i></code>'s only <a href="#set_value"><code>set_value_t</code></a> completion signature has the signature <a href="#set_value"><code>set_value_t(<i>V</i>...)</code></a>.
+
+</details>
+
+<details>
 <summary><code>concept <i>simple-allocator</i>&lt;Alloc&gt;</code></summary>
 <a id='simple-allocator'></a>
 

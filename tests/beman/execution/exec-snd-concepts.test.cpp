@@ -13,6 +13,9 @@ import beman.execution;
 import beman.execution.detail;
 #else
 #include <beman/execution.hpp>
+#include <beman/execution/detail/sender_in_of.hpp>
+#include <beman/execution/detail/sender_in_of_impl.hpp>
+#include <beman/execution/detail/sender_of.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -226,6 +229,56 @@ auto test_sender_to() -> void {
     static_assert(not test_std::sender_to<decltype(test_std::just()), int_receiver>);
 }
 
+struct arg_t {};
+
+template <typename... T>
+struct sender_in_of {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename... E>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(T..., E...),
+                                               test_std::set_error_t(arg_t),
+                                               test_std::set_stopped_t()>{};
+    }
+};
+
+struct non_sender_in_of {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(), test_std::set_value_t(int)>{};
+    }
+};
+
+auto test_sender_in_of_impl() -> void {
+    static_assert(test_std::sender_in<sender_in_of<>, arg_t>);
+    static_assert(test_std::sender_in<sender_in_of<>>);
+    static_assert(test_detail::sender_in_of_impl<sender_in_of<>, test_std::set_value_t()>);
+    static_assert(!test_detail::sender_in_of_impl<sender_in_of<>, test_std::set_value_t(), arg_t>);
+    static_assert(test_detail::sender_in_of_impl<sender_in_of<>, test_std::set_value_t(arg_t), arg_t>);
+    static_assert(test_detail::sender_in_of_impl<sender_in_of<int, bool>, test_std::set_value_t(int, bool)>);
+    static_assert(
+        test_detail::sender_in_of_impl<sender_in_of<int, bool>, test_std::set_value_t(int, bool, arg_t), arg_t>);
+
+    static_assert(!test_detail::sender_in_of_impl<non_sender_in_of, test_std::set_value_t()>);
+    static_assert(!test_detail::sender_in_of_impl<non_sender_in_of, test_std::set_value_t(int)>);
+}
+
+auto test_sender_in_of() -> void {
+    static_assert(test_detail::sender_in_of<sender_in_of<>, arg_t, arg_t>);
+    static_assert(test_detail::sender_in_of<sender_in_of<int>, arg_t, int, arg_t>);
+    static_assert(test_detail::sender_in_of<sender_in_of<int, bool>, arg_t, int, bool, arg_t>);
+    static_assert(!test_detail::sender_in_of<non_sender_in_of, arg_t>);
+    static_assert(!test_detail::sender_in_of<non_sender_in_of, arg_t, int>);
+}
+
+auto test_sender_of() -> void {
+    static_assert(test_detail::sender_of<sender_in_of<>>);
+    static_assert(test_detail::sender_of<sender_in_of<int>, int>);
+    static_assert(test_detail::sender_of<sender_in_of<int, bool>, int, bool>);
+    static_assert(!test_detail::sender_of<sender_in_of<int, bool>, bool, int>);
+}
+
 } // namespace
 
 TEST(exec_snd_concepts) {
@@ -237,4 +290,7 @@ TEST(exec_snd_concepts) {
     test_tag_of_t();
     test_sender_for();
     test_sender_to();
+    test_sender_in_of_impl();
+    test_sender_in_of();
+    test_sender_of();
 }
