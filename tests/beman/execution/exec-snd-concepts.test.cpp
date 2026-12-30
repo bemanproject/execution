@@ -13,6 +13,7 @@ import beman.execution;
 import beman.execution.detail;
 #else
 #include <beman/execution.hpp>
+#include <beman/execution/detail/is_constant.hpp>
 #include <beman/execution/detail/is_dependent_sender_helper.hpp>
 #include <beman/execution/detail/sender_in_of.hpp>
 #include <beman/execution/detail/sender_in_of_impl.hpp>
@@ -286,7 +287,7 @@ struct dependent {
     template <typename, typename... E>
     static consteval auto get_completion_signatures() {
         if constexpr (Dependent && 0u == sizeof...(E)) {
-            throw ::beman::execution::dependent_sender_error{};
+            BEMAN_EXECUTION_THROW(::beman::execution::dependent_sender_error{});
         }
         return test_std::completion_signatures<test_std::set_value_t()>{};
     }
@@ -294,11 +295,45 @@ struct dependent {
 
 auto test_is_dependent_sender_helper() -> void {
     static_assert(!::beman::execution::detail::is_dependent_sender_helper<dependent<false>>());
-#if defined(__cpp_constexpr_exceptions) && 202411L <= __cpp_constexpr_exceptions
+#ifdef BEMAN_EXECUTION_HAS_CONSTEXPR_EXCEPTIONS
     static_assert(::beman::execution::detail::is_dependent_sender_helper<dependent<true>>());
 #endif
 }
 
+struct constant_value {
+    static constexpr auto value() -> int { return 17; }
+};
+inline int runtime_global_value{17};
+struct throwing_value {
+    static constexpr auto value() -> int {
+#ifdef __cpp_exceptions
+        throw std::logic_error("not a constant expression");
+#else
+        return runtime_global_value;
+#endif
+    }
+};
+struct runtime_value {
+    static auto value() -> int { return 17; }
+};
+struct no_value {};
+
+template <typename T>
+concept has_constant_value = test_detail::is_constant<T::value()>;
+
+auto test_is_constant() -> void {
+    // any constant expression works, whatever its type or value:
+    static_assert(test_detail::is_constant<0>);
+    static_assert(test_detail::is_constant<false>);
+    static_assert(test_detail::is_constant<'c'>);
+    static_assert(test_detail::is_constant<nullptr>);
+
+    // used inside a concept, it detects whether an expression is a constant expression:
+    static_assert(has_constant_value<constant_value>);
+    static_assert(!has_constant_value<throwing_value>); // throw during constant evaluation
+    static_assert(!has_constant_value<runtime_value>);  // not constexpr
+    static_assert(!has_constant_value<no_value>);       // ill-formed expression
+}
 } // namespace
 
 TEST(exec_snd_concepts) {
@@ -314,4 +349,5 @@ TEST(exec_snd_concepts) {
     test_sender_in_of();
     test_sender_of();
     test_is_dependent_sender_helper();
+    test_is_constant();
 }

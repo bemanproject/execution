@@ -43,6 +43,10 @@
 #define BEMAN_EXECUTION_RETHROW(ep) ::std::terminate()
 #endif
 
+#if defined(__cpp_exceptions) && defined(__cpp_constexpr_exceptions) && 202411L <= __cpp_constexpr_exceptions
+#define BEMAN_EXECUTION_HAS_CONSTEXPR_EXCEPTIONS 1
+#endif
+
 #define BEMAN_EXECUTION_TRY_EVAL(rcvr, expr)                                                    \
     do {                                                                                        \
         BEMAN_EXECUTION_TRY { (expr); }                                                         \
