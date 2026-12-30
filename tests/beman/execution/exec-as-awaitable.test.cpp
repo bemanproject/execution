@@ -38,7 +38,7 @@ struct single_sender {
     };
 
     template <typename R>
-    auto connect(R&& r) -> state<R> {
+    auto connect(R&&) -> state<R> {
         return state<R>{};
     }
 };
