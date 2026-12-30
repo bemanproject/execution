@@ -30,6 +30,8 @@ import beman.execution.detail.when_all;
 // ----------------------------------------------------------------------------
 
 namespace {
+struct arg_t {};
+
 template <typename... C>
 struct multi_sender {
     using sender_concept        = test_std::sender_tag;
@@ -227,7 +229,13 @@ auto test_when_all() -> void {
     test_when_all_available<false>(test_std::just(), test_std::just(), int());
     test_when_all_available<true>(multi_sender<test_std::set_value_t(), test_std::set_stopped_t()>());
     test_when_all_available<true>(multi_sender<test_std::set_value_t(), test_std::set_error_t(int)>());
-    test_when_all_available<false>(multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>());
+    test_when_all_available<true>(multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>());
+    static_assert(test_std::sender_in<decltype(test_std::when_all(
+                      multi_sender<test_std::set_stopped_t(), test_std::set_value_t(int)>{}))>);
+    static_assert(test_std::sender_in<decltype(test_std::when_all(
+                      multi_sender<test_std::set_value_t(), test_std::set_error_t(int)>{}))>);
+    static_assert(!test_std::sender_in<decltype(test_std::when_all(
+                      multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>{}))>);
     test_when_all_available<true>(multi_sender<test_std::set_error_t(int)>());
     test_when_all_available<true>(test_std::just_error(42));
     test_when_all_available<true>(test_std::just_stopped());

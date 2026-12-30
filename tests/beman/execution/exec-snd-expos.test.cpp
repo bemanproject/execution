@@ -1311,7 +1311,9 @@ auto test_not_a_sender() -> void {
     static_assert(0 < sizeof(beman::execution::detail::not_a_sender));
     static_assert(test_std::sender<beman::execution::detail::not_a_sender>);
     static_assert(!test_std::sender_in<beman::execution::detail::not_a_sender, test_std::env<>>);
-    //-dk:TODO requires C++26 static_assert(!test_std::dependent_sender<beman::execution::detail::not_a_sender>);
+#ifdef BEMAN_EXECUTION_HAS_CONSTEXPR_EXCEPTIONS
+    static_assert(!test_std::dependent_sender<beman::execution::detail::not_a_sender>);
+#endif
 }
 
 auto test_not_a_scheduler() -> void {

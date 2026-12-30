@@ -138,6 +138,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_awaiter.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_constant.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_decay_copyable_sigs.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_dependent_sender_helper.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/join_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/just.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/let.hpp
@@ -202,6 +203,9 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_for.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_has_affine.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in_of_impl.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in_of.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_of.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_to.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sends.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sends_stopped.hpp
@@ -395,6 +399,7 @@ if(BEMAN_USE_MODULES)
                     is_awaiter.cppm
                     is_constant.cppm
                     is_decay_copyable_sigs.cppm
+                    is_dependent_sender_helper.cppm
                     is_sender.cppm
                     join_env.cppm
                     just.cppm
@@ -451,6 +456,7 @@ if(BEMAN_USE_MODULES)
                     scheduler.cppm
                     scope_association.cppm
                     scope_token.cppm
+                    sender.cppm
                     sender_adaptor_closure.cppm
                     sender_adaptor.cppm
                     sender_awaitable.cppm
@@ -458,7 +464,9 @@ if(BEMAN_USE_MODULES)
                     sender_for.cppm
                     sender_has_affine.cppm
                     sender_in.cppm
-                    sender.cppm
+                    sender_in_of_impl.cppm
+                    sender_in_of.cppm
+                    sender_of.cppm
                     sender_to.cppm
                     sends.cppm
                     sends_stopped.cppm

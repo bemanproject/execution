@@ -316,9 +316,10 @@ The concept <code>sender_in&lt;<i>Sender, Env</i>&gt;</code> tests whether <code
 </details>
 
 <details>
-<summary><code><i>sender-to</i>&lt;<i>Sender, Receiver</i>&gt;</code></summary>
+<summary><code><i>sender_to</i>&lt;<i>Sender, Receiver</i>&gt;</code></summary>
+<a id="sender_to"></a>
 
-The concept <code><i>sender-to</i>&lt;<i>Sender, Receiver</i>&gt;</code> tests if <code><a href='#sender_in'>std::execution::sender_in</a>&lt;_Sender_, <a href='#env_of_t'>std::execution::env_of_t</a>&lt;_Receiver_&gt;&gt;</code> is true, and if <code>_Receiver_</code> can receive all <a href='#completion-signals'>completion signals</a> which can be sent by <code>_Sender_</code>, and if <code>_Sender_</code> can be <code><a href='#connect'>connect</a></code>ed to <code>_Receiver_</code>.
+The concept <code><i>sender_to</i>&lt;<i>Sender, Receiver</i>&gt;</code> tests if <code><a href='#sender_in'>std::execution::sender_in</a>&lt;_Sender_, <a href='#env_of_t'>std::execution::env_of_t</a>&lt;_Receiver_&gt;&gt;</code> is true, and if <code>_Receiver_</code> can receive all <a href='#completion-signals'>completion signals</a> which can be sent by <code>_Sender_</code>, and if <code>_Sender_</code> can be <code><a href='#connect'>connect</a></code>ed to <code>_Receiver_</code>.
 
 To determine if <code>_Receiver_</code> can receive all <a href='#completion-signals'>completion signals</a> from <code>_Sender_</code> it checks that for each <code>_Signature_</code> in <code><a href='#get_completion_signatures'>std::execution::get_completion_signatures</a>&lt;_Sender_, <a href='#env_of_t'>std::execution::env_of_t</a>&lt;_Receiver_&gt;&gt;()</code> the test <code><a href='#receiver_of'>std::execution::receiver_of</a>&lt;_Receiver_, <a href='#completion_signatures'>completion_signatures</a>&lt;_Signature_&gt;&gt;</code> yields true. To determine if <code>_Sender_</code> can be <code><a href='#connect'>connect</a></code>ed to <code>_Receiver_</code> the concept checks if <code><a href='#connect'>connect</a>(std::declval&lt;_Sender_&gt;(), std::declval&lt;_Receiver_&gt;())</code> is a valid expression.
 </details>
@@ -1461,6 +1462,13 @@ if it has one of these three forms:
 </details>
 
 <details>
+<summary><code><i>connect-awaitable-promise</i></code></summary>
+<a id="connect-awaitable-promise"></a>
+
+The class <code><i>connect-awaitable-promise</i></code> is a promise type intended to be used for a task type (<a href="#operation-state-task"><i>operation-state-task</i></a>) which is synthesized for awaiters which are <code><a href="#connect">connect</a></code>ed to a receiver.
+</details>
+
+<details>
 <summary><code><i>decay-copyable-result-datums</i>(<a href="#completion_signatures"><i>completion-signatures</i></a>)</code></summary>
 <a id="decay-copyable-result-datums"></a>
 
@@ -1521,6 +1529,14 @@ Determines if <code><i>Sched</i></code> is a scheduler (i.e., <code>scheduler&lt
 </details>
 
 <details>
+<summary><code><i>is-dependent-sender-helper</i>&lt;<i>Sender</i>&gt;</code></summary>
+<a id='is-dependent-sender-helper'></a>
+
+The <code>consteval</code> function template <code><i>is-dependent-sender-helper</i>&lt;<i>Sender</i>&gt;</code> turns a potentially throwing call to <code><a href="#get_completion_signatures">get_completion_signatures</a>&lt;<i>Sender</i>&gt;()</code> into a Boolean constant: if this invocation throws, it returns <code>false</code> otherwise it returns <code>true</code>.
+
+</details>
+
+<details>
 <summary><code><i>JOIN-ENV</i>(ev1, ev2)</code></summary>
 <a id='JOIN-ENV'></a>
 The expression <code><i>JOIN-ENV</i>(ev1, ev2)</code> yields a queryable object <code>env</code> such that for a query <code>qry</code> and a pack of arguments <code>a...</code> the result of the expression <code>env.query(qry, a...)</code> is
@@ -1566,13 +1582,6 @@ Determines if objects of type <code>T</code> are movable, non-array values:
 <summary><code><i>not-a-scheduler</i></code></summary>
 <a id="not-a-scheduler"></a>
 
-TODO
-</details>
-
-<details>
-<summary><code><i>not-a-scheduler</i></code></summary>
-<a id="not-a-scheduler"></a>
-
 The class <code><i>not-a-scheduler</i></code> is a <a href="#scheduler"><code>scheduler</code></a> without being usable as a scheduler due to the <a href="#scheduler"><code>schedule</code></a> operation returning a <a href="#not-a-sedner"><code><i>not-a-sender</i></code></a>. This class is used by sender senders to deal with specific errors.
 </detail>
 
@@ -1583,6 +1592,13 @@ The class <code><i>not-a-scheduler</i></code> is a <a href="#scheduler"><code>sc
 The class <code><i>not-a-sender</i></code> is a <a href="#sender"><code>sender</code></a> but with its always throwing <a href="#get_completion_signatures"><code>get_completion_signatures</code></a> it isn't a <a href="#sender_in"><code>sender_in</code></a>. It is used to the result
 of <a href="#schedule"><code>schedule</code></a> operation of <a href="#not-a-scheduler"><code><i>not-a-scheduler</i></code></a>.
 
+</details>
+
+<details>
+<summary><code><i>operation-state-task</i></code></summary>
+<a id="operation-state-task"></a>
+
+The class <code><i>operation-state-task</i></code> provide a <a href="#sender">sender</a> interfrace to an awaitaible: this type gets created to <code>co_await</code> an awaiter, using the type (<a href="#connect-awaitable-promise"><i>connect-awaitable-promise</i></a>) as its promise type.
 </details>
 
 <details>
@@ -1677,6 +1693,36 @@ The specialization <code><i>sender-awaitable</i>&lt;Sndr, Promise&gt;</code> is 
 </details>
 
 <details>
+<summary><code>concept <i>sender-for</i>&lt;<i>Sndr</i>, <i>Tag</i>&gt;</code></summary>
+<a id='sender-for'></a>
+
+The <code>concept <i>sender-for</i>&lt;<i>Sndr</i>, <i>Tag</i>&gt;</code> if <code><i>Sndr</i></code> uses the tag <code><i>Tag</i></code> (via <code><a href="#tag_of">tag_of&lt;</a><i>Sndr</i>&gt;</code>).
+</details>
+
+<details>
+<summary><code>concept <i>sender-in-of-impl</i>&lt;<i>Sndr</i>, <i>Completion</i>, <i>E</i>...&gt;</code></summary>
+<a id='sender-in-of-impl'></a>
+
+The <code>concept <i>sender-in-of-impl</i>&lt;<i>Sndr</i>, <i>Completion</i>, <i>E</i>...&gt;</code> tests whether <code><a href="#sender_in">sender_in</a>&lt;<i>Sndr</i>, <i>E</i>...&gt;</code> is <code>true</code> and <code><i>Sndr</i></code>'s only <a href="#set_value"><code>set_value_t</code></a> completion signature has the signature <code><i>Completion</i></code> when using the environment <code><i>E</i>...</code>.
+</details>
+
+<details>
+<summary><code>concept <i>sender-in-of</i>&lt;<i>Sndr</i>, <i>E</i>, <i>V</i>...&gt;</code></summary>
+<a id='sender-in-of'></a>
+
+The <code>concept <i>sender-in-of</i>&lt;<i>Sndr</i>, <i>E</i>, <i>V</i>...&gt;</code> tests whether <code><a href="#sender_in">sender_in</a>&lt;<i>Sndr</i>, <i>E</i>&gt;</code> is <code>true</code> and <code><i>Sndr</i></code>'s only <a href="#set_value"><code>set_value_t</code></a> completion signature has the signature <a href="#set_value"><code>set_value_t(<i>V</i>...)</code></a> when using the environment <code><i>E</i></code>.
+
+</details>
+
+<details>
+<summary><code>concept <i>sender-of</i>&lt;<i>Sndr</i>, <i>V</i>...&gt;</code></summary>
+<a id='sender-of'></a>
+
+The <code>concept <i>sender-of</i>&lt;<i>Sndr</i>, <i>V</i>...&gt;</code> tests whether <code><a href="#sender_in">sender_in</a>&lt;<i>Sndr</i>&gt;</code> is <code>true</code> and <code><i>Sndr</i></code>'s only <a href="#set_value"><code>set_value_t</code></a> completion signature has the signature <a href="#set_value"><code>set_value_t(<i>V</i>...)</code></a>.
+
+</details>
+
+<details>
 <summary><code>concept <i>simple-allocator</i>&lt;Alloc&gt;</code></summary>
 <a id='simple-allocator'></a>
 
@@ -1723,6 +1769,12 @@ queries <code>q</code> for <code>tag</code> without the arguments (<code><i>AS-C
 arguments are evaluated.
 </details>
 
+<details>
+<summary><code><i>value-signature</i>&lt;<i>A</i>...&gt;</code></summary>
+<a id="value-signature"></a>
+
+The type alias <code><i>value-signature</i>&lt;<i>A</i>...&gt;</code> provides the <a href="#set_value"><code>set_value</code></a> signature for the given argument types <code><i>A</i>...</code>, appropriately handling the case where <code><i>A</i></code> is <code><i>cv</i> void</code>.
+</details>
 <details>
 <summary><code>concept <i>valid-completion-for</i>&lt;Signature, Rcvr&gt;</code></summary>
 <a id='valid-completion-for'></a>
