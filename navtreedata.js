@@ -64,7 +64,7 @@ var NAVTREE =
         ] ],
         [ "🔴🔴🔴 <a href=\"https://wg21.link/exec.snd\">exec.snd</a> Senders", "md_docs_2implementation-status.html#autotoc_md32", [
           [ "❎❎❎ <a href=\"https://wg21.link/exec.snd.general\">exec.snd.general</a> General", "md_docs_2implementation-status.html#autotoc_md33", null ],
-          [ "🔴🔴🔴 <a href=\"https://wg21.link/exec.snd.expos\">exec.snd.expos</a> Exposition-only entities", "md_docs_2implementation-status.html#autotoc_md34", null ],
+          [ "✅🔴🔴 <a href=\"https://wg21.link/exec.snd.expos\">exec.snd.expos</a> Exposition-only entities", "md_docs_2implementation-status.html#autotoc_md34", null ],
           [ "🔴🔴🔴 <a href=\"https://wg21.link/exec.snd.concepts\">exec.snd.concepts</a> Sender concepts", "md_docs_2implementation-status.html#autotoc_md35", null ],
           [ "✅✅🔴 <a href=\"https://wg21.link/exec.awaitable\">exec.awaitable</a> Awaitable helpers", "md_docs_2implementation-status.html#autotoc_md36", null ],
           [ "✅✅🔴 <a href=\"https://wg21.link/exec.domain.indeterminate\">exec.domain.indeterminate</a> <span class=\"tt\">execution::indeterminate_domain</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/indeterminate_domain.hpp\"><span class=\"tt\">indeterminate_domain.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md37", null ],
@@ -184,6 +184,13 @@ var NAVTREE =
     ] ],
     [ "Questions", "md_docs_2questions.html", null ],
     [ "Resources Related to <span class=\"tt\">beman::execution</span>", "md_docs_2resources.html", null ],
+    [ "Spec Deviations", "md_docs_2todo-spec-deviations.html", [
+      [ "<span class=\"tt\">make-sender</span> is missing its fourth Mandates clause", "md_docs_2todo-spec-deviations.html#autotoc_md136", null ],
+      [ "<span class=\"tt\">sched_env</span>'s <span class=\"tt\">get_domain</span> query has an extra fallback not in the spec", "md_docs_2todo-spec-deviations.html#autotoc_md137", null ],
+      [ "<span class=\"tt\">default-implsget-state</span> isn't unconditionally <span class=\"tt\">noexcept</span>", "md_docs_2todo-spec-deviations.html#autotoc_md138", null ],
+      [ "<span class=\"tt\">not_a_sender</span> doesn't properly check for not being a dependent sender", "md_docs_2todo-spec-deviations.html#autotoc_md139", null ],
+      [ "<span class=\"tt\">not_a_scheduler</span> is a <span class=\"tt\">scheduler</span>", "md_docs_2todo-spec-deviations.html#autotoc_md140", null ]
+    ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -208,8 +215,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "affine_8hpp_source.html",
-"md_docs_2implementation-status.html#autotoc_md27",
-"structbeman_1_1execution26_1_1set__stopped__t.html"
+"md_docs_2implementation-status.html#autotoc_md25",
+"structbeman_1_1execution26_1_1operation__state__tag.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

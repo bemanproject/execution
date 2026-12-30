@@ -871,9 +871,9 @@ Example</summary>
 <div class="line">        <a class="code hl_variable" href="namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da">ex::just</a>(42) | ex::bulk(std::par, 10, print)</div>
 <div class="line">    )</div>
 <div class="line">);</div>
-<div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:72</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:74</div></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html_a43774ecef52b77ef5d3f668bfcc51519"><div class="ttname"><a href="namespacebeman_1_1execution.html#a43774ecef52b77ef5d3f668bfcc51519">beman::execution::sync_wait</a></div><div class="ttdeci">constexpr ::beman::execution::sync_wait_t sync_wait</div><div class="ttdoc">sync_wait(sender) starts sender and waits for its completion.</div><div class="ttdef"><b>Definition</b> sync_wait.hpp:183</div></div>
-<div class="ttc" id="anamespacebeman_1_1execution_html_acdbad94bfa3d61a849a61c99a753d5da"><div class="ttname"><a href="namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da">beman::execution::just</a></div><div class="ttdeci">constexpr ::beman::execution::just_t just</div><div class="ttdoc">just(arg...) yields a sender completing with set_value_t(Arg...)</div><div class="ttdef"><b>Definition</b> just.hpp:161</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_acdbad94bfa3d61a849a61c99a753d5da"><div class="ttname"><a href="namespacebeman_1_1execution.html#acdbad94bfa3d61a849a61c99a753d5da">beman::execution::just</a></div><div class="ttdeci">constexpr ::beman::execution::just_t just</div><div class="ttdoc">just(arg...) yields a sender completing with set_value_t(Arg...)</div><div class="ttdef"><b>Definition</b> just.hpp:164</div></div>
 </div><!-- fragment --> </details>
 </details>
 <details >
@@ -1124,8 +1124,8 @@ Example</summary>
 <div class="line">    <span class="keywordflow">return</span> rc;</div>
 <div class="line">}</div>
 <div class="line">} <span class="comment">// namespace beman::execution::parallel_scheduler_replacement</span></div>
-<div class="ttc" id="anamespacebeman_1_1execution_html_a67398f7901010156ad6b008f62fa9ba3"><div class="ttname"><a href="namespacebeman_1_1execution.html#a67398f7901010156ad6b008f62fa9ba3">beman::execution::then</a></div><div class="ttdeci">constexpr ::beman::execution::then_t then</div><div class="ttdoc">then(sender, fun) yields a sender transforming a set_value_t(A...) completion</div><div class="ttdef"><b>Definition</b> then.hpp:285</div></div>
-<div class="ttc" id="anamespacebeman_1_1execution_html_a7e12a82c294cbf0775945930a63025d4"><div class="ttname"><a href="namespacebeman_1_1execution.html#a7e12a82c294cbf0775945930a63025d4">beman::execution::upon_stopped</a></div><div class="ttdeci">constexpr ::beman::execution::upon_stopped_t upon_stopped</div><div class="ttdoc">upon_stopped(sender, fun) yields a sender transforming a set_stopped_t() completion</div><div class="ttdef"><b>Definition</b> then.hpp:390</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_a67398f7901010156ad6b008f62fa9ba3"><div class="ttname"><a href="namespacebeman_1_1execution.html#a67398f7901010156ad6b008f62fa9ba3">beman::execution::then</a></div><div class="ttdeci">constexpr ::beman::execution::then_t then</div><div class="ttdoc">then(sender, fun) yields a sender transforming a set_value_t(A...) completion</div><div class="ttdef"><b>Definition</b> then.hpp:301</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html_a7e12a82c294cbf0775945930a63025d4"><div class="ttname"><a href="namespacebeman_1_1execution.html#a7e12a82c294cbf0775945930a63025d4">beman::execution::upon_stopped</a></div><div class="ttdeci">constexpr ::beman::execution::upon_stopped_t upon_stopped</div><div class="ttdoc">upon_stopped(sender, fun) yields a sender transforming a set_stopped_t() completion</div><div class="ttdef"><b>Definition</b> then.hpp:406</div></div>
 <div class="ttc" id="astructbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy_html"><div class="ttname"><a href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1bulk__item__receiver__proxy.html">beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy</a></div><div class="ttdef"><b>Definition</b> parallel_scheduler_replacement.hpp:56</div></div>
 <div class="ttc" id="astructbeman_1_1execution_1_1parallel__scheduler__replacement_1_1parallel__scheduler__backend_html"><div class="ttname"><a href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1parallel__scheduler__backend.html">beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend</a></div><div class="ttdef"><b>Definition</b> parallel_scheduler_replacement.hpp:60</div></div>
 <div class="ttc" id="astructbeman_1_1execution_1_1parallel__scheduler__replacement_1_1receiver__proxy_html"><div class="ttname"><a href="structbeman_1_1execution_1_1parallel__scheduler__replacement_1_1receiver__proxy.html">beman::execution::parallel_scheduler_replacement::receiver_proxy</a></div><div class="ttdef"><b>Definition</b> parallel_scheduler_replacement.hpp:32</div></div>
@@ -1255,6 +1255,12 @@ Helpers</h1>
 </ul>
 <details >
 <summary >
+<code>dependent_sender_error</code></summary>
+<p><a class="anchor" id="dependent_sender_error"></a></p>
+<p>The class <code>dependent_sender_error</code> is derived from <code>std::exception</code> without any further additions. </p>
+</details>
+<details >
+<summary >
 <code>env&lt;Ev...&gt;</code></summary>
 <p><a class="anchor" id="env"></a> The expression <code>env(<em>ev</em>...)</code> creates an environment by combining the environments <code><em>ev</em>...</code>. If multiple of the environments support an identical query, the first one from the first environment is used. </p>
 </details>
@@ -1361,10 +1367,25 @@ else <code>make_exception_ptr(err)</code> </li>
 </details>
 <details >
 <summary >
+<code><em>call-with-default</em>(<em>fn</em>, <em>def</em>, <em>args...</em>)</code></summary>
+<p><a class="anchor" id="call-with-default"></a></p>
+<p>The function <code><em>call-with-default</em>(<em>fn</em>, <em>def</em>, <em>args...</em>)</code> returns</p>
+<ol>
+<li>
+the result of <code><em>fn</em>(<em>args...</em>)</code> if this expression is valid, </li>
+<li>
+the result of <code><em>def</em> otherwise
+</code></li>
+</ol>
+<p><code>The <code>noexcept</code> of the function call is what <code>noexcept(<em>result-expr</em>)</code> yields. </code></p>
+</details>
+<p><code></p><details >
+<summary >
 <code>concept <em>class-type</em>&lt;T&gt;</code></summary>
 <p><a class="anchor" id="class-type"></a> Determines if the type <code>T</code> is a decayed class type: <code><em>decays-to</em>&lt;T, T&gt; &amp;&amp; is_class_v&lt;T&gt;</code> </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>COMMON-DOMAIN</em>(domains...)</code></summary>
 <p><a class="anchor" id="COMMON-DOMAIN"></a> The expression <code><em>COMMON-DOMAIN</em>(domains...)</code> is</p>
@@ -1375,7 +1396,8 @@ else <code>make_exception_ptr(err)</code> </li>
 otherwise, <code>indeterminate_domain&lt;decltype(auto(domains))...&gt;()</code> with duplicates removed from the template arguments </li>
 </ul>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>COMPL-DOMAIN</em>&lt;Tag&gt;(sndr, ev...)</code></summary>
 <p><a class="anchor" id="COMPL-DOMAIN"></a> The expression <code><em>COMPL-DOMAIN</em>&lt;Tag&gt;(sndr, ev...)</code> gets <code>sndr</code>'s completion domain given the optional environment <code>ev...</code>:</p>
@@ -1386,7 +1408,8 @@ otherwise, <code>indeterminate_domain&lt;decltype(auto(domains))...&gt;()</code>
 <code>indeterminate_domain()</code> otherwise. </li>
 </ul>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code>concept <em>completion-signature</em>&lt;Signature&gt;</code></summary>
 <p><a class="anchor" id="completion-signature"></a> This concept determines if the type <code>Signature</code> is a completion signature, i.e., if it has one of these three forms: </p><ol>
@@ -1398,12 +1421,21 @@ otherwise, <code>indeterminate_domain&lt;decltype(auto(domains))...&gt;()</code>
 <code>set_stopped_t()</code> </li>
 </ol>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
+<summary >
+<code><em>decay-copyable-result-datums</em>(<em>completion-signatures</em>)</code></summary>
+<p><a class="anchor" id="decay-copyable-result-datums"></a></p>
+<p>The function <code><em>decay-copyable-result-datums</em>(<a href="#completion_signatures"><em>completion-signatures</em></a>)</code> takes a specialization of <a href="#completion_signatures"><code>completion_signatures</code></a> as argument and throws an exception (making the function invocation a non-<span class="tt">constexpr</span> one) if any of these argument type <code>T</code> of any signatures isn't constructible from <code>T</code> to <code>decay_t&lt;T&gt;</code>, i.e., an lvalue would need to be copied but can't be copied. </p>
+</details>
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code>concept <em>decays-to</em>&lt;From, To&gt;</code></summary>
 <p><a class="anchor" id="decays-to"></a> Determines if <code>To</code> is the result of decaying the type <code>From</code>: <code>same_as&lt;decay_t&lt;From&gt;, To&gt;</code> </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>FWD-ENV</em>(env)</code></summary>
 <p><a class="anchor" id="FWD-ENV"></a> The expression <code><em>FWD-ENV</em>(env)</code> yields a queryable object <code>q</code> supporting only forwardable queries. Let <code>qry</code> be a query object and <code>a...</code> be a possibly empty pack of arguments. Then <code>q.query(qry, a...)</code> is </p><ul>
@@ -1413,22 +1445,26 @@ equivalent to <code>env.query(qry, a...)</code> if <code>forwarding_query(qry)</
 ill-formed if <code>forwarding_query(qry)</code> is <code>false</code> </li>
 </ul>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>FWD-ENV-T</em>(Env)</code></summary>
 <p><a class="anchor" id="FWD-ENV-T"></a> The type <code><em>FWD-ENV-T</em>(Env)</code> is <code>decltype(FWD-ENV(declval&lt;Env&gt;()))</code>. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>gather-signatures</em>&lt;<em>Tag</em>, <em>Signatures</em>, <em>Tuple</em>, <em>Variant</em>&gt;</code></summary>
 <p><a class="anchor" id="gather-signatures"></a> The template specialization <code><em>gather-signatures</em>&lt;<em>Tag</em>, <em>Signatures</em>, <em>Tuple</em>, <em>Variant</em>&gt;</code> represents the completion signatures in the type list <em>Signatures</em> using <code><em>Tag</em></code> (one of <code>set_value_t</code>, <code>set_error_t</code>, or <code>set_stopped_t</code>) as a <code><em>Variant</em></code> of <code><em>Tuple</em></code>s. Each <code><em>Tuple</em></code> has the element types of one of the matching completion signatures. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code>concept <em>has-completions</em>&lt;Rcvr, Completions&gt;</code></summary>
 <p><a class="anchor" id="has-completions"></a> This concept determines if an object of type <code>Rcvr</code> supports each of the completion signatures in <code>Completions</code>. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>HIDE-SCHED</em>(q)</code></summary>
 <p><a class="anchor" id="HIDE-SCHED"></a> For a query object <code>tag</code> and arguments <code>a...</code> the expression <code><em>HIDE-SCHED</em>(q).query(tag, a...)</code> is </p><ul>
@@ -1438,13 +1474,15 @@ ill-formed if <code>decay_t&lt;decltype(tag)&gt;</code> is <code>get_start_sched
 equivalent to <code>q.query(tag, a...)</code> otherwise </li>
 </ul>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>infallible-scheduler</em>&lt;<em>Sched</em>, <em>Env</em>&gt;</code></summary>
 <p><a class="anchor" id="infallible-scheduler"></a></p>
 <p>Determines if <code><em>Sched</em></code> is a scheduler (i.e., <code>scheduler&lt;<em>Sched</em>&gt;</code> is <code>true</code>) and if <code><em>Sched</em></code>'s sender has only a <code>set_value_t()</code> completion signature when used with an environment with an <code>unstoppable_token&lt;Tok&gt;</code> stop token <code>Tok</code>. If the stop token <code>Tok</code> is not <code>unstoppable_token&lt;Tok&gt;</code> the completion signatures can include a <code>set_stopped_t()</code> completion signature in addition to the <code>set_value_t()</code> completion signature. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>JOIN-ENV</em>(ev1, ev2)</code></summary>
 <p><a class="anchor" id="JOIN-ENV"></a> The expression <code><em>JOIN-ENV</em>(ev1, ev2)</code> yields a queryable object <code>env</code> such that for a query <code>qry</code> and a pack of arguments <code>a...</code> the result of the expression <code>env.query(qry, a...)</code> is</p>
@@ -1458,26 +1496,64 @@ ill-formed </li>
 </ol>
 <p></p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>make-sender</em>(tag, data = <em>empty</em>{}, child...)</code></summary>
 <p><a class="anchor" id="make-sender"></a> Creates an object of type <code><em>basic-sender</em>&lt;decltype(tag), decay_t&lt;decltype(data)&gt;, decay_t&lt;decltype(child)&gt;...&gt;</code> that's direct initialized with the forwarded arguments. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code><em>MAKE-ENV</em>(qry, value)</code></summary>
 <p><a class="anchor" id="MAKE-ENV"></a> The expression <code><em>MAKE-ENV</em>(qry, value)</code> creates a queryable object <code>env</code> such that for a pack of arguments <code>a...</code> the expression <code>env.query(qry, a...)</code> yields <code>value</code>. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code>constexpr bool <em>MATCHING-SIG</em>&lt;F1, F2&gt;</code></summary>
 <p><a class="anchor" id="MATCHING-SIG"></a> Determines if the two function signatures <code>F1</code> and <code>F2</code> match:</p>
 <p>If <code>same_as&lt;F1, R1(A1...)&gt;</code> and <code>same_as&lt;F2, R2(A2...)&gt;</code> then <code><em>MATCHING-SIG</em>&lt;F1, F2&gt; == same_as&lt;R1(A1&amp;&amp;...), R2(A2&amp;&amp;...)&gt;</code>. </p>
 </details>
-<details >
+<p></code></p>
+<p><code></p><details >
 <summary >
 <code>concept <em>movable-value</em>&lt;T&gt;</code></summary>
 <p><a class="anchor" id="movable-value"></a> Determines if objects of type <code>T</code> are movable, non-array values: <code>move_constructible&lt;decay_t&lt;T&gt;&gt; &amp;&amp; constructible_from&lt;decay_t&lt;T&gt;, T&gt; &amp;&amp; (!is_array_v&lt;remove_reference_t&lt;T&gt;&gt;)</code> </p>
+</details>
+<p></code></p>
+<p><code></p><details >
+<summary >
+<code><em>not-a-scheduler</em></code></summary>
+<p><a class="anchor" id="not-a-scheduler"></a></p>
+<p>TODO </p>
+</details>
+<p></code></p>
+<p><code></p><details >
+<summary >
+<code><em>not-a-scheduler</em></code></summary>
+<p><a class="anchor" id="not-a-scheduler"></a></p>
+<p>The class <code><em>not-a-scheduler</em></code> is a <a href="#scheduler"><code>scheduler</code></a> without being usable as a scheduler due to the <a href="#scheduler"><code>schedule</code></a> operation returning a <a href="#not-a-sedner"><code><em>not-a-sender</em></code></a>. This class is used by sender senders to deal with specific errors. &lt;/detail&gt;</p>
+<details >
+<summary >
+<code><em>not-a-sender</em></code></summary>
+<p><a class="anchor" id="not-a-sender"></a></p>
+<p>The class <code><em>not-a-sender</em></code> is a <a href="#sender"><code>sender</code></a> but with its always throwing <a href="#get_completion_signatures"><code>get_completion_signatures</code></a> it isn't a <a href="#sender_in"><code>sender_in</code></a>. It is used to the result of <a href="#schedule"><code>schedule</code></a> operation of <a href="#not-a-scheduler"><code><em>not-a-scheduler</em></code></a>.</p>
+<p></p>
+</details>
+<details >
+<summary >
+<code><em>overload-set</em>&lt;<em>Fun</em>...&gt;</code></summary>
+<p><a class="anchor" id="overload-set"></a></p>
+<p>The class template <code><em>overload-set</em>&lt;<em>Fun</em>...&gt;</code> turns a set of function objects <code><em>Fun</em>...</code> into a function object whose overload set is made up of the function objects. Only class types are supported: neither function pointers nor member function pointers are supported.</p>
+<details >
+<summary >
+Example</summary>
+<p></p>
+<div class="fragment"><div class="line">assert(1 == std::invoke(overload-set{[](<span class="keyword">auto</span>){ <span class="keywordflow">return</span> 1; }, [](int){ <span class="keywordflow">return</span> 2; }}, 0l));</div>
+<div class="line">assert(2 == std::invoke(overload-set{[](<span class="keyword">auto</span>){ <span class="keywordflow">return</span> 1; }, [](int){ <span class="keywordflow">return</span> 2; }}, 0));</div>
+</div><!-- fragment --> </details>
+<p></p>
 </details>
 <details >
 <summary >
@@ -1597,6 +1673,8 @@ Two objects of type <code>Alloc</code> need to be equality comparable. </li>
 <code>concept <em>valid-specialization</em>&lt;T, Args...&gt;</code></summary>
 <p><a class="anchor" id="valid-specialization"></a> This concept determines if the class template <code>T</code> can be specialized with arguments <code>Args...</code>, i.e., if <code>T&lt;Args...&gt;</code> is valid. </p>
 </details>
+</details>
+<p></code></p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

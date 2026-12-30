@@ -96,5 +96,6 @@ var searchData=
   ['✅✅🔴_20task_20promise_20class_20template_20task_3a_3apromise_5ftype_93',['✅✅🔴 &lt;a href=&quot;https://wg21.link/task.promise&quot;&gt;task.promise&lt;/a&gt; Class template &lt;span class=&quot;tt&quot;&gt;task::promise_type&lt;/span&gt;',['../md_docs_2implementation-status.html#autotoc_md91',1,'']]],
   ['✅✅🔴_20task_20state_20class_20template_20task_3a_3astate_94',['✅✅🔴 &lt;a href=&quot;https://wg21.link/task.state&quot;&gt;task.state&lt;/a&gt; Class template &lt;span class=&quot;tt&quot;&gt;task::state&lt;/span&gt;',['../md_docs_2implementation-status.html#autotoc_md90',1,'']]],
   ['✅🔴🔴_20exec_20adapt_20general_20general_95',['✅🔴🔴 &lt;a href=&quot;https://wg21.link/exec.adapt.general&quot;&gt;exec.adapt.general&lt;/a&gt; General',['../md_docs_2implementation-status.html#autotoc_md48',1,'']]],
-  ['✅🔴🔴_20exec_20adapt_20sender_20adaptors_96',['✅🔴🔴 &lt;a href=&quot;https://wg21.link/exec.adapt&quot;&gt;exec.adapt&lt;/a&gt; Sender adaptors',['../md_docs_2implementation-status.html#autotoc_md47',1,'']]]
+  ['✅🔴🔴_20exec_20adapt_20sender_20adaptors_96',['✅🔴🔴 &lt;a href=&quot;https://wg21.link/exec.adapt&quot;&gt;exec.adapt&lt;/a&gt; Sender adaptors',['../md_docs_2implementation-status.html#autotoc_md47',1,'']]],
+  ['✅🔴🔴_20exec_20snd_20expos_20exposition_20only_20entities_97',['✅🔴🔴 &lt;a href=&quot;https://wg21.link/exec.snd.expos&quot;&gt;exec.snd.expos&lt;/a&gt; Exposition-only entities',['../md_docs_2implementation-status.html#autotoc_md34',1,'']]]
 ];

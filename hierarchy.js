@@ -86,7 +86,6 @@ var hierarchy =
     [ "beman::execution26::never_stop_token", "classbeman_1_1execution26_1_1never__stop__token.html", null ],
     [ "beman::execution::never_stop_token", "classbeman_1_1execution_1_1never__stop__token.html", null ],
     [ "beman::execution::nostopstate_t", "structbeman_1_1execution_1_1nostopstate__t.html", null ],
-    [ "beman::execution::task_scheduler::domain::not_a_scheduler", "structbeman_1_1execution_1_1task__scheduler_1_1domain_1_1not__a__scheduler.html", null ],
     [ "beman::execution26::parallel_scheduler::sender::operation&lt; Rcvr &gt;", "classbeman_1_1execution26_1_1parallel__scheduler_1_1sender_1_1operation.html", null ],
     [ "beman::execution::parallel_scheduler::sender::operation&lt; Rcvr &gt;", "classbeman_1_1execution_1_1parallel__scheduler_1_1sender_1_1operation.html", null ],
     [ "beman::execution26::operation_state_tag", "structbeman_1_1execution26_1_1operation__state__tag.html", null ],

@@ -5,6 +5,10 @@ var searchData=
   ['nest_5fscopes_2',['nest_scopes',['../namespacebeman_1_1execution.html#ac3e79b279be833ceb09cd6c71fd0f693',1,'beman::execution']]],
   ['nest_5fscopes_5ft_3',['nest_scopes_t',['../namespacebeman_1_1execution.html#a8a9858114c078c456f4ef1aa75191dcb',1,'beman::execution']]],
   ['never_5fstop_5ftoken_4',['never_stop_token',['../classbeman_1_1execution26_1_1never__stop__token.html',1,'beman::execution26::never_stop_token'],['../classbeman_1_1execution_1_1never__stop__token.html',1,'beman::execution::never_stop_token']]],
-  ['nostopstate_5ft_5',['nostopstate_t',['../structbeman_1_1execution_1_1nostopstate__t.html',1,'beman::execution']]],
-  ['not_5fa_5fscheduler_6',['not_a_scheduler',['../structbeman_1_1execution_1_1task__scheduler_1_1domain_1_1not__a__scheduler.html',1,'beman::execution::task_scheduler::domain']]]
+  ['noexcept_5',['&lt;span class=&quot;tt&quot;&gt;default-implsget-state&lt;/span&gt; isn&apos;t unconditionally &lt;span class=&quot;tt&quot;&gt;noexcept&lt;/span&gt;',['../md_docs_2todo-spec-deviations.html#autotoc_md138',1,'']]],
+  ['nostopstate_5ft_6',['nostopstate_t',['../structbeman_1_1execution_1_1nostopstate__t.html',1,'beman::execution']]],
+  ['not_20being_20a_20dependent_20sender_7',['&lt;span class=&quot;tt&quot;&gt;not_a_sender&lt;/span&gt; doesn&apos;t properly check for not being a dependent sender',['../md_docs_2todo-spec-deviations.html#autotoc_md139',1,'']]],
+  ['not_20in_20the_20spec_8',['&lt;span class=&quot;tt&quot;&gt;sched_env&lt;/span&gt;&apos;s &lt;span class=&quot;tt&quot;&gt;get_domain&lt;/span&gt; query has an extra fallback not in the spec',['../md_docs_2todo-spec-deviations.html#autotoc_md137',1,'']]],
+  ['not_5fa_5fscheduler_20is_20a_20scheduler_9',['&lt;span class=&quot;tt&quot;&gt;not_a_scheduler&lt;/span&gt; is a &lt;span class=&quot;tt&quot;&gt;scheduler&lt;/span&gt;',['../md_docs_2todo-spec-deviations.html#autotoc_md140',1,'']]],
+  ['not_5fa_5fsender_20doesn_20t_20properly_20check_20for_20not_20being_20a_20dependent_20sender_10',['&lt;span class=&quot;tt&quot;&gt;not_a_sender&lt;/span&gt; doesn&apos;t properly check for not being a dependent sender',['../md_docs_2todo-spec-deviations.html#autotoc_md139',1,'']]]
 ];

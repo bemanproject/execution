@@ -114,23 +114,28 @@ $(function(){initNavTree('call__with__default_8hpp_source.html','',''); });
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">namespace </span>beman::execution::detail {</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Tag, <span class="keyword">typename</span> DefaultValue, <span class="keyword">typename</span> Env, <span class="keyword">typename</span>... Args&gt;</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keyword">requires</span> <span class="keyword">requires</span>(<span class="keyword">const</span> Tag&amp; tag, <span class="keyword">const</span> Env&amp; env, Args&amp;&amp;... args) { tag(env, ::std::forward&lt;Args&gt;(args)...); }</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">constexpr</span> <span class="keyword">auto</span> call_with_default(Tag, DefaultValue&amp;&amp;, <span class="keyword">const</span> Env&amp; env, Args&amp;&amp;... args) <span class="keyword">noexcept</span>(</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keyword">noexcept</span>(Tag()(env, ::std::forward&lt;Args&gt;(args)...))) -&gt; <span class="keyword">decltype</span>(<span class="keyword">auto</span>) {</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keywordflow">return</span> Tag()(env, ::std::forward&lt;Args&gt;(args)...);</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>}</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Tag, <span class="keyword">typename</span> DefaultValue, <span class="keyword">typename</span> Env, <span class="keyword">typename</span>... Args&gt;</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">constexpr</span> <span class="keyword">auto</span> call_with_default(Tag, DefaultValue&amp;&amp; value, <span class="keyword">const</span> Env&amp;, <span class="keyword">const</span> Args&amp;...) <span class="keyword">noexcept</span>(</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keyword">noexcept</span>(<span class="keyword">static_cast&lt;</span>DefaultValue<span class="keyword">&gt;</span>(std::forward&lt;DefaultValue&gt;(value)))) -&gt; <span class="keyword">decltype</span>(<span class="keyword">auto</span>) {</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>DefaultValue<span class="keyword">&gt;</span>(std::forward&lt;DefaultValue&gt;(value));</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>}</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>} <span class="comment">// namespace beman::execution::detail</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Fn, <span class="keyword">typename</span> Default, <span class="keyword">typename</span>... Args&gt;</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">consteval</span> <span class="keyword">auto</span> call_with_default_noexcept() -&gt; <span class="keywordtype">bool</span> {</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (<span class="keyword">requires</span>(Fn&amp;&amp; fn, Args&amp;&amp;... args) { ::std::forward&lt;Fn&gt;(fn)(::std::forward&lt;Args&gt;(args)...); }) {</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>        <span class="keywordflow">return</span> <span class="keyword">noexcept</span>(::std::declval&lt;Fn&gt;()(::std::declval&lt;Args&gt;()...));</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="keywordflow">return</span> <span class="keyword">noexcept</span>(<span class="keyword">static_cast&lt;</span>Default<span class="keyword">&gt;</span>(::std::declval&lt;Default&gt;()));</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    }</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>}</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> Fn, <span class="keyword">typename</span> Default, <span class="keyword">typename</span>... Args&gt;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keyword">constexpr</span> <span class="keyword">auto</span> call_with_default(Fn&amp;&amp; fn, Default&amp;&amp; value, Args&amp;&amp;... args) <span class="keyword">noexcept</span>(</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    ::beman::execution::detail::call_with_default_noexcept&lt;Fn, Default, Args...&gt;()) -&gt; <span class="keyword">decltype</span>(<span class="keyword">auto</span>) {</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (<span class="keyword">requires</span> { ::std::forward&lt;Fn&gt;(fn)(::std::forward&lt;Args&gt;(args)...); })</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        return ::std::forward&lt;Fn&gt;(fn)(::std::forward&lt;Args&gt;(args)...);</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordflow">else</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>Default<span class="keyword">&gt;</span>(::std::forward&lt;Default&gt;(value));</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>}</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>} <span class="comment">// namespace beman::execution::detail</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#endif</span></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
