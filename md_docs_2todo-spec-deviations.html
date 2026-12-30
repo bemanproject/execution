@@ -138,7 +138,20 @@ $(function(){initNavTree('md_docs_2todo-spec-deviations.html','',''); });
 <p>Doing that check properly requires C++26 but the library currently also compiles for earlier revisions.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md140"></a>
 <span class="tt">not_a_scheduler</span> is a <span class="tt">scheduler</span></h1>
-<p>The specification seems to hint at <code><em>not-a-scheduler</em></code> match the <code>scheduler</code> concept but still not being a scheduler because its sender isn't a usable scheduler. However, it doesn't actually list the relevant members: it is lacking an equality operator and a <span class="tt">get_forward_progress_guarantee</span> query. This implementations version has both of these and, thus, <span class="tt">scheduler&lt;not_a_scheduler&gt;</span> is <span class="tt">true</span>. </p>
+<p>The specification seems to hint at <code><em>not-a-scheduler</em></code> match the <code>scheduler</code> concept but still not being a scheduler because its sender isn't a usable scheduler. However, it doesn't actually list the relevant members: it is lacking an equality operator and a <span class="tt">get_forward_progress_guarantee</span> query. This implementations version has both of these and, thus, <span class="tt">scheduler&lt;not_a_scheduler&gt;</span> is <span class="tt">true</span>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md141"></a>
+<span class="tt">stopped_as_optional::check_types</span> isn't quite right</h1>
+<p>The implementation uses <span class="tt">single_sender_value_type</span> with a mandatory env while the spec uses <span class="tt">FWD-ENV-T(Env)...</span> which can be empty. Separately, the spec's <span class="tt">transform_sender</span> only returns <span class="tt">not-a-sender()</span> when the child isn't <span class="tt">sender_in</span>. If the child's value type is <span class="tt">void</span>, it forms <span class="tt">optional&lt;void&gt;</span>, which is ill-formed. The library reports this with a <span class="tt">static_assert</span> instead. LWG candidate: return <span class="tt">not-a-sender()</span> when <span class="tt">single-sender-value-type</span> is <span class="tt">void</span> or ill-formed.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md142"></a>
+<span class="tt">dependent_sender</span> logic in the spec seems wrong</h1>
+<ul>
+<li><span class="tt">basic-sender</span> always passes a single <span class="tt">E</span> to <span class="tt">check-types</span> instead of forwarding the pack</li>
+<li>likewise <span class="tt">read_env</span>'s single-Env <span class="tt">check-types</span> should use a pack.</li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md143"></a>
+<span class="tt">stopped_as_optional</span> and <span class="tt">stopped_as_error</span> are dependent with a non-dependent child</h1>
+<p>[exec.adapt.general] p3.5 says an adaptor whose children are all non-dependent is itself non-dependent. In the library, <span class="tt">dependent_sender&lt;decltype(stopped_as_error(just(1), 0))&gt;</span> and <span class="tt">dependent_sender&lt;decltype(stopped_as_optional(just(1)))&gt;</span> are both <span class="tt">true</span>: <span class="tt">get_completion_signatures&lt;Sndr&gt;()</span> without an environment throws <span class="tt">dependent_sender_error</span>, because both algorithms only provide their completion signatures via <span class="tt">transform_sender</span>, which needs an environment.</p>
+<p>The spec has the same shape (both are <span class="tt">make-sender(...)</span> plus a <span class="tt">transform_sender</span> that is only applied when an environment is given). Without an environment the spec's <span class="tt">basic-sender</span> derives the signatures from the untransformed sender, whose <span class="tt">default-impls::complete</span> just forwards the child's completions, so the result isn't dependent but its signatures are those of the child, not of the adaptor. LWG candidate: either these adaptors are dependent by design (and p3.5 needs an exception), or they need completion signatures that don't rely on <span class="tt">transform_sender</span>. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

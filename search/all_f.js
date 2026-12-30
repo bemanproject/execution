@@ -14,5 +14,6 @@ var searchData=
   ['queryable_20query_20and_20queryables_11',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.queryable&quot;&gt;exec.queryable&lt;/a&gt; Query and queryables',['../md_docs_2implementation-status.html#autotoc_md4',1,'']]],
   ['queryable_20utilities_12',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.envs&quot;&gt;exec.envs&lt;/a&gt; Queryable utilities',['../md_docs_2implementation-status.html#autotoc_md71',1,'']]],
   ['queryables_13',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.queryable&quot;&gt;exec.queryable&lt;/a&gt; Query and queryables',['../md_docs_2implementation-status.html#autotoc_md4',1,'']]],
-  ['questions_14',['Questions',['../md_docs_2questions.html',1,'']]]
+  ['questions_14',['Questions',['../md_docs_2questions.html',1,'']]],
+  ['quite_20right_15',['&lt;span class=&quot;tt&quot;&gt;stopped_as_optional::check_types&lt;/span&gt; isn&apos;t quite right',['../md_docs_2todo-spec-deviations.html#autotoc_md141',1,'']]]
 ];

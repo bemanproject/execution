@@ -218,12 +218,13 @@ var NAVTREEINDEX0 =
 "is__awaiter_8hpp_source.html":[12,0,1,0,0,0,104],
 "is__constant_8hpp_source.html":[12,0,1,0,0,0,105],
 "is__decay__copyable__sigs_8hpp_source.html":[12,0,1,0,0,0,106],
-"join__env_8hpp_source.html":[12,0,1,0,0,0,107],
-"just_8hpp_source.html":[12,0,1,0,0,0,108],
-"let_8hpp_source.html":[12,0,1,0,0,0,109],
-"make__env_8hpp_source.html":[12,0,1,0,0,0,110],
-"make__sender_8hpp_source.html":[12,0,1,0,0,0,111],
-"matching__sig_8hpp_source.html":[12,0,1,0,0,0,112],
+"is__dependent__sender__helper_8hpp_source.html":[12,0,1,0,0,0,107],
+"join__env_8hpp_source.html":[12,0,1,0,0,0,108],
+"just_8hpp_source.html":[12,0,1,0,0,0,109],
+"let_8hpp_source.html":[12,0,1,0,0,0,110],
+"make__env_8hpp_source.html":[12,0,1,0,0,0,111],
+"make__sender_8hpp_source.html":[12,0,1,0,0,0,112],
+"matching__sig_8hpp_source.html":[12,0,1,0,0,0,113],
 "md_docs_2contributing.html":[1],
 "md_docs_2implementation-status.html":[2],
 "md_docs_2implementation-status.html#autotoc_md10":[2,0,4,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "md_docs_2implementation-status.html#autotoc_md20":[2,0,4,10],
 "md_docs_2implementation-status.html#autotoc_md21":[2,0,4,11],
 "md_docs_2implementation-status.html#autotoc_md22":[2,0,4,12],
-"md_docs_2implementation-status.html#autotoc_md23":[2,0,5],
-"md_docs_2implementation-status.html#autotoc_md24":[2,0,6]
+"md_docs_2implementation-status.html#autotoc_md23":[2,0,5]
 };

@@ -1,7 +1,0 @@
-var searchData=
-[
-  ['🔴🔴🔴_20exec_20connect_20execution_3a_3aconnect_0',['🔴🔴🔴 &lt;a href=&quot;https://wg21.link/exec.connect&quot;&gt;exec.connect&lt;/a&gt; &lt;span class=&quot;tt&quot;&gt;execution::connect&lt;/span&gt;',['../md_docs_2implementation-status.html#autotoc_md42',1,'']]],
-  ['🔴🔴🔴_20exec_20execution_20control_20library_1',['🔴🔴🔴 &lt;a href=&quot;https://wg21.link/exec&quot;&gt;exec&lt;/a&gt; Execution control library',['../md_docs_2implementation-status.html#autotoc_md2',1,'']]],
-  ['🔴🔴🔴_20exec_20snd_20concepts_20sender_20concepts_2',['🔴🔴🔴 &lt;a href=&quot;https://wg21.link/exec.snd.concepts&quot;&gt;exec.snd.concepts&lt;/a&gt; Sender concepts',['../md_docs_2implementation-status.html#autotoc_md35',1,'']]],
-  ['🔴🔴🔴_20exec_20snd_20senders_3',['🔴🔴🔴 &lt;a href=&quot;https://wg21.link/exec.snd&quot;&gt;exec.snd&lt;/a&gt; Senders',['../md_docs_2implementation-status.html#autotoc_md32',1,'']]]
-];
