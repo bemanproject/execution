@@ -110,6 +110,7 @@ export import beman.execution.detail.sender;
 export import beman.execution.detail.sender_in;
 export import beman.execution.detail.sender_to;
 export import beman.execution.detail.dependent_sender;
+export import beman.execution.detail.dependent_sender_error;
 export import beman.execution.detail.sends_stopped;
 
 // [exec.task]

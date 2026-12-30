@@ -509,6 +509,12 @@ auto test_exec_env() -> void {
     test::type_exists<test_std::env<>>();
     test::type_exists<test_std::indeterminate_domain<>>();
 }
+
+auto test_dependent_sender_error() -> void {
+    static_assert(0 < sizeof(test_std::dependent_sender_error));
+    test_std::dependent_sender_error{};
+    static_assert(std::is_base_of_v<std::exception, test_std::dependent_sender_error>);
+}
 } // namespace
 
 TEST(execution_syn) {
@@ -528,4 +534,5 @@ TEST(execution_syn) {
     test_as_awaitable();
     test_exec_env();
     test_execution_policies();
+    test_dependent_sender_error();
 }

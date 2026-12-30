@@ -7,6 +7,7 @@ Meaning of the status indicators (in order best to worst):
 - ✅: reviewed and OK
 - 🔴: reviewed and found incomplete
 - 🚧: no or incomplete review
+- ✳️: something unreferenced in the specification
 
 The indicators come in groups of threes:
 1. The item is implemented
@@ -49,6 +50,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [<code><i>queryable</i>&lt;Q&gt;</code>](https://wg21.link/exec.queryable.concept#1): [`queryable.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp)
 - ✅✅✅ [<code><i>single-sender-value_type</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/exec.queryable.concept#1): [`single_sender_value_type.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender_value_type.hpp)
 - ✅✅✅ [<code><i>single-sender</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/exec.queryable.concept#1): [`single_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender.hpp)
+- ✅✅✅ [<code>dependent_sender_error</code>](https://wg21.link/execution.sym): [`dependent_sender_error.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender_error.hpp)
 
 ## ✅✅✅ [exec.queries](https://wg21.link/exec.queries) Queries
 ### ✅✅✅ [exec.queries.expos](https://wg21.link/exec.queries.expos) Query utilities
@@ -95,7 +97,7 @@ Each section containing subelements reflects the state of the "worst" element.
 ### ✅✅✅ [exec.opstate.start](https://wg21.link/exec.opstate.start) `execution::start`: [`start.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/start.hpp)
 ## 🔴🔴🔴 [exec.snd](https://wg21.link/exec.snd) Senders
 ### ❎❎❎ [exec.snd.general](https://wg21.link/exec.snd.general) General
-### 🔴🔴🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
+### ✅🔴🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
 
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV</i>(env)</code>: [`fwd_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV-T</i>(Env)</code>: [`fwd_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
@@ -125,12 +127,12 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅🔴 [exec.snd.expos p33](https://wg21.link/exec.snd.expos#33) <code><i>basic-operation</i>&lt;Sndr, Rcvr&gt;</code>: [`basic_operation.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_operation.hpp)
 - ✅✅🔴 [exec.snd.expos p35](https://wg21.link/exec.snd.expos#35) <code><i>default-impls</i></code>: [`default_impls.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp) 🚨 verify <code><i>check-types</i></code> and <code><i>impls-for</i></code> members
 - ✅✅🔴 [exec.snd.expos p43](https://wg21.link/exec.snd.expos#43) <code><i>basic-sender</i>&lt;Tag, Data, Child...&gt;</code>: [`basic_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp)
-- 🔴🔴🔴 [exec.snd.expos p50](https://wg21.link/exec.snd.expos#50) <code><i>overload-set</i>&lt;Funs...&gt;</code>
-- 🔴🔴🔴 [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>
-- 🔴🔴🔴 [exec.snd.expos p52](https://wg21.link/exec.snd.expos#52) <code><i>not-a-scheduler</i></code>
-- 🔴🔴🔴 [exec.snd.expos p53](https://wg21.link/exec.snd.expos#53) <code><i>decay-copyable-result-datums</i></code>
+- ✅✅✅ [exec.snd.expos p50](https://wg21.link/exec.snd.expos#50) <code><i>overload-set</i>&lt;Funs...&gt;</code>: [`overload_set.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/overload_set.hpp)
+- ✅✅✅ [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>: [`not_a_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_sender.hpp)
+- ✅✅✅ [exec.snd.expos p52](https://wg21.link/exec.snd.expos#52) <code><i>not-a-scheduler</i></code>: [`not_a_scheduler.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_scheduler.hpp)
+- ✅✅✅ [exec.snd.expos p53](https://wg21.link/exec.snd.expos#53) <code><i>decay-copyable-result-datums</i></code>: [`decay_copyable_result_datums.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/decay_copyable_result_datums.hpp)
 - ✅🔴🔴 [exec.snd.expos p54](https://wg21.link/exec.snd.expos#54) <code><i>allocator-aware-forward(obj, env)</i></code>
-- ✅🔴🔴 [exec.snd.expos p56](https://wg21.link/exec.snd.expos#56) <code><i>call-with-default(fn, value, args...)</i></code>: [`call_with_default.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/call_with_default.hpp)
+- ✅✅✅ [exec.snd.expos p56](https://wg21.link/exec.snd.expos#56) <code><i>call-with-default(fn, value, args...)</i></code>: [`call_with_default.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/call_with_default.hpp)
 - ✅✅🔴 [exec.snd.expos p59](https://wg21.link/exec.snd.expos#59) <code><i>inline-attrs</i>&lt;T&gt;</code>: [`inline_attrs.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inline_attrs.hpp)
 
 ### 🔴🔴🔴 [exec.snd.concepts](https://wg21.link/exec.snd.concepts) Sender concepts
@@ -143,13 +145,13 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>sender_in&lt;T, Env...&gt;</code>: [`sender_in.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in.hpp)
 - ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>dependent_sender&lt;T, Env...&gt;</code>: [`sender_in.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in.hpp)
 - ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>sender_to&lt;Sndr, Rcvr&gt;</code>: [`sender_to.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_to.hpp)
-- 🔴🔴🔴 [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>value-signature</i>&lt;As...&gt;</code>
+- ✅✅🔴 [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>value-signature</i>&lt;As...&gt;</code> [`value_signature.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_signature.hpp)
 - 🔴🔴🔴 [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>sender-in-of-impl</i>&lt;Sndr, SetValue, Env...&gt;</code>
 - 🔴🔴🔴 [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>sender-in-of</i>&lt;Sndr, Env, Values...&gt;</code>
 - 🔴🔴🔴 [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>sender-of</i>&lt;Sndr, Values...&gt;</code>
 - ✅✅✅ [exec.snd.concepts p6](https://wg21.link/exec.snd.concepts#6) <code>tag_of_t&lt;Sndr&gt;</code>: [`tag_of_t.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/tag_of_t.hpp)
 - ✅✅✅ [exec.snd.concepts p7](https://wg21.link/exec.snd.concepts#7) <code><i>sender-for</i>&lt;Sndr, tag&gt;</code>: [`sender_for.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_for.hpp)
-- 🔴🔴🔴 [exec.snd.concepts p8](https://wg21.link/exec.snd.concepts#8) <code><i>SET-VALUE-SIG(T)</i></code>
+- ✅✅🔴 [exec.snd.concepts p8](https://wg21.link/exec.snd.concepts#8) <code><i>SET-VALUE-SIG(T)</i></code> [`value_signature.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_signature.hpp)
 
 ### ✅✅🔴 [exec.awaitable](https://wg21.link/exec.awaitable) Awaitable helpers
 
@@ -200,16 +202,9 @@ Each section containing subelements reflects the state of the "worst" element.
 ### ✅✅✅ [exec.on](https://wg21.link/exec.on) `execution::on`: [`on.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on.hpp)
 ### ✅✅✅ [exec.then](https://wg21.link/exec.then) `execution::then`, `execution::upon_error`, `execution::upon_stopped`: [`then.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/then.hpp)
 
-- 🔴 [exec.then p5](https://wg21.link/exec.then#5) verify <code><i>check-types</i></code>
-
 ### ✅✅✅ [exec.let](https://wg21.link/exec.let) `execution::let_value`, `execution::let_error`, `execution::let_stopped`: [`let.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/let.hpp)
 
-- 🔴 [exec.let p9](https://wg21.link/exec.let#9) verify <code><i>check-types</i></code>
-
 ### ✅✅🔴 [exec.bulk](https://wg21.link/exec.bulk) `execution::bulk`, `execution::bulk_chunked`, and `execution::bulk_unchunked`: [`bulk.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/bulk.hpp)
-
-- 🔴 [exec.bulk p6](https://wg21.link/exec.let#6) verify <code><i>check-types</i></code>
-- 🔴 [exec.bulk p8](https://wg21.link/exec.let#8) verify <code><i>check-types</i></code>
 
 ### ✅✅✅ [exec.when.all](https://wg21.link/exec.when.all) `execution::when_all`: [`when_all.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all.hpp)
 
@@ -263,7 +258,7 @@ Each section containing subelements reflects the state of the "worst" element.
 ### ✅✅🔴 [exec.as.awaitable](https://wg21.link/exec.as.awaitable) `execution::as_awaitable`
 
 - ✅🔴✅ [exec.as.awaitable p1](https://wg21.link/exec.as.awaitable#1) <code><i>awaitable-sender</i></code>: [`awaitable_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/awaitable_sender.hpp)
-- 🔴🔴🔴 [exec.as.awaitable p1](https://wg21.link/exec.as.awaitable#1) <code><i>has-queryable-await-completion-adaptor</i></code>: 🚨 this name appears to be is unused
+- ✳️✳️✳️ [exec.as.awaitable p1](https://wg21.link/exec.as.awaitable#1) <code><i>has-queryable-await-completion-adaptor</i></code>: 🚨 this name appears to be is unused
 - ✅🔴✅ [exec.as.awaitable p2](https://wg21.link/exec.as.awaitable#2) <code><i>sender-awaitable</i></code>: : [`sender_awaitable.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_awaitable.hpp)
 - ✅✅✅ [exec.as.awaitable p7](https://wg21.link/exec.as.awaitable#7) <code>as_awaitable</code>: : [`as_awaitable.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_awaitable.hpp)
 - ✅🔴✅ [exec.as.awaitable p8](https://wg21.link/exec.as.awaitable#8) <code><i>adapt-for-await-completion</i></code>: : [`as_awaitable.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_awaitable.hpp)

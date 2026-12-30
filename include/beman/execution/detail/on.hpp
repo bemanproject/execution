@@ -30,6 +30,7 @@ import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.hide_completion_queries;
 import beman.execution.detail.join_env;
 import beman.execution.detail.make_sender;
+import beman.execution.detail.not_a_scheduler;
 import beman.execution.detail.product_type;
 import beman.execution.detail.query_with_default;
 import beman.execution.detail.sched_env;
@@ -43,6 +44,7 @@ import beman.execution.detail.transform_sender;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/call_with_default.hpp>
+#include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/continues_on.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/default_domain.hpp>
@@ -58,6 +60,7 @@ import beman.execution.detail.transform_sender;
 #include <beman/execution/detail/hide_completion_queries.hpp>
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
+#include <beman/execution/detail/not_a_scheduler.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/query_with_default.hpp>
 #include <beman/execution/detail/sched_env.hpp>
@@ -65,6 +68,7 @@ import beman.execution.detail.transform_sender;
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_for.hpp>
+#include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/starts_on.hpp>
 #include <beman/execution/detail/transform_sender.hpp>
 #endif
@@ -73,36 +77,26 @@ import beman.execution.detail.transform_sender;
 
 namespace beman::execution::detail {
 struct on_t {
-    template <typename Env, typename OutSndr>
-    static auto dry_run(OutSndr&& out_sndr) noexcept {
-        auto& [_, data, child] = out_sndr;
-        if constexpr (::beman::execution::scheduler<decltype(data)>) {
-            return ::std::bool_constant<::std::invocable<::beman::execution::get_start_scheduler_t, Env>>{};
-        } else {
-            return ::std::bool_constant<
-                ::std::invocable<::beman::execution::get_completion_scheduler_t<::beman::execution::set_value_t>,
-                                 ::beman::execution::env_of_t<decltype(child)>,
-                                 Env>>{};
-        }
-    }
-
     template <::beman::execution::detail::sender_for<on_t> OutSndr, typename Env>
-        requires(decltype(on_t::dry_run<Env>(::std::declval<OutSndr>()))::value)
     static auto transform_sender(::beman::execution::set_value_t, OutSndr&& out_sndr, const Env& env)
         -> decltype(auto) {
         auto&& data  = out_sndr.template get<1>();
         auto&& child = out_sndr.template get<2>();
 
         if constexpr (::beman::execution::scheduler<decltype(data)>) {
-            auto start_sch = ::beman::execution::get_start_scheduler(env);
+            auto start_sch = ::beman::execution::detail::call_with_default(
+                ::beman::execution::get_start_scheduler, ::beman::execution::detail::not_a_scheduler{}, env);
             return ::beman::execution::continues_on(
                 ::beman::execution::starts_on(::beman::execution::detail::forward_like<OutSndr>(data),
                                               ::beman::execution::detail::forward_like<OutSndr>(child)),
                 ::std::move(start_sch));
         } else {
             auto& [sch, closure] = data;
-            auto orig_sch        = ::beman::execution::get_completion_scheduler<::beman::execution::set_value_t>(
-                ::beman::execution::get_env(child), env);
+            auto orig_sch        = ::beman::execution::detail::call_with_default(
+                ::beman::execution::get_completion_scheduler<::beman::execution::set_value_t>,
+                ::beman::execution::detail::not_a_scheduler{},
+                ::beman::execution::get_env(child),
+                env);
 
             return ::beman::execution::continues_on(
                 ::beman::execution::detail::forward_like<OutSndr>(closure)(
@@ -201,6 +195,9 @@ struct on_t {
         using base = ::beman::execution::detail::hide_completion_queries<ChildAttrs>;
 
         template <typename Env>
+            requires requires(const ChildAttrs& attrs, const Env& env) {
+                ::beman::execution::get_completion_scheduler<::beman::execution::set_value_t>(attrs, env);
+            }
         auto original_sched(const Env& env) const noexcept {
             return ::beman::execution::get_completion_scheduler<::beman::execution::set_value_t>(this->child_attrs,
                                                                                                  env);

@@ -31,6 +31,7 @@ import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
+import beman.execution.detail.overload_set;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
 import beman.execution.detail.meta.transform;
@@ -47,6 +48,7 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.transform_sender;
 import beman.execution.detail.value_signature;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/call_result_t.hpp>
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
@@ -67,9 +69,9 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/movable_value.hpp>
 #include <beman/execution/detail/nested_sender_has_affine.hpp>
+#include <beman/execution/detail/overload_set.hpp>
 #include <beman/execution/detail/remap_attrs.hpp>
 #include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/sender_adaptor.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_error.hpp>
@@ -209,6 +211,20 @@ struct then_t {
         };
         static constexpr auto complete{complete_impl{}};
         // NOLINTEND(bugprone-exception-escape)
+
+        struct then_exception : ::std::exception {};
+        template <typename Sndr, typename... Env>
+        static consteval auto check_types() -> void {
+            auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sndr>,
+                                                                    ::beman::execution::detail::fwd_env_t<Env>...>();
+            auto fn = []<typename... Ts>(Completion (*)(Ts...)) { // Completion: then_t's tag parameter
+                if constexpr (!::std::invocable<::std::remove_cvref_t<::beman::execution::detail::data_type<Sndr>>,
+                                                Ts...>) {
+                    BEMAN_EXECUTION_THROW(then_exception{});
+                }
+            };
+            cs.for_each(::beman::execution::detail::overload_set{fn, [](auto) {}});
+        }
     };
 };
 } // namespace beman::execution::detail

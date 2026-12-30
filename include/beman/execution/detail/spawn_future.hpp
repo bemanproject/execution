@@ -52,9 +52,13 @@ import beman.execution.detail.stop_when;
 import beman.execution.detail.write_env;
 #else
 #include <beman/execution/detail/as_tuple.hpp>
+#include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/connect_result_t.hpp>
+#include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/get_allocator.hpp>
@@ -65,6 +69,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
+#include <beman/execution/detail/meta_prepend.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
 #include <beman/execution/detail/prop.hpp>
 #include <beman/execution/detail/queryable.hpp>

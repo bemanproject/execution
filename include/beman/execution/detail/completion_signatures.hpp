@@ -43,7 +43,7 @@ struct completion_signatures {
         return (::std::same_as<typename completion_signatures_tag<Signatures>::type, Tag> + ... + 0uz);
     }
     template <typename Fun>
-    static constexpr auto for_each(Fun&& fun) noexcept -> void {
+    static constexpr auto for_each(Fun&& fun) -> void {
         (fun(static_cast<Signatures*>(nullptr)), ...);
     }
 };

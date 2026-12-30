@@ -13,11 +13,14 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.basic_operation;
+import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.connect;
 import beman.execution.detail.connect_all;
 import beman.execution.detail.decays_to;
 import beman.execution.detail.dependent_sender;
+import beman.execution.detail.env;
+import beman.execution.detail.first_of;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.product_type;
@@ -26,13 +29,18 @@ import beman.execution.detail.sender;
 import beman.execution.detail.sender_decompose;
 #else
 #include <beman/execution/detail/basic_operation.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/connect_all.hpp>
 #include <beman/execution/detail/decays_to.hpp>
 #include <beman/execution/detail/dependent_sender.hpp>
+#include <beman/execution/detail/env.hpp>
+#include <beman/execution/detail/first_of.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/product_type.hpp>
+#include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_decompose.hpp>
 #endif
@@ -63,6 +71,13 @@ inline constexpr sub_apply_t sub_apply{};
  * \headerfile beman/execution.hpp <beman/execution.hpp>
  * \internal
  */
+template <typename Tag, typename Sndr, typename Env>
+concept check_types_constant = requires {
+    typename ::std::integral_constant<
+        bool,
+        (::beman::execution::detail::get_impls_for<Tag>::template check_types<Sndr, Env>(), true)>;
+};
+
 template <typename Tag, typename Data, typename... Child>
 struct basic_sender : ::beman::execution::detail::product_type<Tag, Data, Child...> {
     //-dk:TODO friend struct ::beman::execution::detail::connect_t;
@@ -114,10 +129,24 @@ struct basic_sender : ::beman::execution::detail::product_type<Tag, Data, Child.
 #endif
     template <::beman::execution::detail::decays_to<basic_sender> Self, typename... Env>
         requires((sizeof...(Env) == 1) || (... && !::beman::execution::dependent_sender<Child>)) &&
-                requires { Tag::template get_completion_signatures<Self, Env...>(); }
-    static consteval auto
-    get_completion_signatures() noexcept(noexcept(Tag::template get_completion_signatures<Self, Env...>())) {
-        return Tag::template get_completion_signatures<Self, Env...>();
+                requires {
+                    ::beman::execution::detail::get_impls_for<Tag>::template check_types<
+                        Self,
+                        ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>>();
+                } &&
+                (!::beman::execution::detail::check_types_constant<
+                     Tag,
+                     Self,
+                     ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>> ||
+                 requires { Tag::template get_completion_signatures<Self, Env...>(); })
+    static consteval auto get_completion_signatures() {
+        using E = ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>;
+        if constexpr (::beman::execution::detail::check_types_constant<Tag, Self, E>) {
+            return Tag::template get_completion_signatures<Self, Env...>();
+        } else {
+            ::beman::execution::detail::get_impls_for<Tag>::template check_types<Self, E>();
+            return ::beman::execution::completion_signatures<>{};
+        }
     }
 
     template <::beman::execution::detail::decays_to<basic_sender> Self>

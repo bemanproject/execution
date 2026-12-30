@@ -1292,6 +1292,13 @@ It has two exposition-only member templates:
 - `default_domain`
 
 <details>
+<summary><code>dependent_sender_error</code></summary>
+<a id="dependent_sender_error"></a>
+
+The class <code>dependent_sender_error</code> is derived from <code>std::exception</code> without any further additions.
+</details>
+
+<details>
 <summary><code>env&lt;Ev...&gt;</code></summary>
 <a id='env'></a>
 The expression <code>env(<i>ev</i>...)</code> creates an environment by combining the environments
@@ -1398,6 +1405,20 @@ and if <code>Promise</code> supports a suitable <code>unhandled_stopped()</code>
 </details>
 
 <details>
+<summary><code><i>call-with-default</i>(<i>fn</i>, <i>def</i>, <i>args...</i>)</code></summary>
+<a id="call-with-default"></a>
+
+The function <code><i>call-with-default</i>(<i>fn</i>, <i>def</i>, <i>args...</i>)</code> returns
+
+<ol>
+<li>the result of <code><i>fn</i>(<i>args...</i>)</code> if this expression is valid,</li>
+<li>the result of <code><i>def</i> otherwise</li>
+</ol>
+
+The <code>noexcept</code> of the function call is what <code>noexcept(<i>result-expr</i>)</code> yields.
+</details>
+
+<details>
 <summary><code>concept <i>class-type</i>&lt;T&gt;</code></summary>
 <a id='class-type'></a>
 Determines if the type <code>T</code> is a decayed class type:
@@ -1437,6 +1458,13 @@ if it has one of these three forms:
 <li><code>set_error_t(T)</code></li>
 <li><code>set_stopped_t()</code></li>
 </ol>
+</details>
+
+<details>
+<summary><code><i>decay-copyable-result-datums</i>(<a href="#completion_signatures"><i>completion-signatures</i></a>)</code></summary>
+<a id="decay-copyable-result-datums"></a>
+
+The function <code><i>decay-copyable-result-datums</i>(<a href="#completion_signatures"><i>completion-signatures</i></a>)</code> takes a specialization of <a href="#completion_signatures"><code>completion_signatures</code></a> as argument and throws an exception (making the function invocation a non-`constexpr` one) if any of these argument type <code>T</code> of any signatures isn't constructible from <code>T</code> to <code>decay_t&lt;T&gt;</code>, i.e., an lvalue would need to be copied but can't be copied.
 </details>
 
 <details>
@@ -1532,6 +1560,46 @@ If <code>same_as&lt;F1, R1(A1...)&gt;</code> and <code>same_as&lt;F2, R2(A2...)&
 <a id='movable-value'></a>
 Determines if objects of type <code>T</code> are movable, non-array values:
 <code>move_constructible&lt;decay_t&lt;T&gt;&gt; &amp;&amp; constructible_from&lt;decay_t&lt;T&gt;, T&gt; &amp;&amp; (!is_array_v&lt;remove_reference_t&lt;T&gt;&gt;)</code>
+</details>
+
+<details>
+<summary><code><i>not-a-scheduler</i></code></summary>
+<a id="not-a-scheduler"></a>
+
+TODO
+</details>
+
+<details>
+<summary><code><i>not-a-scheduler</i></code></summary>
+<a id="not-a-scheduler"></a>
+
+The class <code><i>not-a-scheduler</i></code> is a <a href="#scheduler"><code>scheduler</code></a> without being usable as a scheduler due to the <a href="#scheduler"><code>schedule</code></a> operation returning a <a href="#not-a-sedner"><code><i>not-a-sender</i></code></a>. This class is used by sender senders to deal with specific errors.
+</detail>
+
+<details>
+<summary><code><i>not-a-sender</i></code></summary>
+<a id="not-a-sender"></a>
+
+The class <code><i>not-a-sender</i></code> is a <a href="#sender"><code>sender</code></a> but with its always throwing <a href="#get_completion_signatures"><code>get_completion_signatures</code></a> it isn't a <a href="#sender_in"><code>sender_in</code></a>. It is used to the result
+of <a href="#schedule"><code>schedule</code></a> operation of <a href="#not-a-scheduler"><code><i>not-a-scheduler</i></code></a>.
+
+</details>
+
+<details>
+<summary><code><i>overload-set</i>&lt;<i>Fun</i>...&gt;</code></summary>
+<a id='overload-set'></a>
+
+The class template <code><i>overload-set</i>&lt;<i>Fun</i>...&gt;</code> turns a set of function objects <code><i>Fun</i>...</code> into a function object whose overload set is made up of the function objects. Only class types are supported: neither function pointers nor member function pointers are supported.
+
+<details>
+<summary>Example</summary>
+
+```c++
+assert(1 == std::invoke(overload-set{[](auto){ return 1; }, [](int){ return 2; }}, 0l));
+assert(2 == std::invoke(overload-set{[](auto){ return 1; }, [](int){ return 2; }}, 0));
+```
+</details>
+
 </details>
 
 <details>

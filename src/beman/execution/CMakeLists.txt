@@ -73,6 +73,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/counting_scope_base.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/counting_scope_join.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/data_type.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decay_copyable_result_datums.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decayed_same_as.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decayed_tuple.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decayed_type_list.hpp
@@ -97,6 +98,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/exit_scope_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/exit_scope_sender_in.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/exit_scope_sender_of_t.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/first_of.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/forward_like.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/forwarding_query.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/fwd_env.hpp
@@ -160,6 +162,8 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/new_object.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/non_assignable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nostopstate.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/not_a_scheduler.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/not_a_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nothrow_callable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nothrow_connectable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/notify.hpp
@@ -167,6 +171,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/on_stop_request.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/operation_state.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/operation_state_task.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/overload_set.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/psched_bulk_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/parallel_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/parallel_scheduler_replacement.hpp
@@ -325,6 +330,7 @@ if(BEMAN_USE_MODULES)
                     counting_scope_join.cppm
                     counting_scope.cppm
                     data_type.cppm
+                    decay_copyable_result_datums.cppm
                     decayed_same_as.cppm
                     decayed_tuple.cppm
                     decayed_type_list.cppm
@@ -349,6 +355,7 @@ if(BEMAN_USE_MODULES)
                     exit_scope_sender.cppm
                     exit_scope_sender_in.cppm
                     exit_scope_sender_of_t.cppm
+                    first_of.cppm
                     forward_like.cppm
                     forwarding_query.cppm
                     fwd_env.cppm
@@ -414,12 +421,15 @@ if(BEMAN_USE_MODULES)
                     notify.cppm
                     non_assignable.cppm
                     nostopstate.cppm
+                    not_a_scheduler.cppm
+                    not_a_sender.cppm
                     nothrow_callable.cppm
                     nothrow_connectable.cppm
                     on_stop_request.cppm
                     on.cppm
                     operation_state_task.cppm
                     operation_state.cppm
+                    overload_set.cppm
                     parallel_scheduler.cppm
                     parallel_scheduler_replacement.cppm
                     product_type.cppm

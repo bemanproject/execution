@@ -49,6 +49,13 @@ struct get_impls_for {
         else
             return ::beman::execution::detail::impls_for<Tag>::complete;
     }
+    template <typename Sndr, typename... Env>
+    static consteval auto check_types() {
+        if constexpr (requires { Tag::impls_for::template check_types<Sndr, Env...>(); })
+            Tag::impls_for::template check_types<Sndr, Env...>();
+        else
+            ::beman::execution::detail::impls_for<Tag>::template check_types<Sndr, Env...>();
+    }
 };
 } // namespace beman::execution::detail
 
