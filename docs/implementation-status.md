@@ -202,16 +202,9 @@ Each section containing subelements reflects the state of the "worst" element.
 ### ✅✅✅ [exec.on](https://wg21.link/exec.on) `execution::on`: [`on.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on.hpp)
 ### ✅✅✅ [exec.then](https://wg21.link/exec.then) `execution::then`, `execution::upon_error`, `execution::upon_stopped`: [`then.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/then.hpp)
 
-- 🔴 [exec.then p5](https://wg21.link/exec.then#5) verify <code><i>check-types</i></code>
-
 ### ✅✅✅ [exec.let](https://wg21.link/exec.let) `execution::let_value`, `execution::let_error`, `execution::let_stopped`: [`let.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/let.hpp)
 
-- 🔴 [exec.let p9](https://wg21.link/exec.let#9) verify <code><i>check-types</i></code>
-
 ### ✅✅🔴 [exec.bulk](https://wg21.link/exec.bulk) `execution::bulk`, `execution::bulk_chunked`, and `execution::bulk_unchunked`: [`bulk.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/bulk.hpp)
-
-- 🔴 [exec.bulk p6](https://wg21.link/exec.let#6) verify <code><i>check-types</i></code>
-- 🔴 [exec.bulk p8](https://wg21.link/exec.let#8) verify <code><i>check-types</i></code>
 
 ### ✅✅✅ [exec.when.all](https://wg21.link/exec.when.all) `execution::when_all`: [`when_all.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all.hpp)
 
