@@ -123,4 +123,4 @@ when `single-sender-value-type` is `void` or ill-formed.
 ## `dependent_sender` logic in the spec seems wrong
 
 - `basic-sender` always passes a single `E` to `check-types` instead of forwarding the pack
-- likewise `read_env's single-Env `check-types` should use a pack.
+- likewise `read_env`'s single-Env `check-types` should use a pack.
