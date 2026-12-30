@@ -118,6 +118,10 @@ import beman.execution.detail.type_list;
 #include <beman/execution/detail/suppress_push.hpp>
 
 namespace beman::execution::detail {
+template <typename LetFn, typename... Ts>
+concept let_valid_function =
+    (::std::constructible_from<::std::decay_t<Ts>, Ts> && ...) && ::std::invocable<LetFn, ::std::decay_t<Ts>&...> &&
+    ::beman::execution::sender<::std::invoke_result_t<LetFn, ::std::decay_t<Ts>&...>>;
 template <typename Tag, typename>
 struct let_other_completion : ::std::true_type {};
 template <typename Tag, typename... A>
@@ -424,16 +428,17 @@ struct let_t {
             auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender>,
                                                                     ::beman::execution::detail::fwd_env_t<Env>...>();
             auto fn = []<class... Ts>(Completion (*)(Ts...)) {
-                if constexpr (!(((::std::constructible_from<::std::decay_t<Ts>, Ts> && ...) &&
-                                 ::std::invocable<let_fn, ::std::decay_t<Ts>&...> &&
-                                 ::beman::execution::sender<::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>> &&
-                                 sizeof...(Env) == 0) ||
-                                ::beman::execution::sender_in<
-                                    ::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>,
-                                    decltype(::beman::execution::detail::join_env(
-                                        let_env(::std::declval<::beman::execution::detail::child_type<Sender>>(),
-                                                ::std::declval<Env>()),
-                                        ::beman::execution::detail::fwd_env(::std::declval<Env>())))...>)) {
+                if constexpr (!::beman::execution::detail::let_valid_function<let_fn, Ts...>) {
+                    BEMAN_EXECUTION_THROW(let_exception{});
+                } else if constexpr (0u < sizeof...(Env) &&
+                                     !(::beman::execution::sender_in<
+                                           ::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>,
+                                           decltype(::beman::execution::detail::join_env(
+                                               let_env(
+                                                   ::std::declval<::beman::execution::detail::child_type<Sender>>(),
+                                                   ::std::declval<Env>()),
+                                               ::beman::execution::detail::fwd_env(::std::declval<Env>())))> &&
+                                       ...)) {
                     BEMAN_EXECUTION_THROW(let_exception{});
                 }
             };

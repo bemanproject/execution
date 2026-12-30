@@ -212,7 +212,7 @@ struct then_t {
         static constexpr auto complete{complete_impl{}};
         // NOLINTEND(bugprone-exception-escape)
 
-        struct then_exeception : ::std::exception {};
+        struct then_exception : ::std::exception {};
         template <typename Sndr, typename... Env>
         static consteval auto check_types() -> void {
             auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sndr>,
@@ -220,7 +220,7 @@ struct then_t {
             auto fn = []<typename... Ts>(Completion (*)(Ts...)) { // Completion: then_t's tag parameter
                 if constexpr (!::std::invocable<::std::remove_cvref_t<::beman::execution::detail::data_type<Sndr>>,
                                                 Ts...>) {
-                    BEMAN_EXECUTION_THROW(then_exeception{});
+                    BEMAN_EXECUTION_THROW(then_exception{});
                 }
             };
             cs.for_each(::beman::execution::detail::overload_set{fn, [](auto) {}});

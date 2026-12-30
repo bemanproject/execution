@@ -252,21 +252,18 @@ struct bulk_algo_t {
 
         template <typename Sender, typename... Env>
         static consteval auto check_types() -> void {
-            if constexpr (IsChunked) {
-                auto fn = []<typename... Ts>(::beman::execution::set_value_t (*)(Ts...)) {
-                    using data_t = ::beman::execution::detail::data_type<Sender>;
-                    if constexpr (
-                        !::std::invocable< //::std::remove_cvref_t<::beman::execution::detail::child_type<data_t>>&,
-                            ::std::remove_cvref_t<::beman::execution::detail::data_type<data_t>>,
-                            Ts&...>) {
-                        //-dk:TODO fix bulk::check_types BEMAN_EXECUTION_THROW(bulk_exception{});
-                    }
-                };
-                auto cs =
-                    ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender>,
-                                                                  ::beman::execution::detail::fwd_env_t<Env>...>();
-                cs.for_each(::beman::execution::detail::overload_set(fn, [](auto) {}));
-            }
+            using data_t  = ::beman::execution::detail::data_type<Sender>;
+            using shape_t = ::std::remove_cvref_t<::beman::execution::detail::data_type<data_t>>;
+            using fun_t   = ::std::remove_cvref_t<::beman::execution::detail::child_type<data_t>>;
+            auto fn       = []<typename... Ts>(::beman::execution::set_value_t (*)(Ts...)) {
+                if constexpr (!::beman::execution::detail::bulk_traits<IsChunked, fun_t, shape_t, Ts...>::
+                                  is_invocable) {
+                    BEMAN_EXECUTION_THROW(bulk_exception{});
+                }
+            };
+            auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender>,
+                                                                    ::beman::execution::detail::fwd_env_t<Env>...>();
+            cs.for_each(::beman::execution::detail::overload_set(fn, [](auto) {}));
         }
     };
 };

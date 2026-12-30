@@ -194,11 +194,7 @@ struct when_all_t {
     template <typename Sender>
     struct get_signatures<Sender> : get_signatures<Sender, ::beman::execution::env<>> {};
     template <typename Data, typename Env, typename... Sender>
-        requires(... && ::beman::execution::sender_in<Sender, when_all_env<Env>>) &&
-                (... && (::beman::execution::completion_signatures_of_t<Sender, when_all_env<Env>>::count_of(
-                             ::beman::execution::set_value) <= 1u)) &&
-                (... && ::beman::execution::detail::is_decay_copyable_sigs_v<
-                            ::beman::execution::completion_signatures_of_t<Sender, when_all_env<Env>>>)
+        requires(... && ::beman::execution::sender_in<Sender, when_all_env<Env>>)
     struct get_signatures<
         ::beman::execution::detail::basic_sender<::beman::execution::detail::when_all_t, Data, Sender...>,
         Env> {
