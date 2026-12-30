@@ -303,7 +303,7 @@ auto test_is_dependent_sender_helper() -> void {
 struct constant_value {
     static constexpr auto value() -> int { return 17; }
 };
-inline int runtime_global_value{17};
+[[maybe_unused]] inline int runtime_global_value{17};
 struct throwing_value {
     static constexpr auto value() -> int {
 #ifdef __cpp_exceptions
