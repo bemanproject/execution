@@ -71,11 +71,11 @@ inline constexpr sub_apply_t sub_apply{};
  * \headerfile beman/execution.hpp <beman/execution.hpp>
  * \internal
  */
-template <typename Tag, typename Sndr, typename Env>
+template <typename Tag, typename Sndr, typename... Env>
 concept check_types_constant = requires {
     typename ::std::integral_constant<
         bool,
-        (::beman::execution::detail::get_impls_for<Tag>::template check_types<Sndr, Env>(), true)>;
+        (::beman::execution::detail::get_impls_for<Tag>::template check_types<Sndr, Env...>(), true)>;
 };
 
 template <typename Tag, typename Data, typename... Child>
@@ -129,22 +129,14 @@ struct basic_sender : ::beman::execution::detail::product_type<Tag, Data, Child.
 #endif
     template <::beman::execution::detail::decays_to<basic_sender> Self, typename... Env>
         requires((sizeof...(Env) == 1) || (... && !::beman::execution::dependent_sender<Child>)) &&
-                requires {
-                    ::beman::execution::detail::get_impls_for<Tag>::template check_types<
-                        Self,
-                        ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>>();
-                } &&
-                (!::beman::execution::detail::check_types_constant<
-                     Tag,
-                     Self,
-                     ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>> ||
+                requires { ::beman::execution::detail::get_impls_for<Tag>::template check_types<Self, Env...>(); } &&
+                (!::beman::execution::detail::check_types_constant<Tag, Self, Env...> ||
                  requires { Tag::template get_completion_signatures<Self, Env...>(); })
     static consteval auto get_completion_signatures() {
-        using E = ::beman::execution::detail::first_of_t<Env..., ::beman::execution::env<>>;
-        if constexpr (::beman::execution::detail::check_types_constant<Tag, Self, E>) {
+        if constexpr (::beman::execution::detail::check_types_constant<Tag, Self, Env...>) {
             return Tag::template get_completion_signatures<Self, Env...>();
         } else {
-            ::beman::execution::detail::get_impls_for<Tag>::template check_types<Self, E>();
+            ::beman::execution::detail::get_impls_for<Tag>::template check_types<Self, Env...>();
             return ::beman::execution::completion_signatures<>{};
         }
     }

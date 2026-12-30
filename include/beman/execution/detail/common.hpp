@@ -30,11 +30,15 @@
 #ifdef __cpp_exceptions
 #define BEMAN_EXECUTION_TRY try
 #define BEMAN_EXECUTION_CATCH(e) catch (e)
+#define BEMAN_EXECUTION_FUNCTION_TRY try
+#define BEMAN_EXECUTION_FUNCTION_CATCH(b) catch b
 #define BEMAN_EXECUTION_THROW(...) throw __VA_ARGS__
 #define BEMAN_EXECUTION_RETHROW(ep) ::std::rethrow_exception(ep)
 #else
 #define BEMAN_EXECUTION_TRY if constexpr (true)
 #define BEMAN_EXECUTION_CATCH(e) else
+#define BEMAN_EXECUTION_FUNCTION_TRY
+#define BEMAN_EXECUTION_FUNCTION_CATCH(b)
 #define BEMAN_EXECUTION_THROW(...) ::std::terminate()
 #define BEMAN_EXECUTION_RETHROW(ep) ::std::terminate()
 #endif

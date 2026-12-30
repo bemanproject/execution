@@ -13,6 +13,7 @@ import beman.execution;
 import beman.execution.detail;
 #else
 #include <beman/execution.hpp>
+#include <beman/execution/detail/is_dependent_sender_helper.hpp>
 #include <beman/execution/detail/sender_in_of.hpp>
 #include <beman/execution/detail/sender_in_of_impl.hpp>
 #include <beman/execution/detail/sender_of.hpp>
@@ -279,6 +280,25 @@ auto test_sender_of() -> void {
     static_assert(!test_detail::sender_of<sender_in_of<int, bool>, bool, int>);
 }
 
+template <bool Dependent>
+struct dependent {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename... E>
+    static consteval auto get_completion_signatures() {
+        if constexpr (Dependent && 0u == sizeof...(E)) {
+            throw ::beman::execution::dependent_sender_error{};
+        }
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+};
+
+auto test_is_dependent_sender_helper() -> void {
+    static_assert(!::beman::execution::detail::is_dependent_sender_helper<dependent<false>>());
+#if defined(__cpp_constexpr_exceptions) && 202411L <= __cpp_constexpr_exceptions
+    static_assert(::beman::execution::detail::is_dependent_sender_helper<dependent<true>>());
+#endif
+}
+
 } // namespace
 
 TEST(exec_snd_concepts) {
@@ -293,4 +313,5 @@ TEST(exec_snd_concepts) {
     test_sender_in_of_impl();
     test_sender_in_of();
     test_sender_of();
+    test_is_dependent_sender_helper();
 }

@@ -1521,6 +1521,14 @@ Determines if <code><i>Sched</i></code> is a scheduler (i.e., <code>scheduler&lt
 </details>
 
 <details>
+<summary><code><i>is-dependent-sender-helper</i>&lt;<i>Sender</i>&gt;</code></summary>
+<a id='is-dependent-sender-helper'></a>
+
+The <code>consteval</code> function template <code><i>is-dependent-sender-helper</i>&lt;<i>Sender</i>&gt;</code> turns a potentially throwing call to <code><a href="#get_completion_signatures">get_completion_signatures</a>&lt;<i>Sender</i>&gt;()</code> into a Boolean constant: if this invocation throws, it returns <code>false</code> otherwise it returns <code>true</code>.
+
+</details>
+
+<details>
 <summary><code><i>JOIN-ENV</i>(ev1, ev2)</code></summary>
 <a id='JOIN-ENV'></a>
 The expression <code><i>JOIN-ENV</i>(ev1, ev2)</code> yields a queryable object <code>env</code> such that for a query <code>qry</code> and a pack of arguments <code>a...</code> the result of the expression <code>env.query(qry, a...)</code> is

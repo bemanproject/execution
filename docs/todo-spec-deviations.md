@@ -119,3 +119,8 @@ when the child isn't `sender_in`. If the child's value type is `void`,
 it forms `optional<void>`, which is ill-formed. The library reports
 this with a `static_assert` instead. LWG candidate: return `not-a-sender()`
 when `single-sender-value-type` is `void` or ill-formed.
+
+## `dependent_sender` logic in the spec seems wrong
+
+- `basic-sender` always passes a single `E` to `check-types` instead of forwarding the pack
+- likewise `read_env's single-Env `check-types` should use a pack.

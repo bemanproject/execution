@@ -20,7 +20,9 @@ import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
+import beman.execution.detail.dependent_sender_error;
 import beman.execution.detail.env_of_t;
+import beman.execution.detail.first_of;
 import beman.execution.detail.get_completion_domain;
 import beman.execution.detail.get_completion_scheduler;
 import beman.execution.detail.get_domain;
@@ -37,7 +39,9 @@ import beman.execution.detail.set_value;
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
+#include <beman/execution/detail/dependent_sender_error.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
+#include <beman/execution/detail/first_of.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
 #include <beman/execution/detail/get_domain.hpp>
@@ -138,14 +142,20 @@ struct read_env_t {
         };
         static constexpr start_impl start{};
 
-        template <typename Sndr, typename Env>
+        template <typename Sndr, typename... Env>
         static consteval void check_types() {
-            using query_type = ::std::decay_t<::beman::execution::detail::data_type<Sndr>>;
-            if constexpr (!requires(const Env& env) { query_type()(env); }) {
-                BEMAN_EXECUTION_THROW(
-                    ::std::logic_error("query is not invocable with the environment of the receiver"));
-            } else if constexpr (::std::same_as<::std::invoke_result_t<query_type, const Env&>, void>) {
-                BEMAN_EXECUTION_THROW(::std::logic_error("query returns void with the environment of the receiver"));
+            if constexpr (sizeof...(Env) == 0) {
+                BEMAN_EXECUTION_THROW(::beman::execution::detail::dependent_sender_error<Sndr>());
+            } else {
+                using Env1       = ::beman::execution::detail::first_of_t<Env...>;
+                using query_type = ::std::decay_t<::beman::execution::detail::data_type<Sndr>>;
+                if constexpr (!requires(const Env1& env) { query_type()(env); }) {
+                    BEMAN_EXECUTION_THROW(
+                        ::std::logic_error("query is not invocable with the environment of the receiver"));
+                } else if constexpr (::std::same_as<::std::invoke_result_t<query_type, const Env1&>, void>) {
+                    BEMAN_EXECUTION_THROW(
+                        ::std::logic_error("query returns void with the environment of the receiver"));
+                }
             }
         }
     };
