@@ -109,3 +109,13 @@ isn't a usable scheduler. However, it doesn't actually list the relevant members
 is lacking an equality operator and a `get_forward_progress_guarantee` query. This
 implementations version has both of these and, thus, `scheduler<not_a_scheduler>` is
 `true`.
+
+## `stopped_as_optional::check_types` isn't quite right
+
+The implementation uses `single_sender_value_type` with a mandatory env while the spec
+uses `FWD-ENV-T(Env)...` which can be empty.
+Separately, the spec's `transform_sender` only returns `not-a-sender()`
+when the child isn't `sender_in`. If the child's value type is `void`,
+it forms `optional<void>`, which is ill-formed. The library reports
+this with a `static_assert` instead. LWG candidate: return `not-a-sender()`
+when `single-sender-value-type` is `void` or ill-formed.

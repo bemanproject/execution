@@ -136,12 +136,6 @@ struct when_all_value_types<::beman::execution::detail::type_list<T...>> {
     using type = ::beman::execution::completion_signatures<::beman::execution::set_value_t(T...)>;
 };
 
-template <typename Sender>
-concept valid_when_all_sender =
-    ::beman::execution::sender<Sender> &&
-    (::beman::execution::dependent_sender<Sender> ||
-     ::beman::execution::completion_signatures_of_t<Sender>::count_of(::beman::execution::set_value) <= 1uz);
-
 inline constexpr auto make_when_all_env = [](const ::beman::execution::inplace_stop_source& stop_src,
                                              const auto&                                    env) noexcept {
     return ::beman::execution::detail::join_env(
@@ -160,7 +154,7 @@ static_assert(std::same_as<::beman::execution::inplace_stop_token,
 
 struct when_all_t {
     template <::beman::execution::sender... Sender>
-        requires(0u != sizeof...(Sender)) && (... && beman::execution::detail::valid_when_all_sender<Sender>)
+        requires(0u != sizeof...(Sender)) && (... && beman::execution::sender<Sender>)
     auto operator()(Sender&&... sender) const
         noexcept((... && ::std::is_nothrow_constructible_v<::std::remove_cvref_t<Sender>, Sender>)) {
         return ::beman::execution::detail::make_sender(*this, {}, ::std::forward<Sender>(sender)...);

@@ -202,6 +202,9 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_for.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_has_affine.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in_of_impl.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in_of.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_of.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_to.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sends.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sends_stopped.hpp
@@ -451,6 +454,7 @@ if(BEMAN_USE_MODULES)
                     scheduler.cppm
                     scope_association.cppm
                     scope_token.cppm
+                    sender.cppm
                     sender_adaptor_closure.cppm
                     sender_adaptor.cppm
                     sender_awaitable.cppm
@@ -458,7 +462,9 @@ if(BEMAN_USE_MODULES)
                     sender_for.cppm
                     sender_has_affine.cppm
                     sender_in.cppm
-                    sender.cppm
+                    sender_in_of_impl.cppm
+                    sender_in_of.cppm
+                    sender_of.cppm
                     sender_to.cppm
                     sends.cppm
                     sends_stopped.cppm
