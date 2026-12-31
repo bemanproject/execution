@@ -141,3 +141,7 @@ is only applied when an environment is given). Without an environment the spec's
 dependent but its signatures are those of the child, not of the adaptor. LWG candidate:
 either these adaptors are dependent by design (and p3.5 needs an exception), or they
 need completion signatures that don't rely on `transform_sender`.
+
+## `inline_attrs` prefers `get_start_scheduler` over `get_scheduler`
+
+Without both some tests fail. The general move is towards using `get_start_scheduler`.
