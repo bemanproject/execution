@@ -192,7 +192,8 @@ var NAVTREE =
       [ "<span class=\"tt\">not_a_scheduler</span> is a <span class=\"tt\">scheduler</span>", "md_docs_2todo-spec-deviations.html#autotoc_md140", null ],
       [ "<span class=\"tt\">stopped_as_optional::check_types</span> isn't quite right", "md_docs_2todo-spec-deviations.html#autotoc_md141", null ],
       [ "<span class=\"tt\">dependent_sender</span> logic in the spec seems wrong", "md_docs_2todo-spec-deviations.html#autotoc_md142", null ],
-      [ "<span class=\"tt\">stopped_as_optional</span> and <span class=\"tt\">stopped_as_error</span> are dependent with a non-dependent child", "md_docs_2todo-spec-deviations.html#autotoc_md143", null ]
+      [ "<span class=\"tt\">stopped_as_optional</span> and <span class=\"tt\">stopped_as_error</span> are dependent with a non-dependent child", "md_docs_2todo-spec-deviations.html#autotoc_md143", null ],
+      [ "<span class=\"tt\">inline_attrs</span> prefers <span class=\"tt\">get_start_scheduler</span> over <span class=\"tt\">get_scheduler</span>", "md_docs_2todo-spec-deviations.html#autotoc_md144", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -219,7 +220,7 @@ var NAVTREEINDEX =
 [
 "affine_8hpp_source.html",
 "md_docs_2implementation-status.html#autotoc_md24",
-"structbeman_1_1execution26_1_1completion__signatures_1_1completion__signatures__tag.html"
+"structbeman_1_1execution26_1_1completion__signatures.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

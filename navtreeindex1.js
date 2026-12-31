@@ -119,6 +119,7 @@ var NAVTREEINDEX1 =
 "md_docs_2todo-spec-deviations.html#autotoc_md141":[8,5],
 "md_docs_2todo-spec-deviations.html#autotoc_md142":[8,6],
 "md_docs_2todo-spec-deviations.html#autotoc_md143":[8,7],
+"md_docs_2todo-spec-deviations.html#autotoc_md144":[8,8],
 "meta__bind_8hpp_source.html":[12,0,1,0,0,0,114],
 "meta__combine_8hpp_source.html":[12,0,1,0,0,0,115],
 "meta__contain__same_8hpp_source.html":[12,0,1,0,0,0,116],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "stopped__as__error_8hpp_source.html":[12,0,1,0,0,0,200],
 "stopped__as__optional_8hpp_source.html":[12,0,1,0,0,0,201],
 "store__receiver_8hpp_source.html":[12,0,1,0,0,0,202],
-"structbeman_1_1execution26_1_1as__awaitable__t.html":[11,0,0,1,1],
-"structbeman_1_1execution26_1_1completion__signatures.html":[11,0,0,1,2]
+"structbeman_1_1execution26_1_1as__awaitable__t.html":[11,0,0,1,1]
 };
