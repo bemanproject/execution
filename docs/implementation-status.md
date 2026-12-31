@@ -103,13 +103,13 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV-T</i>(Env)</code>: [`fwd_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
 - ✅✅✅ [exec.snd.expos p5](https://wg21.link/exec.snd.expos#5) <code><i>MAKE-ENV</i>(q, v)</code>: [`make_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/make_env.hpp)
 - ✅✅✅ [exec.snd.expos p6](https://wg21.link/exec.snd.expos#6) <code><i>JOIN-ENV</i>(ev1, ev2)</code>: [`join_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/join_env.hpp)
-- ✅🔴✅ [exec.snd.expos p8](https://wg21.link/exec.snd.expos#8) <code><i>COMMON-DOMAIN</i>(domains...)</code>: [`common_domain.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/common_domain.hpp)
+- ✅✅✅ [exec.snd.expos p8](https://wg21.link/exec.snd.expos#8) <code><i>COMMON-DOMAIN</i>(domains...)</code>: [`common_domain.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/common_domain.hpp)
 - ✅✅✅ [exec.snd.expos p9](https://wg21.link/exec.snd.expos#9) <code><i>COMPL-DOMAIN</i>(sndr, ev...)</code>: [`compl_domain.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/compl_domain.hpp) 🚨 the name appears to be unused!
 - ✅✅✅ [exec.snd.expos p10](https://wg21.link/exec.snd.expos#10) <code><i>SCHED-ENV</i>(sch)</code>: [`sched_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sched_env.hpp)
 - ✅✅✅ [exec.snd.expos p11](https://wg21.link/exec.snd.expos#11) <code><i>SET-VALUE</i>(rcvr, expr)</code>: [`set_value.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_value.hpp), <code><i>TRY-EVAL</i>(expr)</code>: [`common.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/common.hpp), <code><i>TRY-SET-VALUE</i>(rcvr, expr)</code>
 - ✅✅✅ [exec.snd.expos p12](https://wg21.link/exec.snd.expos#12) <code><i>query-with-default</i>(tag, env, value)</code>: [`query_with_default.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/query_with_default.hpp)
-- ✅🔴🔴 [exec.snd.expos p15](https://wg21.link/exec.snd.expos#15) <code><i>emplace-from</i>{fun}</code>: [`emplace_from.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/emplace_from.hpp)
-- ✅🔴🔴 [exec.snd.expos p12](https://wg21.link/exec.snd.expos#16) <code><i>on-stop-request</i>{stop_source}</code>: [`on_stop_request.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on_stop_request.hpp)
+- ✅✅🔴 [exec.snd.expos p15](https://wg21.link/exec.snd.expos#15) <code><i>emplace-from</i>{fun}</code>: [`emplace_from.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/emplace_from.hpp)
+- ✅✅🔴 [exec.snd.expos p12](https://wg21.link/exec.snd.expos#16) <code><i>on-stop-request</i>{stop_source}</code>: [`on_stop_request.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on_stop_request.hpp)
 - ✅✅✅ [exec.snd.expos p17](https://wg21.link/exec.snd.expos#17) <code><i>product-type</i>{members...}</code>: [`product_type.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/product_type.hpp)
 - ✅✅✅ [exec.snd.expos p23](https://wg21.link/exec.snd.expos#23) <code><i>valid-specialization</i>&lt;T, Args...&gt;</code>: [`valid_specialization.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_specialization.hpp)
 - ✅✅✅ [exec.snd.expos p24](https://wg21.link/exec.snd.expos#24) <code><i>make-sender</i>(tag, data = <i>empty</i>{}, child...)</code>: [`make_sender.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/make_sender.hpp)
@@ -181,8 +181,8 @@ Each section containing subelements reflects the state of the "worst" element.
 ### ✅✅✅ [exec.schedule](https://wg21.link/exec.schedule) `execution::schedule`: [`schedule.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule.hpp)
 ### ✅✅✅ [exec.just](https://wg21.link/exec.just) `execution::just`, `exuection::just_error`, `execution::just_stopped`: [`just.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/just.hpp)
 ### ✅✅✅ [exec.read.env](https://wg21.link/exec.read.env) `execution::read_env`: [`read_env.hpp`](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/read_env.hpp)
-## ✅🔴🔴 [exec.adapt](https://wg21.link/exec.adapt) Sender adaptors
-### ✅🔴🔴 [exec.adapt.general](https://wg21.link/exec.adapt.general) General
+## ✅✅🔴 [exec.adapt](https://wg21.link/exec.adapt) Sender adaptors
+### ✅✅🔴 [exec.adapt.general](https://wg21.link/exec.adapt.general) General
 
 ### ✅✅🔴 [exec.adapt.obj](https://wg21.link/exec.adapt.obj) Closure objects
 
