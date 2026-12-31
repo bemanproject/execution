@@ -28,7 +28,7 @@ var NAVTREE =
     [ "Asynchronous Operation Support", "index.html", null ],
     [ "Contributing to <span class=\"tt\">beman::execution</span>", "md_docs_2contributing.html", null ],
     [ "Implementation Status", "md_docs_2implementation-status.html", [
-      [ "✅🔴🔴 <a href=\"https://wg21.link/exec\">exec</a> Execution control library", "md_docs_2implementation-status.html#autotoc_md2", [
+      [ "✅✅🔴 <a href=\"https://wg21.link/exec\">exec</a> Execution control library", "md_docs_2implementation-status.html#autotoc_md2", [
         [ "✅✅✅ <a href=\"https://wg21.link/exec.general\">exec.general</a> General", "md_docs_2implementation-status.html#autotoc_md3", null ],
         [ "✅✅✅ <a href=\"https://wg21.link/exec.queryable\">exec.queryable</a> Query and queryables", "md_docs_2implementation-status.html#autotoc_md4", [
           [ "❎❎❎ <a href=\"https://wg21.link/exec.queryable.general\">exec.queryable.general</a> General", "md_docs_2implementation-status.html#autotoc_md5", null ],
@@ -62,9 +62,9 @@ var NAVTREE =
           [ "✅✅✅ <a href=\"https://wg21.link/exec.opstate.general\">exec.opstate.general</a> General: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/operation_state.hpp\"><span class=\"tt\">operation_state.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md30", null ],
           [ "✅✅✅ <a href=\"https://wg21.link/exec.opstate.start\">exec.opstate.start</a> <span class=\"tt\">execution::start</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/start.hpp\"><span class=\"tt\">start.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md31", null ]
         ] ],
-        [ "✅🔴🔴 <a href=\"https://wg21.link/exec.snd\">exec.snd</a> Senders", "md_docs_2implementation-status.html#autotoc_md32", [
+        [ "✅✅🔴 <a href=\"https://wg21.link/exec.snd\">exec.snd</a> Senders", "md_docs_2implementation-status.html#autotoc_md32", [
           [ "❎❎❎ <a href=\"https://wg21.link/exec.snd.general\">exec.snd.general</a> General", "md_docs_2implementation-status.html#autotoc_md33", null ],
-          [ "✅🔴🔴 <a href=\"https://wg21.link/exec.snd.expos\">exec.snd.expos</a> Exposition-only entities", "md_docs_2implementation-status.html#autotoc_md34", null ],
+          [ "✅✅🔴 <a href=\"https://wg21.link/exec.snd.expos\">exec.snd.expos</a> Exposition-only entities", "md_docs_2implementation-status.html#autotoc_md34", null ],
           [ "✅✅🔴 <a href=\"https://wg21.link/exec.snd.concepts\">exec.snd.concepts</a> Sender concepts", "md_docs_2implementation-status.html#autotoc_md35", null ],
           [ "✅✅🔴 <a href=\"https://wg21.link/exec.awaitable\">exec.awaitable</a> Awaitable helpers", "md_docs_2implementation-status.html#autotoc_md36", null ],
           [ "✅✅🔴 <a href=\"https://wg21.link/exec.domain.indeterminate\">exec.domain.indeterminate</a> <span class=\"tt\">execution::indeterminate_domain</span>: <a href=\"https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/indeterminate_domain.hpp\"><span class=\"tt\">indeterminate_domain.hpp</span></a>", "md_docs_2implementation-status.html#autotoc_md37", null ],
