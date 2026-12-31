@@ -14,16 +14,17 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.completion_signatures;
-import beman.execution.detail.get_forward_progress_guarantee;
 import beman.execution.detail.get_completion_domain;
 import beman.execution.detail.get_completion_scheduler;
 import beman.execution.detail.get_domain;
+import beman.execution.detail.get_forward_progress_guarantee;
+import beman.execution.detail.get_scheduler;
 import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.inline_attrs;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.receiver;
-import beman.execution.detail.scheduler;
 import beman.execution.detail.scheduler_tag;
+import beman.execution.detail.scheduler;
 import beman.execution.detail.sender;
 import beman.execution.detail.set_value;
 #else
@@ -39,7 +40,6 @@ import beman.execution.detail.set_value;
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/set_value.hpp>
-
 #endif
 
 namespace beman::execution {
@@ -89,6 +89,8 @@ struct inline_scheduler {
             -> state<Rcvr> {
             return {::std::forward<Rcvr>(receiver)};
         }
+
+        inline_scheduler query(const ::beman::execution::get_scheduler_t&) const noexcept { return {}; }
     };
 
     static constexpr auto schedule() noexcept -> sender { return {}; }

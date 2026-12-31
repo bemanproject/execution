@@ -9,11 +9,13 @@
 import beman.execution.detail.get_completion_domain;
 import beman.execution.detail.get_completion_scheduler;
 import beman.execution.detail.get_domain;
+import beman.execution.detail.get_scheduler;
 import beman.execution.detail.get_start_scheduler;
 #else
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
 #include <beman/execution/detail/get_domain.hpp>
+#include <beman/execution/detail/get_scheduler.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>
 #endif
 
@@ -27,6 +29,13 @@ struct inline_attrs {
         requires requires(const Env& env) { ::beman::execution::get_start_scheduler(env); }
     static constexpr auto query(const ::beman::execution::get_completion_scheduler_t<Tag>&, const Env& env) noexcept {
         return ::beman::execution::get_start_scheduler(env);
+    }
+    template <typename Env>
+        requires(
+            !requires(const Env& env) { ::beman::execution::get_start_scheduler(env); } &&
+            requires(const Env& env) { ::beman::execution::get_scheduler(env); })
+    static constexpr auto query(const ::beman::execution::get_completion_scheduler_t<Tag>&, const Env& env) noexcept {
+        return ::beman::execution::get_scheduler(env);
     }
 
     template <typename Env>
