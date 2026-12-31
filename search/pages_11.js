@@ -33,7 +33,7 @@ var searchData=
   ['seems_20wrong_30',['&lt;span class=&quot;tt&quot;&gt;dependent_sender&lt;/span&gt; logic in the spec seems wrong',['../md_docs_2todo-spec-deviations.html#autotoc_md142',1,'']]],
   ['sender_31',['&lt;span class=&quot;tt&quot;&gt;not_a_sender&lt;/span&gt; doesn&apos;t properly check for not being a dependent sender',['../md_docs_2todo-spec-deviations.html#autotoc_md139',1,'']]],
   ['sender_20adaptors_32',['Sender Adaptors',['../md_docs_2overview.html#autotoc_md126',1,'']]],
-  ['sender_20adaptors_33',['✅🔴🔴 &lt;a href=&quot;https://wg21.link/exec.adapt&quot;&gt;exec.adapt&lt;/a&gt; Sender adaptors',['../md_docs_2implementation-status.html#autotoc_md47',1,'']]],
+  ['sender_20adaptors_33',['✅✅🔴 &lt;a href=&quot;https://wg21.link/exec.adapt&quot;&gt;exec.adapt&lt;/a&gt; Sender adaptors',['../md_docs_2implementation-status.html#autotoc_md47',1,'']]],
   ['sender_20concepts_34',['✅✅🔴 &lt;a href=&quot;https://wg21.link/exec.snd.concepts&quot;&gt;exec.snd.concepts&lt;/a&gt; Sender concepts',['../md_docs_2implementation-status.html#autotoc_md35',1,'']]],
   ['sender_20consumers_35',['Sender Consumers',['../md_docs_2overview.html#autotoc_md127',1,'']]],
   ['sender_20consumers_36',['✅✅🔴 &lt;a href=&quot;https://wg21.link/exec.consumers&quot;&gt;exec.consumers&lt;/a&gt; Sender consumers',['../md_docs_2implementation-status.html#autotoc_md66',1,'']]],
