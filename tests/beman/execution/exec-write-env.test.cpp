@@ -26,6 +26,7 @@ struct property {
         int  value{};
         auto operator==(const data&) const -> bool = default;
     };
+    static constexpr auto query(const test_std::forwarding_query_t&) noexcept -> bool { return true; }
 };
 
 struct write_env_env {

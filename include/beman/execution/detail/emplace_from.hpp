@@ -32,7 +32,10 @@ struct emplace_from {
     using type = ::beman::execution::detail::call_result_t<Fun>;
     Fun fun;
 
-    explicit constexpr operator type() && noexcept(::beman::execution::detail::nothrow_callable<Fun>) {
+    constexpr auto operator()() && noexcept(::beman::execution::detail::nothrow_callable<Fun>) -> type {
+        return ::std::move(fun)();
+    }
+    constexpr operator type() && noexcept(::beman::execution::detail::nothrow_callable<Fun>) {
         return ::std::move(fun)();
     }
 };

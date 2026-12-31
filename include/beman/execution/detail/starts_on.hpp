@@ -49,6 +49,7 @@ import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/continues_on.hpp>
@@ -70,9 +71,11 @@ import beman.execution.detail.set_value;
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
+#include <beman/execution/detail/query_with_default.hpp>
 #include <beman/execution/detail/sched_env.hpp>
 #include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/scheduler.hpp>
+#include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_for.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/sends_stopped.hpp>
@@ -88,7 +91,7 @@ struct starts_on_t {
     template <::beman::execution::detail::sender_for<::beman::execution::detail::starts_on_t> Sender, typename Env>
         requires ::beman::execution::sender_in<::beman::execution::detail::child_type<Sender>,
                                                ::beman::execution::detail::fwd_env_t<Env>>
-    static auto transform_sender(::beman::execution::set_value_t, Sender&& sender, const Env&) noexcept {
+    static auto transform_sender(::beman::execution::set_value_t, Sender&& sender, const Env&) {
         auto&&         sched{sender.template get<1>()};
         auto&&         child{sender.template get<2>()};
         constexpr bool is_nothrow = ::std::is_nothrow_move_constructible_v<::std::remove_cvref_t<decltype(child)>>;
@@ -157,7 +160,9 @@ struct starts_on_t {
     };
 
     template <::beman::execution::scheduler Scheduler, ::beman::execution::sender Sender>
-    auto operator()(Scheduler&& scheduler, Sender&& sender) const {
+    auto operator()(Scheduler&& scheduler, Sender&& sender) const
+        noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Scheduler>, Scheduler> &&
+                 ::std::is_nothrow_constructible_v<::std::remove_cvref_t<Sender>, Sender>) {
         return ::beman::execution::detail::make_sender(
             *this, ::std::forward<Scheduler>(scheduler), ::std::forward<Sender>(sender));
     }

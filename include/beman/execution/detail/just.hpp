@@ -10,6 +10,7 @@ import std;
 #else
 #include <concepts>
 #include <memory>
+#include <type_traits>
 #include <utility>
 #endif
 #ifdef BEMAN_HAS_MODULES
@@ -27,6 +28,8 @@ import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 #else
+#include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/impls_for.hpp>
@@ -34,6 +37,7 @@ import beman.execution.detail.set_value;
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/movable_value.hpp>
 #include <beman/execution/detail/product_type.hpp>
+#include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
@@ -54,13 +58,14 @@ struct just_t {
         requires ::beman::execution::detail::just_size<Completion, T...> &&
                  (::beman::execution::detail::movable_value<T> && ...)
     auto operator()(T&&... arg) const
-        noexcept((::std::is_nothrow_constructible_v<::std::remove_cvref_t<T>, T> && ...)) {
+        noexcept((... && ::std::is_nothrow_constructible_v<::std::remove_cvref_t<T>, T>)) {
         return ::beman::execution::detail::make_sender(
             *this, ::beman::execution::detail::product_type{::std::forward<T>(arg)...});
     }
 
     template <::beman::execution::sender Sender>
-    static auto affine(Sender&& sndr) noexcept {
+    static auto
+    affine(Sender&& sndr) noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Sender>, Sender>) {
         return ::std::forward<Sender>(sndr);
     }
 

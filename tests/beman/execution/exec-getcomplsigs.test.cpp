@@ -7,6 +7,8 @@
 import std;
 #else
 #include <concepts>
+#include <coroutine>
+#include <exception>
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
@@ -97,9 +99,126 @@ auto test_get_completion_signatures() {
     //-dk:TODO do get_completion_signatures tests for awaitables
 }
 
+template <typename S, typename... Env>
+concept can_get_completion_signatures = requires { test_std::get_completion_signatures<S, Env...>(); };
+
+struct invalid_env_complsigs_sender {
+    using sender_concept = test_std::sender_tag;
+
+    template <typename>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(int)>{};
+    }
+
+    template <typename, typename>
+    static consteval auto get_completion_signatures() {
+        return 42;
+    }
+};
+
+struct invalid_complsigs_awaitable {
+    using sender_concept = test_std::sender_tag;
+
+    template <typename>
+    static consteval auto get_completion_signatures() {
+        return 42;
+    }
+
+    auto await_ready() noexcept -> bool { return true; }
+    auto await_suspend(std::coroutine_handle<>) noexcept -> void {}
+    auto await_resume() noexcept -> int { return 0; }
+};
+
+struct lvalue_rvalue_awaitable {
+    auto await_ready() noexcept -> bool { return true; }
+    auto await_suspend(std::coroutine_handle<>) noexcept -> void {}
+    auto await_resume() & noexcept -> int { return 0; }
+    auto await_resume() && noexcept -> long { return 0; }
+};
+
+struct lvalue_only_awaitable {
+    auto await_ready() noexcept -> bool { return true; }
+    auto await_suspend(std::coroutine_handle<>) noexcept -> void {}
+    auto await_resume() & noexcept -> int { return 0; }
+};
+
+struct long_awaitable {
+    auto await_ready() noexcept -> bool { return true; }
+    auto await_suspend(std::coroutine_handle<>) noexcept -> void {}
+    auto await_resume() noexcept -> long { return 0; }
+};
+
+struct query_int {
+    using forwarding_query = void;
+};
+
+struct env_with_int {
+    int  value{};
+    auto query(const query_int&) const noexcept -> int { return value; }
+};
+
+struct env_dependent_as_awaitable {
+    template <typename Promise>
+    auto as_awaitable(Promise&) const noexcept {
+        if constexpr (requires(const Promise& p) {
+                          { p.get_env().query(query_int{}) } -> std::same_as<int>;
+                      }) {
+            return lvalue_only_awaitable{};
+        } else {
+            return long_awaitable{};
+        }
+    }
+};
+
+auto test_issue_378() -> void {
+    static_assert(test_std::sender<invalid_env_complsigs_sender>);
+    static_assert(test_std::sender_in<invalid_env_complsigs_sender>);
+    static_assert(not test_std::sender_in<invalid_env_complsigs_sender, test_std::env<>>);
+
+    static_assert(test_std::sender<invalid_complsigs_awaitable>);
+    static_assert(not test_std::sender_in<invalid_complsigs_awaitable>);
+    static_assert(not test_std::sender_in<invalid_complsigs_awaitable, test_std::env<>>);
+}
+
+auto test_issue_381() -> void {
+    using expected_int = test_std::completion_signatures<test_std::set_value_t(int),
+                                                         test_std::set_error_t(std::exception_ptr),
+                                                         test_std::set_stopped_t()>;
+
+    static_assert(
+        std::same_as<decltype(test_std::get_completion_signatures<lvalue_rvalue_awaitable>()), expected_int>);
+    static_assert(
+        std::same_as<decltype(test_std::get_completion_signatures<lvalue_rvalue_awaitable, test_std::env<>>()),
+                     expected_int>);
+
+    static_assert(std::same_as<decltype(test_std::get_completion_signatures<lvalue_only_awaitable>()), expected_int>);
+    static_assert(std::same_as<decltype(test_std::get_completion_signatures<lvalue_only_awaitable, test_std::env<>>()),
+                               expected_int>);
+
+    using expected_long = test_std::completion_signatures<test_std::set_value_t(long),
+                                                          test_std::set_error_t(std::exception_ptr),
+                                                          test_std::set_stopped_t()>;
+
+    static_assert(
+        std::same_as<decltype(test_std::get_completion_signatures<env_dependent_as_awaitable, test_std::env<>>()),
+                     expected_long>);
+    static_assert(
+        std::same_as<decltype(test_std::get_completion_signatures<env_dependent_as_awaitable, env_with_int>()),
+                     expected_int>);
+}
+
+auto test_issue_382() -> void {
+    using just_sender = decltype(test_std::just(42));
+    static_assert(can_get_completion_signatures<just_sender>);
+    static_assert(can_get_completion_signatures<just_sender, test_std::env<>>);
+    static_assert(not can_get_completion_signatures<just_sender, test_std::env<>, test_std::env<>>);
+}
+
 } // namespace
 
 TEST(exec_getcomplsigs) {
     test_get_completion_signatures<int>();
-    //-dk:TODO add actual tests
+    test_issue_378();
+    test_issue_381();
+    test_issue_382();
 }

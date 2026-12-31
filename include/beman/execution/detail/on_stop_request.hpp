@@ -12,7 +12,7 @@ namespace beman::execution::detail {
 template <typename St>
 struct on_stop_request {
     St&  st;
-    auto operator()() const -> void { this->st.request_stop(); }
+    auto operator()() const noexcept -> void { this->st.request_stop(); }
 };
 template <typename T>
 on_stop_request(T&) -> on_stop_request<T>;

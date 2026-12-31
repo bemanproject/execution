@@ -11,24 +11,30 @@ import std;
 #include <utility>
 #endif
 #ifdef BEMAN_HAS_MODULES
-import beman.execution.detail.allocator_aware_move;
+import beman.execution.detail.allocator_aware_forward;
 import beman.execution.detail.callable;
+import beman.execution.detail.child_type;
 import beman.execution.detail.env;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_allocator;
+import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
+import beman.execution.detail.indices_for;
 import beman.execution.detail.product_type;
 import beman.execution.detail.sender_decompose;
 import beman.execution.detail.start;
 #else
-#include <beman/execution/detail/allocator_aware_move.hpp>
+#include <beman/execution/detail/allocator_aware_forward.hpp>
 #include <beman/execution/detail/callable.hpp>
+#include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_allocator.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
+#include <beman/execution/detail/indices_for.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/sender_decompose.hpp>
 #include <beman/execution/detail/start.hpp>
@@ -59,19 +65,30 @@ struct default_impls {
     };
     static constexpr auto get_env = get_env_impl{};
     struct get_state_impl {
-        template <typename Sender, typename Receiver>
-        auto operator()(Sender&& sender, Receiver& receiver) const noexcept -> decltype(auto) {
-            auto&& data{[&sender]() -> decltype(auto) {
-                if constexpr (requires {
-                                  sender.size();
-                                  sender.template get<1>();
-                              })
-                    return sender.template get<1>();
-                else
-                    return ::beman::execution::detail::get_sender_data(::std::forward<Sender>(sender)).data;
-            }()};
+        template <typename Sender>
+        static constexpr bool has_data_member = requires(Sender& sender) {
+            sender.size();
+            sender.template get<1>();
+        };
 
-            return ::beman::execution::detail::allocator_aware_move(
+        template <typename Sender>
+        static auto get_data(Sender&& sender) noexcept -> decltype(auto) {
+            if constexpr (has_data_member<Sender>)
+                return sender.template get<1>();
+            else
+                return ::beman::execution::detail::get_sender_data(::std::forward<Sender>(sender)).data;
+        }
+
+        // Returns a reference to the data or a prvalue made with the receiver's allocator; copying/moving from a
+        // reference is accounted for by basic_state.
+        template <typename Sender, typename Receiver>
+        auto operator()(Sender&& sender, Receiver& receiver) const
+            noexcept(noexcept(::beman::execution::detail::allocator_aware_forward(
+                ::beman::execution::detail::forward_like<Sender>(get_data(::std::declval<Sender>())), receiver)))
+                -> decltype(auto) {
+            auto&& data{get_data(::std::forward<Sender>(sender))};
+
+            return ::beman::execution::detail::allocator_aware_forward(
                 ::beman::execution::detail::forward_like<Sender>(data), receiver);
         }
     };
@@ -91,7 +108,13 @@ struct default_impls {
     static constexpr auto complete = complete_impl{};
 
     template <typename Sender, typename... Env>
-    static consteval auto check_types() -> void {}
+    static consteval auto check_types() -> void {
+        []<std::size_t... I>(::std::index_sequence<I...>) {
+            ((void)::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender, I>,
+                                                                 ::beman::execution::detail::fwd_env_t<Env>...>(),
+             ...);
+        }(::beman::execution::detail::indices_for<Sender>{});
+    }
 };
 } // namespace beman::execution::detail
 

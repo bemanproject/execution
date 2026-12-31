@@ -9,6 +9,7 @@
 import std;
 #else
 #include <exception>
+#include <functional>
 #include <type_traits>
 #include <tuple>
 #include <utility>
@@ -24,6 +25,8 @@ import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.connect;
 import beman.execution.detail.connect_result_t;
+import beman.execution.detail.data_type;
+import beman.execution.detail.decay_copyable_result_datums;
 import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.env;
@@ -38,6 +41,7 @@ import beman.execution.detail.get_env;
 import beman.execution.detail.hide_completion_queries;
 import beman.execution.detail.hide_sched;
 import beman.execution.detail.impls_for;
+import beman.execution.detail.is_decay_copyable_sigs;
 import beman.execution.detail.join_env;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
@@ -61,9 +65,16 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.start;
 #else
 #include <beman/execution/detail/as_tuple.hpp>
+#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/child_type.hpp>
+#include <beman/execution/detail/completion_signature.hpp>
+#include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/connect_result_t.hpp>
+#include <beman/execution/detail/data_type.hpp>
+#include <beman/execution/detail/decay_copyable_result_datums.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
@@ -73,10 +84,12 @@ import beman.execution.detail.start;
 #include <beman/execution/detail/gather_signatures.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/hide_completion_queries.hpp>
 #include <beman/execution/detail/hide_sched.hpp>
 #include <beman/execution/detail/impls_for.hpp>
+#include <beman/execution/detail/is_decay_copyable_sigs.hpp>
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
@@ -85,13 +98,14 @@ import beman.execution.detail.start;
 #include <beman/execution/detail/meta_to.hpp>
 #include <beman/execution/detail/meta_transform.hpp>
 #include <beman/execution/detail/meta_unique.hpp>
+#include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/schedule.hpp>
 #include <beman/execution/detail/schedule_from.hpp>
 #include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/sched_env.hpp>
 #include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/sender_adaptor.hpp>
+#include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
@@ -107,12 +121,15 @@ namespace beman::execution::detail {
 
 struct continues_on_t {
     template <::beman::execution::scheduler Scheduler>
-    auto operator()(Scheduler&& scheduler) const {
+    auto operator()(Scheduler&& scheduler) const
+        noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Scheduler>, Scheduler>) {
         return ::beman::execution::detail::make_sender_adaptor(*this, ::std::forward<Scheduler>(scheduler));
     }
 
     template <::beman::execution::sender Sender, ::beman::execution::scheduler Scheduler>
-    auto operator()(Sender&& sender, Scheduler&& scheduler) const {
+    auto operator()(Sender&& sender, Scheduler&& scheduler) const
+        noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Sender>, Sender> &&
+                 ::std::is_nothrow_constructible_v<::std::remove_cvref_t<Scheduler>, Scheduler>) {
         return ::beman::execution::detail::make_sender(
             *this,
             ::std::forward<Scheduler>(scheduler),
@@ -122,20 +139,6 @@ struct continues_on_t {
   private:
     template <typename Tag>
     using is_not_set_value = ::std::negation<::beman::execution::detail::is_set_value<Tag>>;
-
-    template <typename>
-    struct is_nothrow_decay_copy_sig;
-
-    template <typename Tag, typename... Args>
-    struct is_nothrow_decay_copy_sig<Tag(Args...)>
-        : ::std::conjunction<::std::is_nothrow_constructible<::std::decay_t<Args>, Args>...> {};
-
-    template <typename>
-    struct is_nothrow_decay_copy_compl_sigs;
-
-    template <typename... Sigs>
-    struct is_nothrow_decay_copy_compl_sigs<::beman::execution::completion_signatures<Sigs...>>
-        : ::std::conjunction<is_nothrow_decay_copy_sig<Sigs>...> {};
 
     template <typename>
     struct decay_sig;
@@ -157,8 +160,8 @@ struct continues_on_t {
                 ::std::variant,
                 ::beman::execution::detail::meta::combine<
                     ::beman::execution::completion_signatures_of_t<Child, Env>,
-                    ::std::conditional_t<is_nothrow_decay_copy_compl_sigs<
-                                             ::beman::execution::completion_signatures_of_t<Child, Env>>::value,
+                    ::std::conditional_t<::beman::execution::detail::is_nothrow_decay_copyable_sigs_v<
+                                             ::beman::execution::completion_signatures_of_t<Child, Env>>,
                                          ::beman::execution::completion_signatures<>,
                                          ::beman::execution::completion_signatures<::beman::execution::set_error_t(
                                              ::std::exception_ptr)>>>>>>>;
@@ -182,7 +185,7 @@ struct continues_on_t {
             using child_sigs_t     = decltype(child_sigs);
             using extra_sigs_t     = ::beman::execution::detail::meta::filter<is_not_set_value, decltype(sched_sigs)>;
             using error_completion = ::std::conditional_t<
-                is_nothrow_decay_copy_compl_sigs<child_sigs_t>::value,
+                ::beman::execution::detail::is_nothrow_decay_copyable_sigs_v<child_sigs_t>,
                 ::beman::execution::completion_signatures<>,
                 ::beman::execution::completion_signatures<::beman::execution::set_error_t(::std::exception_ptr)>>;
             using type = ::beman::execution::detail::meta::unique<::beman::execution::detail::meta::combine<
@@ -328,11 +331,12 @@ struct continues_on_t {
                 using result_t         = ::beman::execution::detail::decayed_tuple<Tag, Args...>;
                 constexpr bool nothrow = (::std::is_nothrow_constructible_v<::std::decay_t<Args>, Args> && ...);
 
-                try {
-                    [&]() noexcept(nothrow) {
+                BEMAN_EXECUTION_TRY {
+                    ::std::invoke([&]() noexcept(nothrow) {
                         state.async_result.template emplace<result_t>(Tag(), ::std::forward<Args>(args)...);
-                    }();
-                } catch (...) {
+                    });
+                }
+                BEMAN_EXECUTION_CATCH(...) {
                     if constexpr (!nothrow) {
                         state.async_result
                             .template emplace<::std::tuple<::beman::execution::set_error_t, ::std::exception_ptr>>(
@@ -344,6 +348,15 @@ struct continues_on_t {
             }
         };
         static constexpr auto complete{complete_impl{}};
+        template <typename Sender, typename... E>
+        static consteval auto check_types() -> void {
+            ::beman::execution::get_completion_signatures<
+                ::beman::execution::schedule_result_t<::beman::execution::detail::data_type<Sender>>,
+                ::beman::execution::detail::fwd_env_t<E>...>();
+            auto cs = ::beman::execution::get_completion_signatures<::beman::execution::detail::child_type<Sender>,
+                                                                    ::beman::execution::detail::fwd_env_t<E>...>();
+            ::beman::execution::detail::decay_copyable_result_datums(cs);
+        }
     };
 };
 

@@ -5,14 +5,13 @@ if(BEMAN_USE_MODULES)
     list(APPEND execution_tests execution-module.test stop-token-module.test)
 endif()
 
-list(APPEND unsupported_execution_tests exec-split.test)
-
 list(
     APPEND execution_tests
     allocator-requirements-general.test
     dis-task_scheduler-allocation.test
     dis-counting_scope-allocation.test
     exec-affine.test
+    exec-as-awaitable.test
     exec-associate.test
     exec-awaitable.test
     exec-bulk.test
@@ -23,6 +22,7 @@ list(
     exec-dependent-sender.test
     exec-domain-default.test
     exec-env.test
+    exec-enter-scopes.test
     exec-fwd-env.test
     exec-general.test
     exec-getcomplsigs.test
@@ -36,10 +36,12 @@ list(
     exec-inline-scheduler.test
     exec-get-start-scheduler.test
     exec-get-scheduler.test
+    exec-get-scheduler-allocator.test
     exec-get-stop-token.test
     exec-into-variant.test
     exec-just.test
     exec-let.test
+    exec-nest-scopes.test
     exec-on.test
     exec-parallel-scheduler.test
     exec-opstate-start.test
@@ -93,6 +95,7 @@ list(
     issue-186.test
     issue-252.test
     issue-313.test
+    issue-370.test
     meta-combine.test
     meta-contains.test
     meta-filter.test
@@ -142,8 +145,31 @@ foreach(test ${execution_tests})
     else()
         target_link_libraries(${TEST_EXE} PRIVATE beman::execution_headers)
     endif()
+    target_compile_definitions(
+        ${TEST_EXE}
+        PRIVATE
+            NOMINMAX
+            # disable libstdc++'s <execution> TBB backend that would require TBB
+            _GLIBCXX_USE_TBB_PAR_BACKEND=0
+    )
     add_test(NAME ${TEST_EXE} COMMAND $<TARGET_FILE:${TEST_EXE}>)
+    if(BEMAN_BUILDSYS_SANITIZER STREQUAL "TSan")
+        set_tests_properties(
+            ${TEST_EXE}
+            PROPERTIES
+                ENVIRONMENT
+                    "TSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/tsan.supp"
+        )
+    endif()
 endforeach()
+
+# The MSVC AddressSanitizer build exceeds the standard COFF section limit.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(
+        beman.execution.exec-enter-scopes.test
+        PRIVATE /bigobj
+    )
+endif()
 
 # Disable ThreadSanitizer for this specific test target (Clang only)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
@@ -175,7 +201,7 @@ if(BEMAN_EXECUTION_INSTALL_CONFIG_FILE_PACKAGE AND NOT CMAKE_SKIP_INSTALL_RULES)
     add_test(
         NAME find-package-test
         COMMAND
-            ${CMAKE_CTEST_COMMAND} # --verbose
+            ${CMAKE_CTEST_COMMAND} #
             --output-on-failure -C $<CONFIG> #
             --build-and-test "${CMAKE_SOURCE_DIR}/examples"
             "${CMAKE_CURRENT_BINARY_DIR}/find-package-test" #
@@ -192,6 +218,8 @@ if(BEMAN_EXECUTION_INSTALL_CONFIG_FILE_PACKAGE AND NOT CMAKE_SKIP_INSTALL_RULES)
             "-D CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}"
             "-D CMAKE_CXX_STANDARD_REQUIRED=${CMAKE_CXX_STANDARD_REQUIRED}"
             "-D CMAKE_PREFIX_PATH=${CMAKE_BINARY_DIR}/stagedir"
-            "-D CMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
+            "-D CMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}" #
+            --test-command ${CMAKE_CTEST_COMMAND} -C $<CONFIG>
+            --output-on-failure --no-tests=error
     )
 endif()

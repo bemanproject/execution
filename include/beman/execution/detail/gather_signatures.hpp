@@ -16,6 +16,7 @@ import beman.execution.detail.indirect_meta_apply;
 import beman.execution.detail.meta.filter;
 import beman.execution.detail.valid_completion_signatures;
 #else
+#include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/indirect_meta_apply.hpp>
 #include <beman/execution/detail/meta_filter.hpp>
 #include <beman/execution/detail/valid_completion_signatures.hpp>

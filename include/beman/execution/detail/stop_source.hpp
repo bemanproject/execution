@@ -43,7 +43,8 @@ struct beman::execution::detail::stop_state {
     ::std::atomic<::std::size_t>                  sources{};
     ::std::mutex                                  lock{};
     beman::execution::detail::stop_callback_base* callbacks{};
-    ::std::atomic<bool>                           executing{};
+    ::std::atomic<stop_callback_base*>            running{};
+    ::std::thread::id                             id{};
 
     auto stop_possible() const -> bool { return this->sources != 0 || this->stop_requested; }
 };
@@ -71,7 +72,6 @@ struct beman::execution::detail::stop_callback_base {
     auto deregister() -> void;
 
     stop_callback_base* next{};
-    ::std::thread::id   id{};
 };
 
 // ----------------------------------------------------------------------------
@@ -182,14 +182,16 @@ inline auto beman::execution::detail::stop_callback_base::setup() -> void {
 inline auto beman::execution::detail::stop_callback_base::deregister() -> void {
     if (this->state) {
         ::std::unique_lock guard(this->state->lock);
-        if (this->state->executing && this->id != ::std::this_thread::get_id()) {
-            using lock_again = decltype([](auto p) { p->lock(); });
-            ::std::unique_ptr<decltype(guard), lock_again> relock(&guard);
-            relock->unlock();
-            while (this->state->executing)
+        if (this->state->running == this) {
+            if (this->state->id == ::std::this_thread::get_id()) {
+                return;
+            }
+            guard.unlock();
+            while (this->state->running == this)
                 ;
+            return;
         }
-        for (auto n = &this->state->callbacks; *n; n = &this->next) {
+        for (auto n = &this->state->callbacks; *n; n = &(*n)->next) {
             if (*n == this) {
                 *n = this->next;
                 break;
@@ -243,16 +245,16 @@ inline auto beman::execution::stop_source::stop_requested() const noexcept -> bo
 inline auto beman::execution::stop_source::stop_possible() const noexcept -> bool { return true && this->state; }
 
 inline auto beman::execution::stop_source::request_stop() noexcept -> bool {
-    using release    = decltype([](auto p) { *p = false; });
+    using release    = decltype([](auto p) { *p = nullptr; });
     using lock_again = decltype([](auto p) { p->lock(); });
 
     if (this->state && not this->state->stop_requested.exchange(true)) {
         ::std::unique_lock guard(this->state->lock);
         while (this->state->callbacks) {
             auto front = ::std::exchange(this->state->callbacks, this->state->callbacks->next);
-            ::std::unique_ptr<::std::atomic<bool>, release> reset(&state->executing);
-            *reset    = true;
-            front->id = ::std::this_thread::get_id();
+            ::std::unique_ptr<::std::atomic<detail::stop_callback_base*>, release> reset(&state->running);
+            *reset          = front;
+            this->state->id = ::std::this_thread::get_id();
             ::std::unique_ptr<decltype(guard), lock_again> relock(&guard);
             relock->unlock();
             front->call();

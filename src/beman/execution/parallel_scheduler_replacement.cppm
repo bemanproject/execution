@@ -10,5 +10,4 @@ namespace beman::execution::parallel_scheduler_replacement {
 export using beman::execution::parallel_scheduler_replacement::receiver_proxy;
 export using beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy;
 export using beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend;
-export using beman::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend;
 } // namespace beman::execution::parallel_scheduler_replacement

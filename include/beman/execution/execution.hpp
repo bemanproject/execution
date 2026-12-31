@@ -21,6 +21,7 @@ import beman.execution.detail.counting_scope;
 import beman.execution.detail.dependent_sender;
 import beman.execution.detail.enter_scope_sender_in;
 import beman.execution.detail.enter_scope_sender;
+import beman.execution.detail.enter_scopes;
 import beman.execution.detail.env;
 import beman.execution.detail.exit_scope_sender_in;
 import beman.execution.detail.exit_scope_sender_of_t;
@@ -36,13 +37,16 @@ import beman.execution.detail.get_domain;
 import beman.execution.detail.get_forward_progress_guarantee;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_scheduler;
+import beman.execution.detail.get_scheduler_allocator;
 import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.get_stop_token;
 import beman.execution.detail.indeterminate_domain;
+import beman.execution.detail.inlinable_receiver;
 import beman.execution.detail.inline_scheduler;
 import beman.execution.detail.into_variant;
 import beman.execution.detail.just;
 import beman.execution.detail.let;
+import beman.execution.detail.nest_scopes;
 import beman.execution.detail.matching_sig;
 import beman.execution.detail.on;
 import beman.execution.detail.operation_state;
@@ -57,6 +61,7 @@ import beman.execution.detail.schedule;
 import beman.execution.detail.scheduler;
 import beman.execution.detail.scheduler_tag;
 import beman.execution.detail.scope_token;
+import beman.execution.detail.sender_adaptor;
 import beman.execution.detail.sender_adaptor_closure;
 import beman.execution.detail.sender_in;
 import beman.execution.detail.sender_to;
@@ -67,7 +72,6 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.simple_counting_scope;
 import beman.execution.detail.spawn_future;
 import beman.execution.detail.spawn;
-//-dk:TODO? import beman.execution.detail.split;
 import beman.execution.detail.start;
 import beman.execution.detail.starts_on;
 import beman.execution.detail.stopped_as_error;
@@ -98,6 +102,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/enter_scope_sender_in.hpp>
 #include <beman/execution/detail/enter_scope_sender.hpp>
+#include <beman/execution/detail/enter_scopes.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
 #include <beman/execution/detail/exit_scope_sender_in.hpp>
@@ -114,14 +119,17 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/get_forward_progress_guarantee.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_scheduler.hpp>
+#include <beman/execution/detail/get_scheduler_allocator.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
 #include <beman/execution/detail/indeterminate_domain.hpp>
+#include <beman/execution/detail/inlinable_receiver.hpp>
 #include <beman/execution/detail/inline_scheduler.hpp>
 #include <beman/execution/detail/into_variant.hpp>
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/let.hpp>
 #include <beman/execution/detail/matching_sig.hpp>
+#include <beman/execution/detail/nest_scopes.hpp>
 #include <beman/execution/detail/on.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/parallel_scheduler.hpp>
@@ -135,6 +143,7 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/scheduler_tag.hpp>
 #include <beman/execution/detail/scope_token.hpp>
+#include <beman/execution/detail/sender_adaptor.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/sender_to.hpp>
@@ -145,7 +154,6 @@ import beman.execution.detail.write_env;
 #include <beman/execution/detail/simple_counting_scope.hpp>
 #include <beman/execution/detail/spawn_future.hpp>
 #include <beman/execution/detail/spawn.hpp>
-//-dk:TODO? #include <beman/execution/detail/split.hpp>
 #include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/starts_on.hpp>
 #include <beman/execution/detail/stopped_as_error.hpp>

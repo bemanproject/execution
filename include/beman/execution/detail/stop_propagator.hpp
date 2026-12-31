@@ -9,7 +9,6 @@
 import std;
 #else
 #include <functional>
-#include <optional>
 #include <type_traits>
 #include <utility>
 #endif
@@ -30,45 +29,49 @@ import beman.execution.detail.unstoppable_token;
 // ----------------------------------------------------------------------------
 
 namespace beman::execution::detail {
-template <::beman::execution::stoppable_token StopToken>
+template <typename StopToken, typename StopSource = ::beman::execution::inplace_stop_source>
 class stop_propagator {
-  public:
-    explicit stop_propagator(StopToken stop_token) noexcept
-        : stop_callback_(::std::move(stop_token), ::std::bind_front(&stop_propagator::propagate, this)) {}
+    static_assert(::beman::execution::stoppable_token<StopToken> &&
+                  ::beman::execution::detail::stoppable_source<StopSource>);
 
-    auto get_token() const noexcept -> ::std::optional<::beman::execution::inplace_stop_token> {
-        return stop_source_.get_token();
+  private:
+    auto propagate() noexcept(noexcept(::std::declval<StopSource&>().request_stop())) -> void {
+        stop_source_.request_stop();
     }
 
-  private:
-    auto propagate() noexcept -> void { stop_source_.request_stop(); }
+    using propagate_fn = decltype(::std::bind_front(&stop_propagator::propagate, ::std::declval<stop_propagator*>()));
+    using stop_callback_t = ::beman::execution::stop_callback_for_t<StopToken, propagate_fn>;
+
+  public:
+    template <typename... Args>
+        requires ::std::constructible_from<StopSource, Args...>
+    explicit stop_propagator(StopToken stop_token, Args&&... args) noexcept(
+        ::std::is_nothrow_constructible_v<StopSource, Args...> &&
+        ::std::is_nothrow_constructible_v<stop_callback_t, StopToken, propagate_fn>)
+        : stop_source_(::std::forward<Args>(args)...),
+          stop_callback_(::std::move(stop_token), ::std::bind_front(&stop_propagator::propagate, this)) {}
+
+    auto get_token() const noexcept { return stop_source_.get_token(); }
 
   private:
-    using stop_cb_t = decltype(::std::bind_front(&stop_propagator::propagate, ::std::declval<stop_propagator*>()));
-
-    ::beman::execution::inplace_stop_source                       stop_source_;
-    ::beman::execution::stop_callback_for_t<StopToken, stop_cb_t> stop_callback_;
+    StopSource                                            stop_source_;
+    [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] stop_callback_t stop_callback_;
 };
 
-template <>
-class stop_propagator<::beman::execution::inplace_stop_token> {
-  public:
-    explicit stop_propagator(::beman::execution::inplace_stop_token stop_token) noexcept : stop_token_(stop_token) {}
+template <typename StopToken, typename StopSource>
+    requires ::std::same_as<::std::decay_t<decltype(::std::declval<StopSource>().get_token())>, StopToken>
+class stop_propagator<StopToken, StopSource> {
+    static_assert(::beman::execution::stoppable_token<StopToken> &&
+                  ::beman::execution::detail::stoppable_source<StopSource>);
 
-    auto get_token() const noexcept -> ::std::optional<::beman::execution::inplace_stop_token> { return stop_token_; }
+  public:
+    explicit stop_propagator(StopToken stop_token) noexcept(::std::is_nothrow_move_constructible_v<StopToken>)
+        : stop_token_(::std::move(stop_token)) {}
+
+    auto get_token() const noexcept -> StopToken { return stop_token_; }
 
   private:
-    ::beman::execution::inplace_stop_token stop_token_;
-};
-
-template <::beman::execution::unstoppable_token StopToken>
-class stop_propagator<StopToken> {
-  public:
-    explicit stop_propagator(StopToken) noexcept {}
-
-    static auto get_token() noexcept -> ::std::optional<::beman::execution::inplace_stop_token> {
-        return ::std::nullopt;
-    }
+    [[BEMAN_EXECUTION_NO_UNIQUE_ADDRESS]] StopToken stop_token_;
 };
 } // namespace beman::execution::detail
 

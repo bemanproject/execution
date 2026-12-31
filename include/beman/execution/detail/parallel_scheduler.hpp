@@ -33,6 +33,7 @@ import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.psched_bulk_sender;
 import beman.execution.detail.parallel_scheduler_replacement;
+import beman.execution.detail.rcvr_proxy_base;
 import beman.execution.detail.receiver;
 import beman.execution.detail.scheduler_tag;
 import beman.execution.detail.sender;
@@ -45,7 +46,6 @@ import beman.execution.detail.stop_token_of_t;
 #else
 #include <beman/execution/detail/bulk.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
-#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // IWYU pragma: keep
 #include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
 #include <beman/execution/detail/forward_like.hpp>
@@ -58,6 +58,7 @@ import beman.execution.detail.stop_token_of_t;
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/psched_bulk_sender.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
+#include <beman/execution/detail/rcvr_proxy_base.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/scheduler_tag.hpp>
 #include <beman/execution/detail/sender.hpp>
@@ -68,6 +69,7 @@ import beman.execution.detail.stop_token_of_t;
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
 #endif
+#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // note: unconditional!
 
 // ----------------------------------------------------------------------------
 
@@ -76,17 +78,20 @@ struct parallel_scheduler_domain {
     template <typename Sndr>
         requires ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t> ||
                  ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_unchunked_t>
-    static auto transform_sender(::beman::execution::set_value_t, Sndr&& sndr, const auto&) noexcept {
+    static auto transform_sender(::beman::execution::set_value_t, Sndr&& sndr, const auto&) {
         auto&& [_, data, child]  = ::std::forward<Sndr>(sndr);
         auto [policy, shape, fn] = ::beman::execution::detail::forward_like<Sndr>(data);
-        return ::beman::execution::detail::psched_bulk_sender{
-            ::std::bool_constant<
-                ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>>{},
+        using policy_type        = ::std::remove_cvref_t<decltype(policy)>;
+        static constexpr bool is_chunked =
+            ::std::same_as<::beman::execution::tag_of_t<Sndr>, ::beman::execution::bulk_chunked_t>;
+        static constexpr bool is_parallel_policy =
+            ::std::same_as<policy_type, ::beman::execution::parallel_policy> ||
+            ::std::same_as<policy_type, ::beman::execution::parallel_unsequenced_policy>;
+        return ::beman::execution::detail::make_psched_bulk_sender<is_chunked, is_parallel_policy>(
             ::beman::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend(),
-            ::std::move(policy),
             ::std::move(shape),
             ::std::move(fn),
-            ::beman::execution::detail::forward_like<Sndr>(child)};
+            ::beman::execution::detail::forward_like<Sndr>(child));
     }
 };
 } // namespace beman::execution::detail
@@ -163,27 +168,16 @@ class parallel_scheduler::sender {
     };
 
     template <typename Rcvr>
-    struct rcvr_proxy : ::beman::execution::parallel_scheduler_replacement::receiver_proxy {
-        using stop_token_t = ::beman::execution::stop_token_of_t<::beman::execution::env_of_t<Rcvr>>;
+    struct rcvr_proxy : ::beman::execution::detail::rcvr_proxy_base<Rcvr, false> {
+        using base = ::beman::execution::detail::rcvr_proxy_base<Rcvr, false>;
 
-        explicit rcvr_proxy(Rcvr rcvr) noexcept
-            : sp_(::beman::execution::get_stop_token(::beman::execution::get_env(rcvr))), rcvr_(::std::move(rcvr)) {}
+        explicit rcvr_proxy(Rcvr rcvr) noexcept : base(::std::move(rcvr)) {}
 
         auto set_value() noexcept -> void final { ::beman::execution::set_value(::std::move(this->rcvr_)); }
 
         auto set_error(::std::exception_ptr error) noexcept -> void final {
             ::beman::execution::set_error(::std::move(this->rcvr_), ::std::move(error));
         }
-
-        auto set_stopped() noexcept -> void final { ::beman::execution::set_stopped(::std::move(this->rcvr_)); }
-
-      private:
-        auto query_stop_token() const noexcept -> ::std::optional<::beman::execution::inplace_stop_token> final {
-            return sp_.get_token();
-        }
-
-        [[no_unique_address]] ::beman::execution::detail::stop_propagator<stop_token_t> sp_;
-        Rcvr                                                                            rcvr_;
     };
 
     template <::beman::execution::receiver Rcvr>

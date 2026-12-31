@@ -25,7 +25,7 @@ namespace beman::execution::detail {
  * \internal
  */
 template <typename Env> //-dk:TODO detail export
-struct env_promise : ::beman::execution::detail::with_await_transform<Env> {
+struct env_promise : ::beman::execution::detail::with_await_transform<env_promise<Env>> {
     auto get_return_object() noexcept -> void;
     auto initial_suspend() noexcept -> ::std::suspend_always;
     auto final_suspend() noexcept -> ::std::suspend_always;

@@ -3,8 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # gersemi: on
 
-add_library(${BEMAN_EXECUTION_TARGET_NAME} INTERFACE)
+add_library(${BEMAN_EXECUTION_TARGET_NAME})
 add_library(beman::execution_headers ALIAS ${BEMAN_EXECUTION_TARGET_NAME})
+target_compile_features(
+    ${BEMAN_EXECUTION_TARGET_NAME}
+    PUBLIC cxx_std_${CMAKE_CXX_STANDARD}
+)
+find_package(Threads REQUIRED)
+target_link_libraries(${BEMAN_EXECUTION_TARGET_NAME} PUBLIC Threads::Threads)
 
 target_sources(
     ${BEMAN_EXECUTION_TARGET_NAME}
@@ -26,7 +32,7 @@ target_sources(
             BASE_DIRS ${PROJECT_SOURCE_DIR}/include
             FILES
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/affine.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/allocator_aware_move.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/allocator_aware_forward.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/almost_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/apply_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/as_awaitable.hpp
@@ -51,7 +57,6 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/common.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/common_domain.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/compl_domain.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/completion.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/completion_signature.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/completion_signatures.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/completion_signatures_for.hpp
@@ -68,6 +73,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/counting_scope_base.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/counting_scope_join.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/data_type.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decay_copyable_result_datums.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decayed_same_as.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decayed_tuple.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decayed_type_list.hpp
@@ -83,6 +89,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/emplace_from.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/enter_scope_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/enter_scope_sender_in.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/enter_scopes.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/env_of_t.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/env_promise.hpp
@@ -91,7 +98,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/exit_scope_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/exit_scope_sender_in.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/exit_scope_sender_of_t.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/find_allocator.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/first_of.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/forward_like.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/forwarding_query.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/fwd_env.hpp
@@ -108,6 +115,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/get_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/get_forward_progress_guarantee.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/get_scheduler.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/get_scheduler_allocator.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/get_start_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/get_stop_token.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/has_as_awaitable.hpp
@@ -129,12 +137,15 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_awaitable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_awaiter.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_constant.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_decay_copyable_sigs.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/is_dependent_sender_helper.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/join_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/just.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/let.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/make_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/make_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/matching_sig.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_bind.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_combine.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_contain_same.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_contains.hpp
@@ -146,11 +157,14 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_transform.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/meta_unique.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/movable_value.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nest_scopes.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nested_sender_has_affine.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/never_stop_token.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/new_object.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/non_assignable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nostopstate.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/not_a_scheduler.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/not_a_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nothrow_callable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/nothrow_connectable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/notify.hpp
@@ -158,18 +172,20 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/on_stop_request.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/operation_state.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/operation_state_task.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/overload_set.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/psched_bulk_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/parallel_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/parallel_scheduler_replacement.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/product_type.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/poly.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/promise_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/prop.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/query_with_default.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/queryable.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/rcvr_proxy_base.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/read_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/receiver.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/receiver_of.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/remap_attrs.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/run_loop.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sched_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/schedule.hpp
@@ -187,6 +203,9 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_for.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_has_affine.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in_of_impl.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_in_of.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_of.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sender_to.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sends.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/sends_stopped.hpp
@@ -204,6 +223,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/starts_on.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/state_type.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_callback_for_t.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_combiner.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_propagator.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_source.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/stop_token_of_t.hpp
@@ -227,7 +247,9 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/thread_pool_backend.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/transform_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/try_query.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/type_id.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/type_list.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unit.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unspecified_promise.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unstoppable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/unstoppable_scheduler.hpp
@@ -236,6 +258,7 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/valid_completion_for.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/valid_completion_signatures.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/valid_specialization.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/value_signature.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/value_types_of_t.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/variant_or_empty.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/when_all.hpp
@@ -247,10 +270,18 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/write_env.hpp
 )
 
+if(BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND)
+    target_sources(
+        ${BEMAN_EXECUTION_TARGET_NAME}
+        PRIVATE default_parallel_scheduler_backend.cpp
+    )
+endif()
+
 target_compile_definitions(
     ${BEMAN_EXECUTION_TARGET_NAME}
     INTERFACE
         BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND=$<BOOL:${BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND}>
+        BEMAN_EXECUTION_WITH_GCD_SUPPORT=$<BOOL:${BEMAN_EXECUTION_WITH_GCD_SUPPORT}>
 )
 
 if(BEMAN_USE_MODULES)
@@ -263,7 +294,7 @@ if(BEMAN_USE_MODULES)
                     execution.cppm
                     execution-detail.cppm
                     affine.cppm
-                    allocator_aware_move.cppm
+                    allocator_aware_forward.cppm
                     almost_scheduler.cppm
                     apply_sender.cppm
                     as_awaitable.cppm
@@ -303,6 +334,7 @@ if(BEMAN_USE_MODULES)
                     counting_scope_join.cppm
                     counting_scope.cppm
                     data_type.cppm
+                    decay_copyable_result_datums.cppm
                     decayed_same_as.cppm
                     decayed_tuple.cppm
                     decayed_type_list.cppm
@@ -317,6 +349,7 @@ if(BEMAN_USE_MODULES)
                     emplace_from.cppm
                     enter_scope_sender.cppm
                     enter_scope_sender_in.cppm
+                    enter_scopes.cppm
                     enable_sender.cppm
                     env_of_t.cppm
                     env_promise.cppm
@@ -326,7 +359,7 @@ if(BEMAN_USE_MODULES)
                     exit_scope_sender.cppm
                     exit_scope_sender_in.cppm
                     exit_scope_sender_of_t.cppm
-                    find_allocator.cppm
+                    first_of.cppm
                     forward_like.cppm
                     forwarding_query.cppm
                     fwd_env.cppm
@@ -343,6 +376,7 @@ if(BEMAN_USE_MODULES)
                     get_env.cppm
                     get_forward_progress_guarantee.cppm
                     get_scheduler.cppm
+                    get_scheduler_allocator.cppm
                     get_start_scheduler.cppm
                     get_stop_token.cppm
                     has_as_awaitable.cppm
@@ -364,6 +398,8 @@ if(BEMAN_USE_MODULES)
                     is_awaitable.cppm
                     is_awaiter.cppm
                     is_constant.cppm
+                    is_decay_copyable_sigs.cppm
+                    is_dependent_sender_helper.cppm
                     is_sender.cppm
                     join_env.cppm
                     just.cppm
@@ -371,6 +407,7 @@ if(BEMAN_USE_MODULES)
                     make_env.cppm
                     make_sender.cppm
                     matching_sig.cppm
+                    meta_bind.cppm
                     meta_combine.cppm
                     meta_contains.cppm
                     meta_contain_same.cppm
@@ -382,18 +419,22 @@ if(BEMAN_USE_MODULES)
                     meta_transform.cppm
                     meta_unique.cppm
                     movable_value.cppm
+                    nest_scopes.cppm
                     nested_sender_has_affine.cppm
                     never_stop_token.cppm
                     new_object.cppm
                     notify.cppm
                     non_assignable.cppm
                     nostopstate.cppm
+                    not_a_scheduler.cppm
+                    not_a_sender.cppm
                     nothrow_callable.cppm
                     nothrow_connectable.cppm
                     on_stop_request.cppm
                     on.cppm
                     operation_state_task.cppm
                     operation_state.cppm
+                    overload_set.cppm
                     parallel_scheduler.cppm
                     parallel_scheduler_replacement.cppm
                     product_type.cppm
@@ -401,9 +442,11 @@ if(BEMAN_USE_MODULES)
                     psched_bulk_sender.cppm
                     query_with_default.cppm
                     queryable.cppm
+                    rcvr_proxy_base.cppm
                     read_env.cppm
                     receiver_of.cppm
                     receiver.cppm
+                    remap_attrs.cppm
                     run_loop.cppm
                     sched_env.cppm
                     schedule_from.cppm
@@ -413,6 +456,7 @@ if(BEMAN_USE_MODULES)
                     scheduler.cppm
                     scope_association.cppm
                     scope_token.cppm
+                    sender.cppm
                     sender_adaptor_closure.cppm
                     sender_adaptor.cppm
                     sender_awaitable.cppm
@@ -420,7 +464,9 @@ if(BEMAN_USE_MODULES)
                     sender_for.cppm
                     sender_has_affine.cppm
                     sender_in.cppm
-                    sender.cppm
+                    sender_in_of_impl.cppm
+                    sender_in_of.cppm
+                    sender_of.cppm
                     sender_to.cppm
                     sends.cppm
                     sends_stopped.cppm
@@ -439,6 +485,7 @@ if(BEMAN_USE_MODULES)
                     state_type.cppm
                     stoppable_callback_for.cppm
                     stop_callback_for_t.cppm
+                    stop_combiner.cppm
                     stop_propagator.cppm
                     stop_source.cppm
                     stop_token_of_t.cppm
@@ -460,7 +507,9 @@ if(BEMAN_USE_MODULES)
                     thread_pool_backend.cppm
                     transform_sender.cppm
                     try_query.cppm
+                    type_id.cppm
                     type_list.cppm
+                    unit.cppm
                     unspecified_promise.cppm
                     unstoppable.cppm
                     unstoppable_scheduler.cppm
@@ -469,6 +518,7 @@ if(BEMAN_USE_MODULES)
                     valid_completion_for.cppm
                     valid_completion_signatures.cppm
                     valid_specialization.cppm
+                    value_signature.cppm
                     value_types_of_t.cppm
                     variant_or_empty.cppm
                     when_all.cppm

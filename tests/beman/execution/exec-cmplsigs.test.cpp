@@ -7,6 +7,7 @@
 import std;
 #else
 #include <concepts>
+#include <cstddef>
 #include <exception>
 #include <variant>
 #endif
@@ -89,14 +90,26 @@ auto test_completion_signature() {
     static_assert(test_detail::completion_signature<test_std::set_value_t(arg<0>, arg<1>, arg<2>)>);
 }
 
+template <bool Expect, typename... S>
+auto test_use_completion_signatures() -> void {
+    static_assert(Expect == requires { typename test_std::completion_signatures<S...>; });
+}
+
 auto test_completion_signatures() -> void {
+    static_assert(std::same_as<decltype(sender::env_signatures::count_of(test_std::set_value)), std::size_t>);
+    static_assert(sender::env_signatures::count_of(test_std::set_value) == 4);
+    static_assert(sender::env_signatures::count_of(test_std::set_error) == 2);
+    static_assert(sender::env_signatures::count_of(test_std::set_stopped) == 1);
+    static_assert(sender::none_signatures::count_of(test_std::set_value) == 0);
+
     test_std::completion_signatures<>();
     test_std::completion_signatures<test_std::set_error_t(error)>();
-    //-dk:TODO create negative compilation test_std::completion_signatures<test_std::set_error_t()>();
-    //-dk:TODO create negative compilation test_std::completion_signatures<test_std::set_error_t(error, error)>();
+    test_use_completion_signatures<true, test_std::set_error_t(int)>();
+    test_use_completion_signatures<false, test_std::set_error_t()>();
+    test_use_completion_signatures<false, test_std::set_error_t(error, error)>();
 
     test_std::completion_signatures<test_std::set_stopped_t()>();
-    //-dk:TODO create negative compilation test_std::completion_signatures<test_std::set_stopped_t(int)>();
+    test_use_completion_signatures<false, test_std::set_stopped_t(int)>();
 
     test_std::completion_signatures<test_std::set_value_t()>();
     test_std::completion_signatures<test_std::set_value_t(arg<0>)>();

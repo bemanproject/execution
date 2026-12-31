@@ -15,6 +15,7 @@ import beman.execution.detail.stoppable_source;
 import beman.execution.detail.stoppable_token;
 #else
 #include <beman/execution/detail/stoppable_source.hpp>
+#include <beman/execution/detail/stoppable_token.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
