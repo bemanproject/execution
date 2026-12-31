@@ -124,20 +124,20 @@ $(function(){initNavTree('inline__scheduler_8hpp_source.html','',''); });
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="keyword">import</span> beman.execution.detail.operation_state;</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">import</span> beman.execution.detail.receiver;</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">import</span> beman.execution.detail.scheduler_tag;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keyword">import</span> beman.execution.detail.scheduler;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">import</span> beman.execution.detail.sender;</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">import</span> beman.execution.detail.set_value;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &lt;beman/execution/detail/completion_signatures.hpp&gt;</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &lt;beman/execution/detail/get_completion_domain.hpp&gt;</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &lt;beman/execution/detail/get_completion_scheduler.hpp&gt;</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &lt;beman/execution/detail/get_domain.hpp&gt;</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#include &lt;beman/execution/detail/get_forward_progress_guarantee.hpp&gt;</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keyword">import</span> beman.execution.detail.sender;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="keyword">import</span> beman.execution.detail.set_value;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#include &lt;beman/execution/detail/completion_signatures.hpp&gt;</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#include &lt;beman/execution/detail/get_completion_domain.hpp&gt;</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#include &lt;beman/execution/detail/get_completion_scheduler.hpp&gt;</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#include &lt;beman/execution/detail/get_domain.hpp&gt;</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#include &lt;beman/execution/detail/get_forward_progress_guarantee.hpp&gt;</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#include &lt;beman/execution/detail/get_scheduler.hpp&gt;</span></div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="preprocessor">#include &lt;beman/execution/detail/get_start_scheduler.hpp&gt;</span></div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">#include &lt;beman/execution/detail/inline_attrs.hpp&gt;</span></div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#include &lt;beman/execution/detail/operation_state.hpp&gt;</span></div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#include &lt;beman/execution/detail/receiver.hpp&gt;</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#include &lt;beman/execution/detail/scheduler.hpp&gt;</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#include &lt;beman/execution/detail/scheduler_tag.hpp&gt;</span></div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#include &lt;beman/execution/detail/sender.hpp&gt;</span></div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#include &lt;beman/execution/detail/set_value.hpp&gt;</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#endif</span></div>
@@ -210,7 +210,7 @@ $(function(){initNavTree('inline__scheduler_8hpp_source.html','',''); });
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span><span class="preprocessor">#endif </span><span class="comment">// INCLUDED_BEMAN_DETAIL_EXECUTION_INLINE_SCHEDULER</span></div>
 <div class="ttc" id="aconceptbeman_1_1execution_1_1receiver_html"><div class="ttname"><a href="conceptbeman_1_1execution_1_1receiver.html">beman::execution::receiver</a></div><div class="ttdef"><b>Definition</b> receiver.hpp:30</div></div>
 <div class="ttc" id="aconceptbeman_1_1execution_1_1sender_html"><div class="ttname"><a href="conceptbeman_1_1execution_1_1sender.html">beman::execution::sender</a></div><div class="ttdef"><b>Definition</b> sender.hpp:50</div></div>
-<div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:74</div></div>
+<div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:64</div></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html_a2f2729b1fe16de7afe5bb7c5e64cd670"><div class="ttname"><a href="namespacebeman_1_1execution.html#a2f2729b1fe16de7afe5bb7c5e64cd670">beman::execution::set_value</a></div><div class="ttdeci">constexpr set_value_t set_value</div><div class="ttdoc">Customization point object for successful completions.</div><div class="ttdef"><b>Definition</b> set_value.hpp:51</div></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html_a4fbf35f4823d5db0af863feee680e072"><div class="ttname"><a href="namespacebeman_1_1execution.html#a4fbf35f4823d5db0af863feee680e072">beman::execution::connect</a></div><div class="ttdeci">constexpr connect_t connect</div><div class="ttdoc">Customization point object used to connect a sender and a receiver.</div><div class="ttdef"><b>Definition</b> connect.hpp:103</div></div>
 <div class="ttc" id="astructbeman_1_1execution_1_1completion__signatures_html"><div class="ttname"><a href="structbeman_1_1execution_1_1completion__signatures.html">beman::execution::completion_signatures</a></div><div class="ttdoc">Class template used to a specify a list of completion signatures.</div><div class="ttdef"><b>Definition</b> completion_signatures.hpp:34</div></div>

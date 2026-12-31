@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['namespace_20parallel_5fscheduler_5freplacement_0',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.parschedrepl&quot;&gt;exec.parschedrepl&lt;/a&gt; Namespace &lt;span class=&quot;tt&quot;&gt;parallel_scheduler_replacement&lt;/span&gt;',['../md_docs_2implementation-status.html#autotoc_md103',1,'']]],
+  ['namespace_20parallel_5fscheduler_5freplacement_0',['✅✅✅ &lt;a href=&quot;https://wg21.link/exec.parschedrepl&quot;&gt;exec.parschedrepl&lt;/a&gt; Namespace &lt;code&gt;parallel_scheduler_replacement&lt;/code&gt;',['../md_docs_2implementation-status.html#autotoc_md103',1,'']]],
   ['needed_20to_20support_20modules_1',['Changes Needed to Support Modules',['../md_docs_2modules.html#autotoc_md115',1,'']]],
   ['noexcept_2',['&lt;span class=&quot;tt&quot;&gt;default-implsget-state&lt;/span&gt; isn&apos;t unconditionally &lt;span class=&quot;tt&quot;&gt;noexcept&lt;/span&gt;',['../md_docs_2todo-spec-deviations.html#autotoc_md138',1,'']]],
   ['non_20dependent_20child_3',['&lt;span class=&quot;tt&quot;&gt;stopped_as_optional&lt;/span&gt; and &lt;span class=&quot;tt&quot;&gt;stopped_as_error&lt;/span&gt; are dependent with a non-dependent child',['../md_docs_2todo-spec-deviations.html#autotoc_md143',1,'']]],
