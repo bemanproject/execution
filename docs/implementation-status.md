@@ -16,14 +16,19 @@ The indicators come in groups of threes:
 
 Each section containing subelements reflects the state of the "worst" element.
 
-# ✅✅🔴 [exec](https://wg21.link/exec) Execution control library
+This document was last checked against
+[cplusplus/draft@556b29df](https://github.com/cplusplus/draft/commit/556b29df2530e8e5127c52081d6020f1f4218997) (2026-12-30).
+Run `bin/check-spec-status.py` to see what is missing here and what changed in the draft
+since then. Any section with changed wording needs another review. Once these are dealt with,
+record the new version using `bin/check-spec-status.py --set-baseline`.
+
+# 🔴✅🔴 [exec](https://wg21.link/exec) Execution control library
 ## ✅✅✅ [exec.general](https://wg21.link/exec.general) General
 
 - ❎❎❎ [<code><i>MANDATE-NOTHROW</i>(expr)</code>](https://wg21.link/exec.general#5) ⇒ <code>noexcept(<i>expr</i>)</code> is <code>true</code>
-- ✅✅✅ [<code><i>movable-value</i>&lt;T&gt;</code>](https://wg21.link/exec.general#6): [<code>movable_value.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/movable_value.hpp)
-- ✅✅✅ [<code><i>MATCHING-SIG</i>&lt;F1, F2&gt;</code>](https://wg21.link/exec.general#7): [<code>matching_sig.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/matching_sig.hpp)
-- ✅✅✅ [<code><i>AS-EXCEPT-PTR</i>(error)</code>](https://wg21.link/exec.general#8): [<code>as_except_ptr.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_except_ptr.hpp)
-- ❎❎❎ [<code><i>as-const</i>(error)</code>](https://wg21.link/exec.general#9): <code>[std::as_const](https://wg21.link/utility.as.const)(error)</code>
+- ✅✅✅ [<code><i>MATCHING-SIG</i>&lt;F1, F2&gt;</code>](https://wg21.link/exec.general#6): [<code>matching_sig.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/matching_sig.hpp)
+- ✅✅✅ [<code><i>AS-EXCEPT-PTR</i>(error)</code>](https://wg21.link/exec.general#7): [<code>as_except_ptr.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_except_ptr.hpp)
+- ❎❎❎ [<code><i>AS-CONST</i>(expr)</code>](https://wg21.link/exec.general#8) ⇒ [<code>std::as_const(expr)</code>](https://wg21.link/utility.as.const)
 
 ## ✅✅✅ [exec.queryable](https://wg21.link/exec.queryable) Query and queryables
 ### ❎❎❎ [exec.queryable.general](https://wg21.link/exec.queryable.general) General
@@ -32,7 +37,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [<code><i>queryable</i>&lt;Q&gt;</code>](https://wg21.link/exec.queryable.concept#1): [<code>queryable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp)
 
 ## ❎❎❎ [exec.async.ops](https://wg21.link/exec.async.ops) Asynchronous operations
-## ✅✅🔴 [execution.syn](https://wg21.link/execution.syn) Header <code>&lt;execution&gt;</code> synopsis
+## 🔴✅🔴 [execution.syn](https://wg21.link/execution.syn) Header <code>&lt;execution&gt;</code> synopsis
 
 - ✅✅🔴 [<code>is_execution_policy&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
 - ✅✅🔴 [<code>is_execution_policy_v&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
@@ -44,15 +49,31 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅🔴 [<code>par</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
 - ✅✅🔴 [<code>par_unseq</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
 - ✅✅🔴 [<code>unseq</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
-- ✅✅✅ [<code><i>movable-value</i>&lt;T&gt;</code>](https://wg21.link/exec.general#6): [<code>movable_value.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/movable_value.hpp)
+- ✅✅✅ [<code><i>movable-value</i>&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>movable_value.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/movable_value.hpp)
 - ✅✅✅ [<code><i>decays-to</i></code>](https://wg21.link/execution.syn): [<code>decays_to.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/decays_to.hpp)
 - ✅✅✅ [<code><i>class-type</i></code>](https://wg21.link/execution.syn): [<code>class_type.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/class_type.hpp)
 - ✅✅✅ [<code><i>queryable</i>&lt;Q&gt;</code>](https://wg21.link/exec.queryable.concept#1): [<code>queryable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp)
-- ✅✅✅ [<code><i>single-sender-value-type</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/exec.queryable.concept#1): [<code>single_sender_value_type.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender_value_type.hpp)
-- ✅✅✅ [<code><i>single-sender</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/exec.queryable.concept#1): [<code>single_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender.hpp)
-- ✅✅✅ [<code>dependent_sender_error</code>](https://wg21.link/execution.sym): [<code>dependent_sender_error.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender_error.hpp)
+- ✅✅✅ [<code><i>single-sender-value-type</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/execution.syn#2): [<code>single_sender_value_type.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender_value_type.hpp)
+- ✅✅✅ [<code><i>single-sender</i>&lt;Sndr, Env...&gt;</code>](https://wg21.link/execution.syn#3): [<code>single_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender.hpp)
+- ✅✅✅ [<code>dependent_sender_error</code>](https://wg21.link/execution.syn): [<code>dependent_sender_error.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender_error.hpp)
+- ❎❎❎ [<code><i>forwarding-query</i>&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>forwarding_query.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/forwarding_query.hpp): the implementation uses <code>forwarding_query(T{})</code> directly
+- ✅✅🔴 [<code>stop_token_of_t&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>stop_token_of_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_token_of_t.hpp)
+- ✅✅🔴 [<code>env_of_t&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>env_of_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env_of_t.hpp)
+- ✅✅✅ [<code>scheduler_tag</code>](https://wg21.link/execution.syn): [<code>scheduler_tag.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scheduler_tag.hpp)
+- ✅✅✅ [<code>receiver_tag</code>](https://wg21.link/execution.syn): [<code>receiver.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/receiver.hpp)
+- ✅✅✅ [<code>operation_state_tag</code>](https://wg21.link/execution.syn): [<code>operation_state.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/operation_state.hpp)
+- ✅✅✅ [<code>sender_tag</code>](https://wg21.link/execution.syn): [<code>sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender.hpp)
+- ✅✅🔴 [<code><i>type-list</i>&lt;Ts...&gt;</code>](https://wg21.link/execution.syn): [<code>type_list.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/type_list.hpp)
+- ✅✅🔴 [<code><i>decayed-tuple</i>&lt;Ts...&gt;</code>](https://wg21.link/execution.syn): [<code>decayed_tuple.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/decayed_tuple.hpp)
+- ✅✅🔴 [<code><i>variant-or-empty</i>&lt;Ts...&gt;</code>](https://wg21.link/execution.syn#1): [<code>variant_or_empty.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/variant_or_empty.hpp)
+- ✅✅🔴 [<code><i>empty-variant</i></code>](https://wg21.link/execution.syn#1): [<code>variant_or_empty.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/variant_or_empty.hpp)
+- ✅✅🔴 [<code><i>valid-completion-signatures</i>&lt;Sigs&gt;</code>](https://wg21.link/execution.syn#4): [<code>valid_completion_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_completion_signatures.hpp)
+- ✅✅🔴 [<code>completion_signatures_of_t&lt;Sndr, Env...&gt;</code>](https://wg21.link/execution.syn): [<code>completion_signatures_of_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures_of_t.hpp)
+- ✅✅🔴 [<code>connect_result_t&lt;Sndr, Rcvr&gt;</code>](https://wg21.link/execution.syn): [<code>connect_result_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_result_t.hpp)
+- ✅✅🔴 [<code>schedule_result_t&lt;Sch&gt;</code>](https://wg21.link/execution.syn): [<code>schedule_result_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule_result_t.hpp)
+- 🔴✅🔴 [<code>with_error&lt;E&gt;</code>](https://wg21.link/execution.syn): [<code>with_error.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_error.hpp) 🚨 the deduction guide differs from the specification
 
-## ✅✅✅ [exec.queries](https://wg21.link/exec.queries) Queries
+## ✅✅🔴 [exec.queries](https://wg21.link/exec.queries) Queries
 ### ✅✅✅ [exec.queries.expos](https://wg21.link/exec.queries.expos) Query utilities
 
 - ✅✅✅ [<code><i>TRY-QUERY</i>(q, tag, a...)</code>](https://wg21.link/exec.queries.expos#2): [<code>try_query.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/try_query.hpp)
@@ -60,6 +81,7 @@ Each section containing subelements reflects the state of the "worst" element.
 
 ### ✅✅✅ [exec.fwd.env](https://wg21.link/exec.fwd.env) <code>forwarding_query</code>: [<code>forwarding_query.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/forwarding_query.hpp)
 ### ✅✅✅ [exec.get.allocator](https://wg21.link/exec.get.allocator) <code>get_allocator</code>: [<code>get_allocator.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_allocator.hpp)
+### ✅✅🔴 [exec.get.scheduler.allocator](https://wg21.link/exec.get.scheduler.allocator) <code>get_scheduler_allocator</code>: [<code>get_scheduler_allocator.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_scheduler_allocator.hpp)
 ### ✅✅✅ [exec.get.stop.token](https://wg21.link/exec.get.stop.token) <code>get_stop_token</code>: [<code>get_stop_token.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_stop_token.hpp)
 ### ✅✅✅ [exec.get.env](https://wg21.link/exec.get.env) <code>execution::get_env</code>: [<code>get_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_env.hpp)
 ### ✅✅✅ [exec.get.domain](https://wg21.link/exec.get.domain) <code>execution::get_domain</code>: [<code>get_domain.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_domain.hpp)
@@ -85,7 +107,7 @@ Each section containing subelements reflects the state of the "worst" element.
 
 - ✅✅✅ [<code>receiver</code>](https://wg21.link/exec.recv.concepts#1): [<code>receiver.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/receiver.hpp)
 - ✅✅✅ [<code><i>valid-completion-for</i></code>](https://wg21.link/exec.recv.concepts#1): [<code>valid_completion_for.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_completion_for.hpp)
-- ✅✅✅ [<code><i>has-completion</i></code>](https://wg21.link/exec.recv.concepts#1): [<code>has_completions.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_completions.hpp)
+- ✅✅✅ [<code><i>has-completions</i></code>](https://wg21.link/exec.recv.concepts#1): [<code>has_completions.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_completions.hpp)
 - ✅✅✅ [<code><i>receiver-of</i></code>](https://wg21.link/exec.recv.concepts#1): [<code>receiver_of.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/receiver_of.hpp)
 - ✅✅✅ [<code>inlinable_receiver</code>](https://wg21.link/exec.recv.concepts#4): [<code>inlinable_receiver.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inlinable_receiver.hpp)
 
@@ -95,9 +117,9 @@ Each section containing subelements reflects the state of the "worst" element.
 ## ✅✅✅ [exec.opstate](https://wg21.link/exec.opstate) Operation states
 ### ✅✅✅ [exec.opstate.general](https://wg21.link/exec.opstate.general) General: [<code>operation_state.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/operation_state.hpp)
 ### ✅✅✅ [exec.opstate.start](https://wg21.link/exec.opstate.start) <code>execution::start</code>: [<code>start.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/start.hpp)
-## ✅✅🔴 [exec.snd](https://wg21.link/exec.snd) Senders
+## 🔴✅🔴 [exec.snd](https://wg21.link/exec.snd) Senders
 ### ❎❎❎ [exec.snd.general](https://wg21.link/exec.snd.general) General
-### ✅✅🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
+### 🔴✅🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
 
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV</i>(env)</code>: [<code>fwd_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV-T</i>(Env)</code>: [<code>fwd_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
@@ -109,7 +131,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [exec.snd.expos p11](https://wg21.link/exec.snd.expos#11) <code><i>SET-VALUE</i>(rcvr, expr)</code>: [<code>set_value.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_value.hpp), <code><i>TRY-EVAL</i>(expr)</code>: [<code>common.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/common.hpp), <code><i>TRY-SET-VALUE</i>(rcvr, expr)</code>
 - ✅✅✅ [exec.snd.expos p12](https://wg21.link/exec.snd.expos#12) <code><i>query-with-default</i>(tag, env, value)</code>: [<code>query_with_default.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/query_with_default.hpp)
 - ✅✅🔴 [exec.snd.expos p15](https://wg21.link/exec.snd.expos#15) <code><i>emplace-from</i>{fun}</code>: [<code>emplace_from.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/emplace_from.hpp)
-- ✅✅🔴 [exec.snd.expos p12](https://wg21.link/exec.snd.expos#16) <code><i>on-stop-request</i>{stop_source}</code>: [<code>on_stop_request.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on_stop_request.hpp)
+- ✅✅🔴 [exec.snd.expos p16](https://wg21.link/exec.snd.expos#16) <code><i>on-stop-request</i>{stop_source}</code>: [<code>on_stop_request.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on_stop_request.hpp)
 - ✅✅✅ [exec.snd.expos p17](https://wg21.link/exec.snd.expos#17) <code><i>product-type</i>{members...}</code>: [<code>product_type.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/product_type.hpp)
 - ✅✅✅ [exec.snd.expos p23](https://wg21.link/exec.snd.expos#23) <code><i>valid-specialization</i>&lt;T, Args...&gt;</code>: [<code>valid_specialization.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_specialization.hpp)
 - ✅✅✅ [exec.snd.expos p24](https://wg21.link/exec.snd.expos#24) <code><i>make-sender</i>(tag, data = <i>empty</i>{}, child...)</code>: [<code>make_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/make_sender.hpp)
@@ -125,8 +147,8 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅🔴 [exec.snd.expos p29](https://wg21.link/exec.snd.expos#29) <code><i>basic-receiver</i>&lt;Sndr, Rcvr, Index&gt;</code>: [<code>basic_receiver.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_receiver.hpp)
 - ✅✅🔴 [exec.snd.expos p30](https://wg21.link/exec.snd.expos#30) <code><i>connect-all</i>{&op, sndr, indices}</code>: [<code>connect_all.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_all.hpp)
 - ✅✅🔴 [exec.snd.expos p33](https://wg21.link/exec.snd.expos#33) <code><i>basic-operation</i>&lt;Sndr, Rcvr&gt;</code>: [<code>basic_operation.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_operation.hpp)
-- ✅✅🔴 [exec.snd.expos p35](https://wg21.link/exec.snd.expos#35) <code><i>default-impls</i></code>: [<code>default_impls.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp) 🚨 verify <code><i>check-types</i></code> and <code><i>impls-for</i></code> members
-- ✅✅🔴 [exec.snd.expos p43](https://wg21.link/exec.snd.expos#43) <code><i>basic-sender</i>&lt;Tag, Data, Child...&gt;</code>: [<code>basic_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp)
+- 🔴✅🔴 [exec.snd.expos p35](https://wg21.link/exec.snd.expos#35) <code><i>default-impls</i></code>: [<code>default_impls.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp) 🚨 verify <code><i>check-types</i></code> and <code><i>impls-for</i></code> members; <code><i>connect</i></code> ([p40](https://wg21.link/exec.snd.expos#40), P4354R0) is missing
+- 🔴✅🔴 [exec.snd.expos p44](https://wg21.link/exec.snd.expos#44) <code><i>basic-sender</i>&lt;Tag, Data, Child...&gt;</code>: [<code>basic_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp) 🚨 <code>connect</code> doesn't use <code><i>impls-for</i>&lt;Tag&gt;::<i>connect</i></code> (P4354R0)
 - ✅✅✅ [exec.snd.expos p50](https://wg21.link/exec.snd.expos#50) <code><i>overload-set</i>&lt;Funs...&gt;</code>: [<code>overload_set.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/overload_set.hpp)
 - ✅✅✅ [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>: [<code>not_a_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_sender.hpp)
 - ✅✅✅ [exec.snd.expos p52](https://wg21.link/exec.snd.expos#52) <code><i>not-a-scheduler</i></code>: [<code>not_a_scheduler.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_scheduler.hpp)
@@ -143,8 +165,8 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code><i>is-dependent-sender-helper</i>&lt;Sndr&gt;</code>: [<code>is_dependent_sender_helper.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_dependent_sender_helper.hpp)
 - ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>sender&lt;T&gt;</code>: [<code>sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender.hpp)
 - ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>sender_in&lt;T, Env...&gt;</code>: [<code>sender_in.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in.hpp)
-- ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>dependent_sender&lt;T, Env...&gt;</code>: [<code>sender_in.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in.hpp)
-- ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>sender_to&lt;Sndr, Rcvr&gt;</code>: [<code>sender_to.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_to.hpp)
+- ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code>dependent_sender&lt;T, Env...&gt;</code>: [<code>dependent_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender.hpp)
+- ✅✅✅ [exec.snd.concepts p1](https://wg21.link/exec.snd.concepts#1) <code><i>sender-to</i>&lt;Sndr, Rcvr&gt;</code>: [<code>sender_to.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_to.hpp)
 - ✅✅✅ [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>value-signature</i>&lt;As...&gt;</code>: [<code>value_signature.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_signature.hpp)
 - ✅✅✅ [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>sender-in-of-impl</i>&lt;Sndr, SetValue, Env...&gt;</code>: [<code>sender_in_of_impl.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in_of_impl.hpp)
 - ✅✅✅ [exec.snd.concepts p5](https://wg21.link/exec.snd.concepts#5) <code><i>sender-in-of</i>&lt;Sndr, Env, Values...&gt;</code>: [<code>sender_in_of.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in_of.hpp)
@@ -155,17 +177,17 @@ Each section containing subelements reflects the state of the "worst" element.
 
 ### ✅✅🔴 [exec.awaitable](https://wg21.link/exec.awaitable) Awaitable helpers
 
-- ✅✅🔴 [exec.awaitable p2](https://wg21.link/exec.awitable#2) <code><i>GET-AWAITER(c, p)</i></code>: [<code>get_awaiter.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_awaiter.hpp)
-- ✅✅🔴 [exec.awaitable p3](https://wg21.link/exec.awitable#3) <code><i>await-suspend-result</i>&lt;T&gt;</code>: [<code>await_suspend_result.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/await_suspend_result.hpp)
-- ✅✅🔴 [exec.awaitable p3](https://wg21.link/exec.awitable#3) <code><i>is-awaiter</i>&lt;A, Promise...&gt;</code>: [<code>await_suspend_result.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/await_suspend_result.hpp)
-- ✅✅🔴 [exec.awaitable p3](https://wg21.link/exec.awitable#3) <code><i>is-awaitable</i>&lt;C, Promise...&gt;</code>: [<code>is_awaitable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_awaitable.hpp)
-- ✅✅🔴 [exec.awaitable p5](https://wg21.link/exec.awitable#5) <code><i>has-as-awaitable</i>&lt;T, Promise&gt;</code>: [<code>has_as_awaitable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_as_awaitable.hpp)
-- ✅✅🔴 [exec.awaitable p5](https://wg21.link/exec.awitable#5) <code><i>with-await-transform</i>&lt;Derived&gt;</code>: [<code>has_as_awaitable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_as_awaitable.hpp)
-- ✅✅🔴 [exec.awaitable p6](https://wg21.link/exec.awitable#6) <code><i>env-promise</i>&lt;Env&gt;</code>: [<code>env_promise.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env_promise.hpp)
+- ✅✅🔴 [exec.awaitable p2](https://wg21.link/exec.awaitable#2) <code><i>GET-AWAITER(c, p)</i></code>: [<code>get_awaiter.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_awaiter.hpp)
+- ✅✅🔴 [exec.awaitable p3](https://wg21.link/exec.awaitable#3) <code><i>await-suspend-result</i>&lt;T&gt;</code>: [<code>await_suspend_result.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/await_suspend_result.hpp)
+- ✅✅🔴 [exec.awaitable p3](https://wg21.link/exec.awaitable#3) <code><i>is-awaiter</i>&lt;A, Promise...&gt;</code>: [<code>is_awaiter.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_awaiter.hpp)
+- ✅✅🔴 [exec.awaitable p3](https://wg21.link/exec.awaitable#3) <code><i>is-awaitable</i>&lt;C, Promise...&gt;</code>: [<code>is_awaitable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_awaitable.hpp)
+- ✅✅🔴 [exec.awaitable p5](https://wg21.link/exec.awaitable#5) <code><i>has-as-awaitable</i>&lt;T, Promise&gt;</code>: [<code>has_as_awaitable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_as_awaitable.hpp)
+- ✅✅🔴 [exec.awaitable p5](https://wg21.link/exec.awaitable#5) <code><i>with-await-transform</i>&lt;Derived&gt;</code>: [<code>with_await_transform.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_await_transform.hpp)
+- ✅✅🔴 [exec.awaitable p6](https://wg21.link/exec.awaitable#6) <code><i>env-promise</i>&lt;Env&gt;</code>: [<code>env_promise.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env_promise.hpp)
 
 ### ✅✅🔴 [exec.domain.indeterminate](https://wg21.link/exec.domain.indeterminate) <code>execution::indeterminate_domain</code>: [<code>indeterminate_domain.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/indeterminate_domain.hpp)
 ### ✅✅🔴 [exec.domain.default](https://wg21.link/exec.domain.default) <code>execution::default_domain</code>: [<code>default_domain.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_domain.hpp)
-### ✅✅🔴 [exec.snd.transform](https://wg21.link/exec.snd.transform) <code>exuection::transform_sender</code>: [<code>transform_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/transform_sender.hpp)
+### ✅✅🔴 [exec.snd.transform](https://wg21.link/exec.snd.transform) <code>execution::transform_sender</code>: [<code>transform_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/transform_sender.hpp)
 ### ✅✅🔴 [exec.snd.apply](https://wg21.link/exec.snd.apply) <code>execution::apply_sender</code>: [<code>apply_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/apply_sender.hpp)
 ### ✅✅✅ [exec.getcomplsigs](https://wg21.link/exec.getcomplsigs) <code>execution::get_completion_signatures</code>: [<code>get_completion_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_signatures.hpp)
 ### ✅✅🔴 [exec.connect](https://wg21.link/exec.connect) <code>execution::connect</code>
@@ -179,29 +201,31 @@ Each section containing subelements reflects the state of the "worst" element.
 
 ## ✅✅✅ [exec.factories](https://wg21.link/exec.factories) Sender factories
 ### ✅✅✅ [exec.schedule](https://wg21.link/exec.schedule) <code>execution::schedule</code>: [<code>schedule.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule.hpp)
-### ✅✅✅ [exec.just](https://wg21.link/exec.just) <code>execution::just</code>, <code>exuection::just_error</code>, <code>execution::just_stopped</code>: [<code>just.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/just.hpp)
+### ✅✅✅ [exec.just](https://wg21.link/exec.just) <code>execution::just</code>, <code>execution::just_error</code>, <code>execution::just_stopped</code>: [<code>just.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/just.hpp)
 ### ✅✅✅ [exec.read.env](https://wg21.link/exec.read.env) <code>execution::read_env</code>: [<code>read_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/read_env.hpp)
-## ✅✅🔴 [exec.adapt](https://wg21.link/exec.adapt) Sender adaptors
+## 🔴✅🔴 [exec.adapt](https://wg21.link/exec.adapt) Sender adaptors
 ### ✅✅🔴 [exec.adapt.general](https://wg21.link/exec.adapt.general) General
 
-### ✅✅🔴 [exec.adapt.obj](https://wg21.link/exec.adapt.obj) Closure objects
+### ✅✅🔴 [exec.adapt.obj](https://wg21.link/exec.adapt.obj) Closure objects: <code>execution::sender_adaptor_closure</code>: [<code>sender_adaptor_closure.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_adaptor_closure.hpp)
 
-- 🚧 [exec.adapt.obj p1](https://wg21.link/exec.adapt.general#1) verify senders are pipeable
-- 🚧 [exec.adapt.obj p1](https://wg21.link/exec.adapt.general#1) verify pipeable sender adaptor closure objects compose
+- 🚧 [exec.adapt.obj p1](https://wg21.link/exec.adapt.obj#1) verify senders are pipeable
+- 🚧 [exec.adapt.obj p1](https://wg21.link/exec.adapt.obj#1) verify pipeable sender adaptor closure objects compose
 
 ### ✅✅✅ [exec.write.env](https://wg21.link/exec.write.env) <code>execution::write_env</code>: [<code>write_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/write_env.hpp)
 ### ✅✅✅ [exec.unstoppable](https://wg21.link/exec.unstoppable) <code>execution::unstoppable</code>: [<code>unstoppable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/unstoppable.hpp)
 ### ✅✅✅ [exec.starts.on](https://wg21.link/exec.starts.on) <code>execution::starts_on</code>: [<code>starts_on.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/starts_on.hpp)
-### ✅✅✅ [exec.continues.on](https://wg21.link/exec.continues.on) <code>execution::continues_on</code>: [<code>continues_one.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/continues_on.hpp)
+### ✅✅✅ [exec.continues.on](https://wg21.link/exec.continues.on) <code>execution::continues_on</code>: [<code>continues_on.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/continues_on.hpp)
 ### ✅✅✅ [exec.schedule.from](https://wg21.link/exec.schedule.from) <code>execution::schedule_from</code>: [<code>schedule_from.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule_from.hpp)
 ### ✅✅✅ [exec.on](https://wg21.link/exec.on) <code>execution::on</code>: [<code>on.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on.hpp)
 ### ✅✅✅ [exec.then](https://wg21.link/exec.then) <code>execution::then</code>, <code>execution::upon_error</code>, <code>execution::upon_stopped</code>: [<code>then.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/then.hpp)
 
-### ✅✅✅ [exec.let](https://wg21.link/exec.let) <code>execution::let_value</code>, <code>execution::let_error</code>, <code>execution::let_stopped</code>: [<code>let.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/let.hpp)
+### 🔴✅✅ [exec.let](https://wg21.link/exec.let) <code>execution::let_value</code>, <code>execution::let_error</code>, <code>execution::let_stopped</code>: [<code>let.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/let.hpp)
+
+- 🔴 [exec.let](https://wg21.link/exec.let) the implementation predates the changes from P4354R0
 
 ### ✅✅🔴 [exec.bulk](https://wg21.link/exec.bulk) <code>execution::bulk</code>, <code>execution::bulk_chunked</code>, and <code>execution::bulk_unchunked</code>: [<code>bulk.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/bulk.hpp)
 
-### ✅✅✅ [exec.when.all](https://wg21.link/exec.when.all) <code>execution::when_all</code>: [<code>when_all.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all.hpp)
+### ✅✅✅ [exec.when.all](https://wg21.link/exec.when.all) <code>execution::when_all</code>: [<code>when_all.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all.hpp), <code>execution::when_all_with_variant</code>: [<code>when_all_with_variant.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all_with_variant.hpp)
 
 - 🔴 [exec.adapt.general p3.2](https://wg21.link/exec.adapt.general#3.2) verify single child env
 
@@ -225,7 +249,7 @@ Each section containing subelements reflects the state of the "worst" element.
 
 ## ✅✅🔴 [exec.consumers](https://wg21.link/exec.consumers) Sender consumers
 ### ✅✅🔴 [exec.sync.wait](https://wg21.link/exec.sync.wait) <code>this_thread::sync_wait</code>: [<code>sync_wait.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait.hpp)
-### ✅✅✅ [exec.sync.wait.var](https://wg21.link/exec.sync.wait.var) <code>this_thread::sync_with_variant</code>: [<code>sync_wait_with_variant.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait_with_variant.hpp)
+### ✅✅✅ [exec.sync.wait.var](https://wg21.link/exec.sync.wait.var) <code>this_thread::sync_wait_with_variant</code>: [<code>sync_wait_with_variant.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait_with_variant.hpp)
 ### ✅✅🔴 [exec.spawn](https://wg21.link/exec.spawn) <code>execution::spawn</code>: [<code>spawn.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/spawn.hpp)
 ## ✅✅🔴 [exec.cmplsig](https://wg21.link/exec.cmplsig) Completion signatures
 
@@ -235,6 +259,8 @@ Each section containing subelements reflects the state of the "worst" element.
 - ❎❎🔴 [exec.cmplsig p6](https://wg21.link/exec.cmplsig#6) <code><i>META-APPLY</i></code>: [<code>gather_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/gather_signatures.hpp)
 - ✅✅✅ [exec.cmplsig p6](https://wg21.link/exec.cmplsig#6) <code><i>gather-signatures</i></code>: [<code>gather_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/gather_signatures.hpp)
 - ✅✅✅ [exec.cmplsig p8](https://wg21.link/exec.cmplsig#8) <code>completion_signatures</code>: [<code>completion_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures.hpp)
+- ✅✅🔴 [exec.cmplsig p9](https://wg21.link/exec.cmplsig#9) <code>completion_signatures::<i>count-of</i></code>: [<code>completion_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures.hpp)
+- ✅✅🔴 [exec.cmplsig p8](https://wg21.link/exec.cmplsig#8) <code>completion_signatures::<i>for-each</i></code>: [<code>completion_signatures.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures.hpp)
 - ✅✅✅ [exec.cmplsig p8](https://wg21.link/exec.cmplsig#8) <code>value_types_of_t</code>: [<code>value_types_of_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_types_of_t.hpp)
 - ✅✅✅ [exec.cmplsig p8](https://wg21.link/exec.cmplsig#8) <code>error_types_of_t</code>: [<code>error_types_of_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/error_types_of_t.hpp)
 - ✅✅✅ [exec.cmplsig p8](https://wg21.link/exec.cmplsig#8) <code>sends_stopped</code>: [<code>sends_stopped.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sends_stopped.hpp)
@@ -285,10 +311,47 @@ Each section containing subelements reflects the state of the "worst" element.
 ##### ✅✅✅ [exec.simple.counting.ctor](https://wg21.link/exec.simple.counting.ctor) Constructor and Destructor
 ##### ✅✅✅ [exec.simple.counting.mem](https://wg21.link/exec.simple.counting.mem) Members
 ##### ✅✅❎ [exec.simple.counting.token](https://wg21.link/exec.simple.counting.token) Token
-#### ✅✅✅ [exec.scope.counting](https://wg21.link/exec.scope.counting) Counting Scope
-## ✅✅🔴 [exec.par.scheduler](https://wg21.link/exec.par.scheduler) Parallel scheduler: [<code>parallel_scheduler.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler.hpp)
+#### ✅✅✅ [exec.scope.counting](https://wg21.link/exec.scope.counting) Counting Scope: <code>execution::counting_scope</code>: [<code>counting_scope.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope.hpp)
+## ✅✅🔴 [exec.par.scheduler](https://wg21.link/exec.par.scheduler) Parallel scheduler: <code>execution::parallel_scheduler</code>, <code>execution::get_parallel_scheduler</code>: [<code>parallel_scheduler.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler.hpp)
 ## ✅✅✅ [exec.parschedrepl](https://wg21.link/exec.parschedrepl) Namespace <code>parallel_scheduler_replacement</code>
 ### ❎❎❎ [exec.parschedrepl.general](https://wg21.link/exec.parschedrepl.general) General
-### ✅✅✅ [exec.parschedrepl.recvproxy](https://wg21.link/exec.parschedrepl.recvproxy) Receiver proxies: [<code>parallel_scheduler_replacement.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp)
+### ✅✅✅ [exec.parschedrepl.recvproxy](https://wg21.link/exec.parschedrepl.recvproxy) Receiver proxies: <code>receiver_proxy</code>, <code>bulk_item_receiver_proxy</code>: [<code>parallel_scheduler_replacement.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp)
 ### ✅✅✅ [exec.parschedrepl.query](https://wg21.link/exec.parschedrepl.query) <code>query_parallel_scheduler_backend</code>: [<code>parallel_scheduler_replacement.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp)
 ### ✅✅✅ [exec.parschedrepl.psb](https://wg21.link/exec.parschedrepl.psb) Class <code>parallel_scheduler_backend</code>: [<code>parallel_scheduler_replacement.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp)
+
+# 🚧🚧🔴 [thread.stoptoken](https://wg21.link/thread.stoptoken) Stop tokens
+## ❎❎❎ [thread.stoptoken.intro](https://wg21.link/thread.stoptoken.intro) Introduction
+## 🚧🚧🔴 [thread.stoptoken.syn](https://wg21.link/thread.stoptoken.syn) Header <code>&lt;stop_token&gt;</code> synopsis
+
+- 🚧🚧🔴 [<code>nostopstate_t</code>](https://wg21.link/thread.stoptoken.syn): [<code>nostopstate.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/nostopstate.hpp)
+- 🚧🚧🔴 [<code>nostopstate</code>](https://wg21.link/thread.stoptoken.syn): [<code>nostopstate.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/nostopstate.hpp)
+- 🚧🚧🔴 [<code>stop_callback_for_t&lt;T, CallbackFn&gt;</code>](https://wg21.link/thread.stoptoken.syn): [<code>stop_callback_for_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_callback_for_t.hpp)
+
+## 🚧🚧🔴 [stoptoken.concepts](https://wg21.link/stoptoken.concepts) Stop token concepts
+
+- 🚧🚧🔴 [<code><i>stoppable-callback-for</i>&lt;CallbackFn, Token, Initializer&gt;</code>](https://wg21.link/stoptoken.concepts): [<code>stop_callback_for_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_callback_for_t.hpp)
+- 🚧🚧✅ [<code>stoppable_token&lt;Token&gt;</code>](https://wg21.link/stoptoken.concepts): [<code>stoppable_token.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stoppable_token.hpp)
+- 🚧🚧✅ [<code>unstoppable_token&lt;Token&gt;</code>](https://wg21.link/stoptoken.concepts): [<code>unstoppable_token.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/unstoppable_token.hpp)
+- 🚧🚧🔴 [<code><i>stoppable-source</i>&lt;Source&gt;</code>](https://wg21.link/stoptoken.concepts): [<code>stoppable_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stoppable_source.hpp)
+
+## 🚧🚧🔴 [stoptoken](https://wg21.link/stoptoken) Class <code>stop_token</code>: [<code>stop_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_source.hpp)
+### 🚧🚧🔴 [stoptoken.general](https://wg21.link/stoptoken.general) General
+### 🚧🚧🔴 [stoptoken.mem](https://wg21.link/stoptoken.mem) Member functions
+## 🚧🚧🔴 [stopsource](https://wg21.link/stopsource) Class <code>stop_source</code>: [<code>stop_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_source.hpp)
+### 🚧🚧🔴 [stopsource.general](https://wg21.link/stopsource.general) General
+### 🚧🚧🔴 [stopsource.cons](https://wg21.link/stopsource.cons) Constructors, copy, and assignment
+### 🚧🚧🔴 [stopsource.mem](https://wg21.link/stopsource.mem) Member functions
+## 🚧🚧🔴 [stopcallback](https://wg21.link/stopcallback) Class template <code>stop_callback</code>: [<code>stop_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_source.hpp)
+### 🚧🚧🔴 [stopcallback.general](https://wg21.link/stopcallback.general) General
+### 🚧🚧🔴 [stopcallback.cons](https://wg21.link/stopcallback.cons) Constructors and destructor
+## 🚧🚧✅ [stoptoken.never](https://wg21.link/stoptoken.never) Class <code>never_stop_token</code>: [<code>never_stop_token.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/never_stop_token.hpp)
+## 🚧🚧🔴 [stoptoken.inplace](https://wg21.link/stoptoken.inplace) Class <code>inplace_stop_token</code>: [<code>inplace_stop_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inplace_stop_source.hpp)
+### 🚧🚧🔴 [stoptoken.inplace.general](https://wg21.link/stoptoken.inplace.general) General
+### 🚧🚧🔴 [stoptoken.inplace.mem](https://wg21.link/stoptoken.inplace.mem) Member functions
+## 🚧🚧🔴 [stopsource.inplace](https://wg21.link/stopsource.inplace) Class <code>inplace_stop_source</code>: [<code>inplace_stop_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inplace_stop_source.hpp)
+### 🚧🚧🔴 [stopsource.inplace.general](https://wg21.link/stopsource.inplace.general) General
+### 🚧🚧🔴 [stopsource.inplace.cons](https://wg21.link/stopsource.inplace.cons) Constructors
+### 🚧🚧🔴 [stopsource.inplace.mem](https://wg21.link/stopsource.inplace.mem) Member functions
+## 🚧🚧🔴 [stopcallback.inplace](https://wg21.link/stopcallback.inplace) Class template <code>inplace_stop_callback</code>: [<code>inplace_stop_source.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inplace_stop_source.hpp)
+### 🚧🚧🔴 [stopcallback.inplace.general](https://wg21.link/stopcallback.inplace.general) General
+### 🚧🚧🔴 [stopcallback.inplace.cons](https://wg21.link/stopcallback.inplace.cons) Constructors and destructor

@@ -145,3 +145,26 @@ need completion signatures that don't rely on `transform_sender`.
 ## `inline_attrs` prefers `get_start_scheduler` over `get_scheduler`
 
 Without both some tests fail. The general move is towards using `get_start_scheduler`.
+
+## `connect` isn't customized via `impls-for` (P4354R0)
+
+P4354R0 added a `connect` member to `default-impls`
+([exec.snd.expos p40](https://wg21.link/exec.snd.expos#40)) and `basic-sender::connect`
+([exec.snd.expos p44](https://wg21.link/exec.snd.expos#44)) now calls
+`impls-for<Tag>::connect`. [exec.let](https://wg21.link/exec.let) uses this to return its
+`let-state` directly as operation state: `let-tag`, `let-data`, and the `transform_sender`
+member are gone.
+
+[`default_impls.hpp`](../include/beman/execution/detail/default_impls.hpp) has no `connect`,
+[`basic_sender.hpp`](../include/beman/execution/detail/basic_sender.hpp) always creates a
+`basic_operation`, and [`let.hpp`](../include/beman/execution/detail/let.hpp) customizes
+`get_state` and `complete` instead. No observable difference is known so far, but `let`
+wasn't reviewed against the new wording.
+
+## `with_error`'s deduction guide uses a forwarding reference
+
+[execution.syn](https://wg21.link/execution.syn) declares the deduction guide as
+`with_error(E) -> with_error<E>`.
+[`with_error.hpp`](../include/beman/execution/detail/with_error.hpp) uses
+`with_error(E&&) -> with_error<E>`. For an lvalue `e` of type `int` the type of
+`with_error(e)` is `with_error<int&>` instead of `with_error<int>`.
