@@ -19,10 +19,8 @@ import beman.execution.detail.completion_signatures;
 import beman.execution.detail.dependent_sender_error;
 import beman.execution.detail.env_promise;
 import beman.execution.detail.is_awaitable;
-import beman.execution.detail.is_constant;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
-import beman.execution.detail.set_value;
 import beman.execution.detail.transform_sender;
 import beman.execution.detail.value_signature;
 import beman.execution.detail.valid_completion_signatures;
@@ -32,10 +30,8 @@ import beman.execution.detail.valid_completion_signatures;
 #include <beman/execution/detail/dependent_sender_error.hpp>
 #include <beman/execution/detail/env_promise.hpp>
 #include <beman/execution/detail/is_awaitable.hpp>
-#include <beman/execution/detail/is_constant.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
-#include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/transform_sender.hpp>
 #include <beman/execution/detail/valid_completion_signatures.hpp>
 #include <beman/execution/detail/value_signature.hpp>

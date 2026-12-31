@@ -17,7 +17,6 @@ import std;
 import beman.execution.detail.basic_receiver;
 import beman.execution.detail.basic_state;
 import beman.execution.detail.connect;
-import beman.execution.detail.connect_result_t;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.product_type;
 import beman.execution.detail.sender_decompose;
@@ -25,7 +24,6 @@ import beman.execution.detail.sender_decompose;
 #include <beman/execution/detail/basic_receiver.hpp>
 #include <beman/execution/detail/basic_state.hpp>
 #include <beman/execution/detail/connect.hpp>
-#include <beman/execution/detail/connect_result_t.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/sender_decompose.hpp>

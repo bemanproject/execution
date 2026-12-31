@@ -17,7 +17,6 @@ import beman.execution.detail.apply_sender;
 import beman.execution.detail.callable;
 import beman.execution.detail.call_result_t;
 import beman.execution.detail.compl_domain;
-import beman.execution.detail.default_domain;
 import beman.execution.detail.into_variant;
 import beman.execution.detail.sender_in;
 import beman.execution.detail.set_value;
@@ -28,7 +27,6 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/callable.hpp>
 #include <beman/execution/detail/call_result_t.hpp>
 #include <beman/execution/detail/compl_domain.hpp>
-#include <beman/execution/detail/default_domain.hpp>
 #include <beman/execution/detail/into_variant.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_value.hpp>

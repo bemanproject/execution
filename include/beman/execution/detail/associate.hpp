@@ -20,7 +20,6 @@ import beman.execution.detail.connect_result_t;
 import beman.execution.detail.completion_signatures;
 import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
-import beman.execution.detail.env;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
@@ -34,9 +33,7 @@ import beman.execution.detail.sender;
 import beman.execution.detail.sender_in;
 import beman.execution.detail.sender_adaptor_closure;
 import beman.execution.detail.set_stopped;
-import beman.execution.detail.set_value;
 import beman.execution.detail.start;
-import beman.execution.detail.valid_completion_signatures;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
@@ -44,7 +41,6 @@ import beman.execution.detail.valid_completion_signatures;
 #include <beman/execution/detail/connect_result_t.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
-#include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
@@ -58,9 +54,7 @@ import beman.execution.detail.valid_completion_signatures;
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
-#include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/start.hpp>
-#include <beman/execution/detail/valid_completion_signatures.hpp>
 #endif
 
 // ----------------------------------------------------------------------------

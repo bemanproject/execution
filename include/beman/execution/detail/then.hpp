@@ -20,13 +20,8 @@ import beman.execution.detail.basic_sender;
 import beman.execution.detail.call_result_t;
 import beman.execution.detail.child_type;
 import beman.execution.detail.completion_signatures;
-import beman.execution.detail.completion_signatures_for;
-import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
-import beman.execution.detail.dependent_sender;
-import beman.execution.detail.dependent_sender_error;
-import beman.execution.detail.env;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
@@ -45,20 +40,14 @@ import beman.execution.detail.sender_in;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
-import beman.execution.detail.transform_sender;
 import beman.execution.detail.value_signature;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/call_result_t.hpp>
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
-#include <beman/execution/detail/completion_signatures_for.hpp>
-#include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
-#include <beman/execution/detail/dependent_sender.hpp>
-#include <beman/execution/detail/dependent_sender_error.hpp>
-#include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
@@ -77,7 +66,6 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
-#include <beman/execution/detail/transform_sender.hpp>
 #include <beman/execution/detail/value_signature.hpp>
 #endif
 

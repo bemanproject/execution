@@ -1,8 +1,8 @@
-// include/beman/execution/detail/default_parallel_scheduler_backend.hpp            -*-C++-*-
+// include/beman/execution/detail/query_parallel_scheduler_backend.hpp            -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#ifndef INCLUDED_BEMAN_EXECUTION_DETAIL_DEFAULT_PARALLEL_SCHEDULER_BACKEND
-#define INCLUDED_BEMAN_EXECUTION_DETAIL_DEFAULT_PARALLEL_SCHEDULER_BACKEND
+#ifndef INCLUDED_BEMAN_EXECUTION_DETAIL_QUERY_PARALLEL_SCHEDULER_BACKEND
+#define INCLUDED_BEMAN_EXECUTION_DETAIL_QUERY_PARALLEL_SCHEDULER_BACKEND
 
 #include <beman/execution/detail/common.hpp>
 #ifdef BEMAN_HAS_IMPORT_STD
@@ -12,10 +12,8 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.parallel_scheduler_replacement;
-import beman.execution.detail.thread_pool_backend;
 #else
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
-#include <beman/execution/detail/thread_pool_backend.hpp>
 #endif
 
 // ----------------------------------------------------------------------------

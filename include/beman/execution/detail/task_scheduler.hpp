@@ -24,7 +24,6 @@ import beman.execution.detail.completion_signatures;
 import beman.execution.detail.connect;
 import beman.execution.detail.connect_result_t;
 import beman.execution.detail.env;
-import beman.execution.detail.env_of_t;
 import beman.execution.detail.execution_policy;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.forward_like;
@@ -42,11 +41,9 @@ import beman.execution.detail.operation_state;
 import beman.execution.detail.psched_bulk_sender;
 import beman.execution.detail.parallel_scheduler_replacement;
 import beman.execution.detail.prop;
-import beman.execution.detail.query_with_default;
 import beman.execution.detail.rcvr_proxy_base;
 import beman.execution.detail.receiver;
 import beman.execution.detail.schedule;
-import beman.execution.detail.schedule_result_t;
 import beman.execution.detail.scheduler;
 import beman.execution.detail.scheduler_tag;
 import beman.execution.detail.sender;
@@ -55,7 +52,6 @@ import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.simple_allocator;
 import beman.execution.detail.start;
-import beman.execution.detail.stop_propagator;
 import beman.execution.detail.stop_token_of_t;
 import beman.execution.detail.tag_of_t;
 import beman.execution.detail.type_id;
@@ -68,7 +64,6 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/connect_result_t.hpp>
 #include <beman/execution/detail/env.hpp>
-#include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/execution_policy.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
@@ -86,11 +81,9 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/psched_bulk_sender.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
 #include <beman/execution/detail/prop.hpp>
-#include <beman/execution/detail/query_with_default.hpp>
 #include <beman/execution/detail/rcvr_proxy_base.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/schedule.hpp>
-#include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/scheduler_tag.hpp>
 #include <beman/execution/detail/sender.hpp>
@@ -99,7 +92,6 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/simple_allocator.hpp>
-#include <beman/execution/detail/stop_propagator.hpp>
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
 #include <beman/execution/detail/type_id.hpp>

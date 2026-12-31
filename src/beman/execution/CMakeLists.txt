@@ -81,7 +81,6 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/decays_to.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/default_domain.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/default_impls.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/default_parallel_scheduler_backend.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/dependent_sender.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/dependent_sender_error.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/execution_policy.hpp
@@ -177,8 +176,8 @@ target_sources(
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/parallel_scheduler.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/parallel_scheduler_replacement.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/product_type.hpp
-                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/promise_env.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/prop.hpp
+                ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/query_parallel_scheduler_backend.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/query_with_default.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/queryable.hpp
                 ${PROJECT_SOURCE_DIR}/include/beman/execution/detail/rcvr_proxy_base.hpp
@@ -273,7 +272,7 @@ target_sources(
 if(BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND)
     target_sources(
         ${BEMAN_EXECUTION_TARGET_NAME}
-        PRIVATE default_parallel_scheduler_backend.cpp
+        PRIVATE query_parallel_scheduler_backend.cpp
     )
 endif()
 
@@ -440,6 +439,7 @@ if(BEMAN_USE_MODULES)
                     product_type.cppm
                     prop.cppm
                     psched_bulk_sender.cppm
+                    query_parallel_scheduler_backend.cppm
                     query_with_default.cppm
                     queryable.cppm
                     rcvr_proxy_base.cppm

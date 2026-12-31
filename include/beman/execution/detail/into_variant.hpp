@@ -17,12 +17,9 @@ import std;
 import beman.execution.detail.basic_sender;
 import beman.execution.detail.child_type;
 import beman.execution.detail.completion_signatures;
-import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.default_impls;
-import beman.execution.detail.dependent_sender;
-import beman.execution.detail.dependent_sender_error;
 import beman.execution.detail.decay_copyable_result_datums;
 import beman.execution.detail.env;
 import beman.execution.detail.env_of_t;
@@ -50,13 +47,10 @@ import beman.execution.detail.variant_or_empty;
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
-#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/decay_copyable_result_datums.hpp>
-#include <beman/execution/detail/dependent_sender.hpp>
-#include <beman/execution/detail/dependent_sender_error.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
 #include <beman/execution/detail/error_types_of_t.hpp>

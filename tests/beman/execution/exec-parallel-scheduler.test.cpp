@@ -28,13 +28,14 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
+import beman.execution.detail.query_parallel_scheduler_backend;
 import beman.execution.detail.schedule_result_t;
 import beman.execution.detail.thread_pool_backend;
 #else
 #include <beman/execution.hpp>
+#include <beman/execution/detail/query_parallel_scheduler_backend.hpp>
 #include <beman/execution/detail/thread_pool_backend.hpp>
 #endif
-#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // note: unconditional!
 
 namespace {
 namespace replaceability = test_std::parallel_scheduler_replacement;

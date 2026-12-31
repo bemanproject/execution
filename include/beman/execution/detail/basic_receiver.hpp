@@ -17,7 +17,6 @@ import beman.execution.detail.env_type;
 import beman.execution.detail.get_env;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.receiver;
-import beman.execution.detail.sender_decompose;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
@@ -31,7 +30,6 @@ import beman.execution.detail.valid_specialization;
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/receiver.hpp>
-#include <beman/execution/detail/sender_decompose.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>

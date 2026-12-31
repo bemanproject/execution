@@ -12,7 +12,6 @@ import std;
 #include <utility>
 #endif
 #ifdef BEMAN_HAS_MODULES
-import beman.execution.detail.basic_sender;
 import beman.execution.detail.common_domain;
 import beman.execution.detail.compl_domain;
 import beman.execution.detail.default_impls;
@@ -31,7 +30,6 @@ import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.when_all;
 #else
-#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/common_domain.hpp>
 #include <beman/execution/detail/compl_domain.hpp>
 #include <beman/execution/detail/default_impls.hpp>

@@ -14,7 +14,6 @@ import std;
 #include <utility>
 #endif
 #ifdef BEMAN_HAS_MODULES
-import beman.execution.detail.basic_sender;
 import beman.execution.detail.continues_on;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.env;
@@ -22,7 +21,6 @@ import beman.execution.detail.env_of_t;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.get_completion_domain;
 import beman.execution.detail.get_completion_scheduler;
-import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.hide_completion_queries;
@@ -30,18 +28,14 @@ import beman.execution.detail.hide_sched;
 import beman.execution.detail.infallible_scheduler;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.nested_sender_has_affine;
-import beman.execution.detail.schedule;
-import beman.execution.detail.scheduler;
 import beman.execution.detail.sender;
 import beman.execution.detail.sender_adaptor_closure;
 import beman.execution.detail.sender_for;
 import beman.execution.detail.sender_in;
 import beman.execution.detail.sends;
 import beman.execution.detail.set_value;
-import beman.execution.detail.store_receiver;
 import beman.execution.detail.unstoppable_scheduler;
 #else
-#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/continues_on.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
@@ -49,7 +43,6 @@ import beman.execution.detail.unstoppable_scheduler;
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
-#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>
 #include <beman/execution/detail/hide_completion_queries.hpp>
@@ -57,15 +50,12 @@ import beman.execution.detail.unstoppable_scheduler;
 #include <beman/execution/detail/infallible_scheduler.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/nested_sender_has_affine.hpp>
-#include <beman/execution/detail/schedule.hpp>
-#include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_adaptor_closure.hpp>
 #include <beman/execution/detail/sender_for.hpp>
 #include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/sends.hpp>
 #include <beman/execution/detail/set_value.hpp>
-#include <beman/execution/detail/store_receiver.hpp>
 #include <beman/execution/detail/unstoppable_scheduler.hpp>
 #endif
 

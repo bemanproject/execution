@@ -26,11 +26,9 @@ import beman.execution.detail.connect_result_t;
 import beman.execution.detail.completion_signatures;
 import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.env_of_t;
-import beman.execution.detail.execution_policy;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
-import beman.execution.detail.get_stop_token;
 import beman.execution.detail.meta.combine;
 import beman.execution.detail.meta.prepend;
 import beman.execution.detail.meta.transform;
@@ -54,11 +52,9 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
-#include <beman/execution/detail/execution_policy.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
-#include <beman/execution/detail/get_stop_token.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
 #include <beman/execution/detail/meta_prepend.hpp>
 #include <beman/execution/detail/meta_transform.hpp>

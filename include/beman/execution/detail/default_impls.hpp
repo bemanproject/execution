@@ -17,11 +17,9 @@ import beman.execution.detail.child_type;
 import beman.execution.detail.env;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
-import beman.execution.detail.get_allocator;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
 import beman.execution.detail.indices_for;
-import beman.execution.detail.product_type;
 import beman.execution.detail.sender_decompose;
 import beman.execution.detail.start;
 #else
@@ -31,11 +29,9 @@ import beman.execution.detail.start;
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
-#include <beman/execution/detail/get_allocator.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/indices_for.hpp>
-#include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/sender_decompose.hpp>
 #include <beman/execution/detail/start.hpp>
 #endif

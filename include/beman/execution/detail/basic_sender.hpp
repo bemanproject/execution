@@ -14,35 +14,25 @@ import std;
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.basic_operation;
 import beman.execution.detail.completion_signatures;
-import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.connect;
-import beman.execution.detail.connect_all;
 import beman.execution.detail.decays_to;
 import beman.execution.detail.dependent_sender;
-import beman.execution.detail.env;
-import beman.execution.detail.first_of;
 import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.product_type;
 import beman.execution.detail.receiver;
 import beman.execution.detail.sender;
-import beman.execution.detail.sender_decompose;
 #else
 #include <beman/execution/detail/basic_operation.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
-#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/connect.hpp>
-#include <beman/execution/detail/connect_all.hpp>
 #include <beman/execution/detail/decays_to.hpp>
 #include <beman/execution/detail/dependent_sender.hpp>
-#include <beman/execution/detail/env.hpp>
-#include <beman/execution/detail/first_of.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/product_type.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/sender_decompose.hpp>
 #endif
 
 #include <beman/execution/detail/suppress_push.hpp>
