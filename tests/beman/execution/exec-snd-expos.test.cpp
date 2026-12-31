@@ -1386,7 +1386,7 @@ auto test_common_domain() -> void {
 }
 
 auto test_emplace_from() -> void {
-    static_assert(std::same_as<int, decltype(test_detail::emplace_from{[]() { return 0; }})::type>);
+    static_assert(std::same_as<int, typename decltype(test_detail::emplace_from{[]() { return 0; }})::type>);
 
     static_assert(!noexcept(test_detail::emplace_from{[]() { return 0; }}()));
     static_assert(noexcept(test_detail::emplace_from{[]() noexcept { return 0; }}()));
