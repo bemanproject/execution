@@ -31,8 +31,9 @@ struct inline_attrs {
         return ::beman::execution::get_start_scheduler(env);
     }
     template <typename Env>
-        requires (!requires(const Env& env) { ::beman::execution::get_start_scheduler(env); }
-        && requires(const Env& env) { ::beman::execution::get_scheduler(env); })
+        requires(
+            !requires(const Env& env) { ::beman::execution::get_start_scheduler(env); } &&
+            requires(const Env& env) { ::beman::execution::get_scheduler(env); })
     static constexpr auto query(const ::beman::execution::get_completion_scheduler_t<Tag>&, const Env& env) noexcept {
         return ::beman::execution::get_scheduler(env);
     }
