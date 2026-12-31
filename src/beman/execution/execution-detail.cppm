@@ -4,6 +4,7 @@ module;
 
 export module beman.execution.detail;
 
+export import beman.execution.detail.allocator_aware_forward;
 export import beman.execution.detail.as_except_ptr;
 export import beman.execution.detail.await_result_type;
 export import beman.execution.detail.await_suspend_result;

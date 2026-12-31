@@ -1412,6 +1412,80 @@ auto test_on_stop_request() -> void {
     ASSERT(flag);
     ASSERT(source.stop_requested());
 }
+
+struct aaf_alloc {
+    using value_type = int;
+    int id{};
+    aaf_alloc() = default;
+    explicit aaf_alloc(int i) : id(i) {}
+    auto allocate(std::size_t n) -> int* { return std::allocator<int>().allocate(n); }
+    auto deallocate(int* p, std::size_t n) -> void { std::allocator<int>().deallocate(p, n); }
+    auto operator==(const aaf_alloc&) const -> bool = default;
+};
+
+struct aaf_aware {
+    using allocator_type = aaf_alloc;
+    int  alloc_id{-1};
+    bool moved{false};
+    aaf_aware()                 = default;
+    aaf_aware(const aaf_aware&) = default;
+    aaf_aware(aaf_aware&&)      = default;
+    aaf_aware(std::allocator_arg_t, const aaf_alloc& a, const aaf_aware&) : alloc_id(a.id), moved(false) {}
+    aaf_aware(std::allocator_arg_t, const aaf_alloc& a, aaf_aware&&) : alloc_id(a.id), moved(true) {}
+};
+
+struct aaf_no_alloc_context {
+    auto get_env() const noexcept -> test_std::env<> { return {}; }
+};
+struct aaf_alloc_context {
+    aaf_alloc alloc{17};
+    auto      get_env() const noexcept { return test_std::prop{test_std::get_allocator, this->alloc}; }
+};
+
+auto test_allocator_aware_forward() -> void {
+    // without an allocator the object is forwarded: no copy, same value category
+    {
+        aaf_aware obj;
+        static_assert(
+            std::same_as<aaf_aware&, decltype(test_detail::allocator_aware_forward(obj, aaf_no_alloc_context{}))>);
+        static_assert(
+            std::same_as<aaf_aware&&,
+                         decltype(test_detail::allocator_aware_forward(std::move(obj), aaf_no_alloc_context{}))>);
+        static_assert(
+            std::same_as<const aaf_aware&,
+                         decltype(test_detail::allocator_aware_forward(std::as_const(obj), aaf_no_alloc_context{}))>);
+        assert(&test_detail::allocator_aware_forward(obj, aaf_no_alloc_context{}) == &obj);
+    }
+    // with an allocator a new object is created, using the allocator where applicable
+    {
+        int i{42};
+        static_assert(std::same_as<int, decltype(test_detail::allocator_aware_forward(i, aaf_alloc_context{}))>);
+        assert(test_detail::allocator_aware_forward(i, aaf_alloc_context{}) == 42);
+
+        aaf_aware obj;
+        static_assert(
+            std::same_as<aaf_aware, decltype(test_detail::allocator_aware_forward(obj, aaf_alloc_context{}))>);
+        auto copied{test_detail::allocator_aware_forward(obj, aaf_alloc_context{})};
+        assert(copied.alloc_id == 17 && !copied.moved);
+        auto moved{test_detail::allocator_aware_forward(std::move(obj), aaf_alloc_context{})};
+        assert(moved.alloc_id == 17 && moved.moved);
+    }
+    // product types pass the allocator to their elements
+    {
+        using product = test_detail::product_type<aaf_aware, int, aaf_aware>;
+        product p{aaf_aware{}, 5, aaf_aware{}};
+        static_assert(
+            std::same_as<product&, decltype(test_detail::allocator_aware_forward(p, aaf_no_alloc_context{}))>);
+        static_assert(std::same_as<product, decltype(test_detail::allocator_aware_forward(p, aaf_alloc_context{}))>);
+        auto copied{test_detail::allocator_aware_forward(p, aaf_alloc_context{})};
+        assert(copied.template get<0>().alloc_id == 17 && !copied.template get<0>().moved);
+        assert(copied.template get<1>() == 5);
+        assert(copied.template get<2>().alloc_id == 17);
+        auto moved{test_detail::allocator_aware_forward(std::move(p), aaf_alloc_context{})};
+        assert(moved.template get<0>().alloc_id == 17 && moved.template get<0>().moved);
+        assert(moved.template get<2>().moved);
+    }
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1451,4 +1525,5 @@ TEST(exec_snd_expos) {
     test_common_domain();
     test_emplace_from();
     test_on_stop_request();
+    test_allocator_aware_forward();
 }
