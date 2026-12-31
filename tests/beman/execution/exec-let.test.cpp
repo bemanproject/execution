@@ -1,15 +1,22 @@
 // src/beman/execution/tests/exec-let.test.cpp                      -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#include <test/sender_env.hpp>
+#include <test/completion_test.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <array>
 #include <cstdlib>
 #include <concepts>
 #include <exception>
+#include <functional>
 #include <memory_resource>
 #include <span>
 #include <vector>
-#include <test/execution.hpp>
-#include <test/completion_test.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 #else
@@ -20,6 +27,7 @@ import beman.execution;
 #include <beman/execution/detail/read_env.hpp>
 #include <beman/execution/detail/sync_wait.hpp>
 #endif
+#include <test/lifetime.hpp>
 
 // ----------------------------------------------------------------------------
 
@@ -79,6 +87,25 @@ auto test_let_value() {
     auto state1{test_std::connect(s1, receiver{})};
     test::use(state1);
     test_std::start(state1);
+
+    test_std::sync_wait(test_std::just(42) | test_std::let_value([](int& i) noexcept {
+                            ASSERT(i == 42);
+                            return test_std::just(std::ref(i)) | test_std::let_value([&i](int& j) noexcept {
+                                       ASSERT(&i == &j);
+                                       ASSERT(i == 42 && i == j);
+                                       return test_std::just();
+                                   });
+                        }));
+
+    auto [vec] = test_std::sync_wait(test_std::just(std::vector{1, 2, 3}) |
+                                     test_std::let_value([](std::vector<int>& v) noexcept {
+                                         for (int& i : v) {
+                                             i *= 2;
+                                         }
+                                         return test_std::just(std::move(v));
+                                     }))
+                     .value();
+    ASSERT((vec == std::vector{2, 4, 6}));
 }
 
 template <std::size_t Size>
@@ -114,7 +141,6 @@ auto test_let_value_allocator() -> void {
     auto             s{ex::just(std::span(values)) | ex::let_value(fun()) | ex::then([](auto&&) noexcept {})};
     static_assert(test_std::sender<decltype(s)>);
     static_assert(test_std::sender_in<decltype(s)>);
-    //-dk:TODO static_assert(std::same_as<void, decltype(test_std::get_completion_signatures(s, test_std::env<>{}))>);
     ex::sync_wait(s);
 }
 
@@ -154,6 +180,63 @@ auto test_completion_signatures() -> void {
     test_std::sync_wait(test::completion_test(test_std::let_value(
         test_std::just(), []() noexcept { return test_std::just() | test_std::then([]() noexcept {}); })));
 }
+
+auto test_let_attributes() {
+    test::sender_env s{42};
+    test::test_sender_env<true>(42, test::test_forwardable_attr{}, s);
+    test::test_sender_env<true>(84, test::test_non_forwardable_attr{}, s);
+    test::test_sender_env<true>(
+        42, test::test_forwardable_attr{}, test_std::let_value(s, [] { return test_std::just(); }));
+    test::test_sender_env<false>(
+        84, test::test_non_forwardable_attr{}, test_std::let_value(s, [] { return test_std::just(); }));
+    test::test_sender_env<true>(
+        42, test::test_forwardable_attr{}, test_std::let_error(s, [](auto) { return test_std::just(); }));
+    test::test_sender_env<false>(
+        84, test::test_non_forwardable_attr{}, test_std::let_error(s, [](auto) { return test_std::just(); }));
+    test::test_sender_env<true>(
+        42, test::test_forwardable_attr{}, test_std::let_stopped(s, [] { return test_std::just(); }));
+    test::test_sender_env<false>(
+        84, test::test_non_forwardable_attr{}, test_std::let_stopped(s, [] { return test_std::just(); }));
+}
+
+auto test_let_lifetime() {
+    test::lifetime(test_std::let_value(test_std::just(), [] { return test_std::just(); }));
+    test::lifetime(test_std::let_value(test_std::just(), [] { return test_std::read_env(test_std::get_stop_token); }));
+    test::lifetime(test_std::let_value(test_std::just_error(0), [] { return test_std::just(); }));
+    test::lifetime(test_std::let_value(test_std::just_stopped(), [] { return test_std::just(); }));
+#ifdef __cpp_exceptions
+    test::lifetime(test_std::let_value(test_std::just(), [] {
+        throw 0;
+        return test_std::just();
+    }));
+#endif
+    test::lifetime(test_std::let_error(test_std::just(), [](auto) { return test_std::just(); }));
+    test::lifetime(test_std::let_error(test_std::just_error(0), [](auto) { return test_std::just(); }));
+    test::lifetime(test_std::let_error(test_std::just_error(0),
+                                       [](auto) { return test_std::read_env(test_std::get_stop_token); }));
+    test::lifetime(test_std::let_error(test_std::just_stopped(), [](auto) { return test_std::just(); }));
+#ifdef __cpp_exceptions
+    test::lifetime(test_std::let_error(test_std::just_error(0), [](auto) {
+        throw 0;
+        return test_std::just();
+    }));
+#endif
+    test::lifetime(test_std::let_stopped(test_std::just(), [] { return test_std::just(); }));
+    test::lifetime(test_std::let_stopped(test_std::just_error(0), [] { return test_std::just(); }));
+    test::lifetime(test_std::let_stopped(test_std::just_stopped(), [] { return test_std::just(); }));
+    test::lifetime(
+        test_std::let_stopped(test_std::just_stopped(), [] { return test_std::read_env(test_std::get_stop_token); }));
+#ifdef __cpp_exceptions
+    test::lifetime(test_std::let_stopped(test_std::just_stopped(), [] {
+        throw 0;
+        return test_std::just();
+    }));
+#endif
+
+    test::lifetime(test_std::let_value(test_std::read_env(test_std::get_scheduler), [](auto& sched) {
+        return test_std::continues_on(test_std::just(), std::move(sched));
+    }));
+}
 } // namespace
 
 // ----------------------------------------------------------------------------
@@ -163,16 +246,27 @@ TEST(exec_let) {
     static_assert(std::same_as<const test_std::let_stopped_t, decltype(test_std::let_stopped)>);
     static_assert(std::same_as<const test_std::let_value_t, decltype(test_std::let_value)>);
 
-    try {
+    BEMAN_EXECUTION_TRY {
         test_let_value();
         test_let_value_allocator();
         test_let_value_env();
         test_completion_signatures();
-    } catch (...) {
+    }
+    BEMAN_EXECUTION_CATCH(...) {
         // NOLINTBEGIN(cert-dcl03-c,hicpp-static-assert,misc-static-assert)
         ASSERT(nullptr == "let tests are not expected to throw");
         // NOLINTEND(cert-dcl03-c,hicpp-static-assert,misc-static-assert)
     }
 
-    return EXIT_SUCCESS;
+    test_std::sync_wait(test_std::just() |
+                        (test_std::let_value([] { return test_std::just(); }) | test_std::then([] {})));
+    test_std::sync_wait(test_std::just_error(0) |
+                        (test_std::let_error([](auto) { return test_std::just(); }) | test_std::then([] {})));
+    test_std::sync_wait(test_std::just_stopped() |
+                        (test_std::let_stopped([] { return test_std::just(); }) | test_std::then([] {})));
+
+    test_let_attributes();
+    test_let_lifetime();
+
+    return 0;
 }

@@ -8,4 +8,5 @@ export module beman.execution.detail.get_awaiter;
 
 namespace beman::execution::detail {
 export using beman::execution::detail::get_awaiter;
+export using beman::execution::detail::get_awaiter_t;
 } // namespace beman::execution::detail

@@ -20,10 +20,12 @@ import beman.execution.detail.counting_scope_base;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_start_scheduler;
+import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.receiver;
 import beman.execution.detail.schedule;
+import beman.execution.detail.schedule_result_t;
 import beman.execution.detail.set_value;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
@@ -31,15 +33,18 @@ import beman.execution.detail.start;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/counting_scope_base.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/schedule.hpp>
+#include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
@@ -54,13 +59,18 @@ struct counting_scope_join_t {
     struct state;
 
     auto operator()(::beman::execution::detail::counting_scope_base* ptr) const {
+        // TODO(CK): prevent -Wmissing-braces clang++ error!
         return ::beman::execution::detail::make_sender(*this, ptr);
     }
 
-    template <typename Sender, typename...>
-    static consteval auto get_completion_signatures() noexcept {
-        return ::beman::execution::completion_signatures<::beman::execution::set_value_t()>{};
+    template <typename, typename Env>
+        requires ::std::invocable<::beman::execution::get_start_scheduler_t, Env>
+    static consteval auto get_completion_signatures() {
+        using start_sched_t = ::std::invoke_result_t<::beman::execution::get_start_scheduler_t, Env>;
+        return ::beman::execution::get_completion_signatures<::beman::execution::schedule_result_t<start_sched_t>,
+                                                             Env>();
     }
+
     struct impls_for : ::beman::execution::detail::default_impls {
         struct get_state_impl {
 
@@ -126,8 +136,6 @@ struct beman::execution::detail::counting_scope_join_t::state : ::beman::executi
     ::std::remove_cvref_t<Receiver>& receiver;
     op_t                             op;
 };
-
-// ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------
 

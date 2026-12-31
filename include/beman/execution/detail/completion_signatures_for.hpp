@@ -19,6 +19,7 @@ import beman.execution.detail.tag_of_t;
 #else
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/sender_in.hpp>
+#include <beman/execution/detail/tag_of_t.hpp>
 #endif
 
 // ----------------------------------------------------------------------------

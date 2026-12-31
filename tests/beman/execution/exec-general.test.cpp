@@ -1,10 +1,15 @@
 // src/beman/execution/tests/exec-general.test.cpp                  -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <concepts>
 #include <exception>
 #include <system_error>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail.movable_value;
@@ -41,6 +46,7 @@ struct non_copyable {
 };
 
 auto test_movable_value() -> void {
+    // [exec.general] p6
     static_assert(test_detail::movable_value<int>);
     static_assert(test_detail::movable_value<int&>);
     static_assert(test_detail::movable_value<const int&>);
@@ -54,6 +60,7 @@ auto test_movable_value() -> void {
 }
 
 auto test_matching_sig() -> void {
+    // [exec.general] p7
     static_assert(test_detail::matching_sig<int(), int()>);
     static_assert(not test_detail::matching_sig<bool(), int()>);
 
@@ -63,7 +70,9 @@ auto test_matching_sig() -> void {
     static_assert(test_detail::matching_sig<int(int&&, bool&, double), int(int, bool&, double&&)>);
 }
 
+#ifdef __cpp_exceptions
 auto test_as_except_ptr() -> void {
+    // [exec.general] p8
     std::exception_ptr       ep(std::make_exception_ptr(42));
     std::exception_ptr       mep(ep);
     const std::exception_ptr cep(std::make_exception_ptr(42));
@@ -78,6 +87,7 @@ auto test_as_except_ptr() -> void {
     //-dk:TODO set up death test: test_detail::as_except_ptr(::std::exception_ptr());
 
     static_assert(std::same_as<std::exception_ptr, decltype(test_detail::as_except_ptr(error{17}))>);
+
     try {
         std::rethrow_exception(test_detail::as_except_ptr(error{17}));
     } catch (error& e) {
@@ -98,6 +108,7 @@ auto test_as_except_ptr() -> void {
         ASSERT(nullptr == "wrong exception type produced by as_except_ptr for error code");
     }
 }
+#endif // __cpp_exceptions
 } // namespace
 
 // ----------------------------------------------------------------------------
@@ -110,5 +121,7 @@ TEST(exec_general) {
     // p4.1 needs to be tested by uses of MANDATE-NOTHROW: 13 places
     test_movable_value(); // p4.2
     test_matching_sig();  // p4.3
+#ifdef __cpp_exceptions
     test_as_except_ptr(); // p4.4
+#endif
 }

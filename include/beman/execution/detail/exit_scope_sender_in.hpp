@@ -38,13 +38,13 @@ namespace beman::execution {
  * Requirements:
  *   - `Sender` models `exit_scope_sender`.
  *   - `Sender` models `sender_in<Env...>`.
- *   - `Sender` is nothrow connectable to any receiver with environment `Env...`.
- *   - The completion signatures of `Sender` in `Env...` is exactly `completion_signatures<set_value_t()>`.
+ *   - If an environment is supplied, `Sender` is nothrow connectable in that environment.
+ *   - The completion signatures of `Sender` in `Env...` are exactly `completion_signatures<set_value_t()>`.
  */
 template <typename Sender, typename... Env>
 concept exit_scope_sender_in =
     ::beman::execution::exit_scope_sender<Sender> && ::beman::execution::sender_in<Sender, Env...> &&
-    ::beman::execution::detail::nothrow_connectable<Sender, Env...> &&
+    (sizeof...(Env) == 0 || ::beman::execution::detail::nothrow_connectable<Sender, Env...>) &&
     std::is_same_v<::beman::execution::completion_signatures_of_t<Sender, Env...>,
                    ::beman::execution::completion_signatures<::beman::execution::set_value_t()>>;
 } // namespace beman::execution

@@ -1,14 +1,21 @@
 // src/beman/execution/tests/exec-parallel-scheduler.test.cpp       -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <numeric>
+#include <test/execution.hpp>
+#include <test/attribute_sender.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <atomic>
 #include <concepts>
 #include <condition_variable>
 #include <cstddef>
 #include <exception>
+#include <limits>
 #include <memory>
 #include <mutex>
+#include <numeric>
 #include <optional>
 #include <queue>
 #include <span>
@@ -18,13 +25,16 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail.schedule_result_t;
+import beman.execution.detail.thread_pool_backend;
 #else
 #include <beman/execution.hpp>
+#include <beman/execution/detail/thread_pool_backend.hpp>
 #endif
+#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // note: unconditional!
 
 namespace {
 namespace replaceability = test_std::parallel_scheduler_replacement;
@@ -42,6 +52,52 @@ struct bulk_proxy : replaceability::bulk_item_receiver_proxy {
     auto execute(::std::size_t, ::std::size_t) noexcept -> void override {}
 };
 
+struct inline_pool_backend : test_std::detail::thread_pool_backend_base {
+    static auto run_single(replaceability::bulk_item_receiver_proxy& proxy, std::size_t shape, bool one_by_one)
+        -> void {
+        alignas(single_bulk_task) std::byte storage[sizeof(single_bulk_task)];
+        std::construct_at(reinterpret_cast<single_bulk_task*>(storage), proxy, shape, one_by_one)->exec(0);
+    }
+
+  private:
+    auto submit(task_base* task, std::size_t count) noexcept -> void override {
+        for (std::size_t i = 0; i < count; ++i) {
+            auto* next = task->next;
+            task->exec();
+            task = next;
+        }
+    }
+};
+
+auto test_thread_pool_bulk_boundaries() -> void {
+    struct tracking_proxy : replaceability::bulk_item_receiver_proxy {
+        std::size_t end         = 0;
+        bool        completed   = false;
+        bool        unit_ranges = false;
+
+        auto execute(std::size_t begin, std::size_t next) noexcept -> void override {
+            ASSERT(begin == end);
+            ASSERT(next > begin);
+            ASSERT(!unit_ranges || next - begin == 1);
+            end = next;
+        }
+        auto set_value() noexcept -> void override { completed = true; }
+        auto set_error(std::exception_ptr) noexcept -> void override { ASSERT(false); }
+        auto set_stopped() noexcept -> void override { ASSERT(false); }
+    };
+
+    tracking_proxy single;
+    single.unit_ranges = true;
+    inline_pool_backend::run_single(single, 4, true);
+    ASSERT(single.completed && single.end == 4);
+
+    tracking_proxy                      large;
+    inline_pool_backend                 pool;
+    alignas(std::max_align_t) std::byte storage[256];
+    pool.schedule_bulk_chunked((std::numeric_limits<std::size_t>::max)(), large, storage);
+    ASSERT(large.completed && large.end == (std::numeric_limits<std::size_t>::max)());
+}
+
 struct backend : replaceability::parallel_scheduler_backend {
     auto schedule(replaceability::receiver_proxy&, ::std::span<::std::byte>) noexcept -> void override {}
     auto schedule_bulk_chunked(::std::size_t,
@@ -51,222 +107,6 @@ struct backend : replaceability::parallel_scheduler_backend {
                                  replaceability::bulk_item_receiver_proxy&,
                                  ::std::span<::std::byte>) noexcept -> void override {}
 };
-
-struct thread_pool_base : replaceability::parallel_scheduler_backend {
-    struct task {
-        task() = default;
-
-        task(const task&) = delete;
-
-        task(task&&) = delete;
-
-        virtual ~task() = default;
-
-        auto operator=(const task&) -> task& = delete;
-
-        auto operator=(task&&) -> task& = delete;
-
-        virtual auto exec() noexcept -> void = 0;
-    };
-
-    struct schedule_task : task {
-        explicit schedule_task(replaceability::receiver_proxy& p) noexcept : proxy(p) {}
-
-        auto exec() noexcept -> void override { proxy.set_value(); }
-
-        replaceability::receiver_proxy& proxy;
-    };
-
-    struct bulk_shared_state {
-        std::atomic<std::size_t> counter;
-        std::exception_ptr       exception;
-    };
-
-    struct bulk_task : task {
-        bulk_task(std::shared_ptr<bulk_shared_state>        counter,
-                  replaceability::bulk_item_receiver_proxy& proxy,
-                  std::size_t                               i,
-                  std::size_t                               j) noexcept
-            : shared_state(std::move(counter)), proxy(proxy), i(i), j(j) {}
-
-        auto exec() noexcept -> void override {
-            proxy.execute(i, j);
-            if (shared_state->counter.fetch_sub(1uz, std::memory_order_acq_rel) == 1uz) {
-                if (shared_state->exception) {
-                    proxy.set_error(shared_state->exception);
-                } else {
-                    proxy.set_value();
-                }
-            }
-        }
-
-        std::shared_ptr<bulk_shared_state>        shared_state;
-        replaceability::bulk_item_receiver_proxy& proxy;
-        std::size_t                               i;
-        std::size_t                               j;
-    };
-
-    thread_pool_base() = default;
-
-    thread_pool_base(const thread_pool_base&) = delete;
-
-    ~thread_pool_base() override = 0;
-
-    auto operator=(const thread_pool_base&) = delete;
-
-    auto shutdown() -> void {
-        std::unique_lock guard{mtx};
-        shutdown_requested = true;
-        guard.unlock();
-        cv.notify_all();
-    }
-
-    auto schedule(replaceability::receiver_proxy& proxy, ::std::span<::std::byte>) noexcept -> void override {
-        try {
-            auto             t = std::make_unique<schedule_task>(proxy);
-            std::unique_lock guard{mtx};
-            tasks.push(std::move(t));
-            guard.unlock();
-            cv.notify_one();
-        } catch (...) {
-            proxy.set_error(std::current_exception());
-        }
-    }
-
-    auto schedule_bulk(std::size_t                               shape,
-                       std::size_t                               chunk_length,
-                       replaceability::bulk_item_receiver_proxy& proxy,
-                       std::span<::std::byte>) noexcept -> void {
-        const std::size_t                  chunk_count = (shape + chunk_length - 1uz) / chunk_length;
-        std::shared_ptr<bulk_shared_state> shared_state;
-        try {
-            shared_state = std::make_shared<bulk_shared_state>(chunk_count);
-        } catch (...) {
-            proxy.set_error(std::current_exception());
-            return;
-        }
-        std::unique_lock guard{mtx};
-        for (std::size_t i = 0; i < chunk_count; ++i) {
-            try {
-                const std::size_t begin = i * chunk_length;
-                const std::size_t end   = std::min(begin + chunk_length, shape);
-                tasks.push(std::make_unique<bulk_task>(shared_state, proxy, begin, end));
-            } catch (...) {
-                const std::size_t n = chunk_count - i; // the count of `bulk_task` which are not enqueued successfully
-
-                guard.unlock();
-                if (i == 1uz) {
-                    cv.notify_one();
-                } else if (i > 1uz) {
-                    cv.notify_all();
-                }
-
-                // happens-before `proxy.set_value()/proxy.set_error(...)` in `bulk_task::exec`
-                shared_state->exception = std::current_exception();
-
-                if (shared_state->counter.fetch_sub(n, std::memory_order_acq_rel) == n) {
-                    proxy.set_error(shared_state->exception);
-                }
-                return;
-            }
-        }
-        guard.unlock();
-        cv.notify_all();
-    }
-
-    auto schedule_bulk_chunked(::std::size_t                             shape,
-                               replaceability::bulk_item_receiver_proxy& proxy,
-                               ::std::span<::std::byte>                  storage) noexcept -> void override {
-        const std::size_t chunk_length = (shape + num_threads - 1uz) / num_threads;
-        schedule_bulk(shape, chunk_length, proxy, storage);
-    }
-
-    auto schedule_bulk_unchunked(::std::size_t                             shape,
-                                 replaceability::bulk_item_receiver_proxy& proxy,
-                                 ::std::span<::std::byte>                  storage) noexcept -> void override {
-        schedule_bulk(shape, 1uz, proxy, storage);
-    }
-
-  protected:
-    static constexpr std::size_t      num_threads        = 4uz;
-    bool                              shutdown_requested = false;
-    std::mutex                        mtx;
-    std::condition_variable           cv;
-    std::queue<std::unique_ptr<task>> tasks;
-};
-
-thread_pool_base::~thread_pool_base() = default;
-
-struct thread_pool_backend : thread_pool_base {
-    thread_pool_backend() {
-        for (std::size_t i = 0; i < num_threads; ++i) {
-            workers[i] = std::thread([this]() noexcept { this->run(); });
-        }
-    }
-
-    ~thread_pool_backend() override {
-        shutdown();
-        for (auto& worker : workers) {
-            worker.join();
-        }
-    }
-
-  private:
-    auto run() noexcept -> void {
-        while (true) {
-            std::unique_lock guard{mtx};
-            cv.wait(guard, [this]() noexcept { return !tasks.empty() || shutdown_requested; });
-            if (shutdown_requested && tasks.empty()) {
-                return;
-            }
-            auto task = std::move(tasks.front());
-            tasks.pop();
-            guard.unlock();
-            task->exec();
-        }
-    }
-
-    std::thread workers[num_threads];
-};
-
-// for GCC and Clang, enable -fopenmp for both compiling and linking; for MSVC, use the /openmp:llvm compiler option.
-#ifdef _OPENMP
-struct openmp_backend : thread_pool_base {
-    openmp_backend() {
-        designee = std::thread{[this]() noexcept {
-#pragma omp parallel num_threads(num_threads)
-            {
-#pragma omp single
-                {
-                    while (true) {
-                        std::unique_lock guard{mtx};
-                        cv.wait(guard, [this]() noexcept { return !tasks.empty() || shutdown_requested; });
-                        if (shutdown_requested && tasks.empty()) {
-                            break;
-                        }
-                        auto front = std::move(tasks.front());
-                        tasks.pop();
-                        guard.unlock();
-                        auto front_ptr = front.release();
-#pragma omp task firstprivate(front_ptr)
-                        {
-                            std::unique_ptr<task>{front_ptr}->exec();
-                        }
-                    }
-                }
-            }
-        }};
-    }
-
-    ~openmp_backend() override {
-        shutdown();
-        designee.join();
-    }
-
-  private:
-    std::thread designee;
-};
-#endif
 
 auto test_parallel_scheduler_synopsis() -> void {
     static_assert(!::std::default_initializable<test_std::parallel_scheduler>);
@@ -309,6 +149,36 @@ auto test_parallel_scheduler_schedule() -> void {
         ASSERT(i == 114514);
     }
     {
+        static constexpr auto square = [](int i) noexcept { return i * i; };
+        auto                  work = test_std::when_all(test_std::on(sch, test_std::just(0) | test_std::then(square)),
+                                                        test_std::on(sch, test_std::just(1) | test_std::then(square)),
+                                                        test_std::on(sch, test_std::just(2) | test_std::then(square)));
+
+        if (auto result = test_std::sync_wait(std::move(work))) {
+            auto [i, j, k] = result.value();
+            ASSERT(i == 0 && j == 1 && k == 4);
+        }
+    }
+    {
+        bool invoked = false;
+        test_std::sync_wait(test_std::schedule(sch) |
+                            test_std::bulk(test_std::par, 0uz, [&invoked](std::size_t) noexcept { invoked = true; }));
+        ASSERT(not invoked);
+        test_std::sync_wait(
+            test_std::schedule(sch) |
+            test_std::bulk(test_std::unseq, 0uz, [&invoked](std::size_t) noexcept { invoked = true; }));
+        ASSERT(not invoked);
+        test_std::sync_wait(test_std::schedule(sch) |
+                            test_std::bulk_chunked(test_std::par, 0uz, [&invoked](std::size_t, std::size_t) noexcept {
+                                invoked = true;
+                            }));
+        ASSERT(not invoked);
+        test_std::sync_wait(
+            test_std::schedule(sch) |
+            test_std::bulk_unchunked(test_std::par, 0uz, [&invoked](std::size_t) noexcept { invoked = true; }));
+        ASSERT(not invoked);
+    }
+    {
         for (auto size : {1uz, 4uz, 8uz, 16uz, 32uz}) {
             std::vector<int> vec(size);
             std::iota(vec.begin(), vec.end(), 0);
@@ -327,23 +197,161 @@ auto test_parallel_scheduler_schedule() -> void {
                 ASSERT(vec[i] == 2 * static_cast<int>(i) + 1);
             }
         }
+
+        for (auto size : {1uz, 4uz, 8uz, 16uz, 32uz}) {
+            std::vector<int> vec(size);
+            std::iota(vec.begin(), vec.end(), 0);
+
+            test_std::sync_wait(test_std::schedule(sch) |
+                                test_std::bulk_unchunked(test_std::par, vec.size(), [&vec](std::size_t i) noexcept {
+                                    vec[i] = 2 * vec[i];
+                                }));
+            for (std::size_t i = 0; i < vec.size(); ++i) {
+                ASSERT(vec[i] == 2 * static_cast<int>(i));
+            }
+
+            test_std::sync_wait(
+                test_std::schedule(sch) |
+                test_std::bulk_unchunked(test_std::seq, vec.size(), [&vec](std::size_t i) noexcept { ++vec[i]; }));
+            for (std::size_t i = 0; i < vec.size(); ++i) {
+                ASSERT(vec[i] == 2 * static_cast<int>(i) + 1);
+            }
+        }
+    }
+    {
+        auto sndr = test_std::schedule(sch) | test_std::then([] { return std::make_unique<int>(114); }) |
+                    test_std::bulk(test_std::par, 1, [](int i, std::unique_ptr<int>& ptr) noexcept {
+                        ASSERT(ptr && *ptr == 114);
+                        ASSERT(i == 0);
+                    });
+        if (auto result = test_std::sync_wait(std::move(sndr))) {
+            auto [ptr] = std::move(*result);
+            ASSERT(ptr && *ptr == 114);
+        }
+    }
+    {
+        if (auto result = test_std::sync_wait(
+                test_std::schedule(sch) | test_std::then([] { return std::vector{1, 2, 3, 4}; }) |
+                test_std::bulk(
+                    test_std::par, 4uz, [](std::size_t i, std::vector<int>& vec) noexcept { vec[i] *= 2; }))) {
+            auto [vec] = std::move(*result);
+            ASSERT((vec == std::vector{2, 4, 6, 8}));
+        }
+    }
+    {
+        auto sndr      = test_std::schedule(sch) | test_std::continues_on(test_std::inline_scheduler{});
+        auto attrs     = test_std::get_env(sndr);
+        auto compl_sch = test_std::get_completion_scheduler<test_std::set_value_t>(attrs, test_std::env{});
+        ASSERT(compl_sch == sch);
+        using psched_domain = decltype(test_std::get_completion_domain<>(sch));
+        using compl_domain  = decltype(test_std::get_completion_domain<>(attrs, test_std::env{}));
+        static_assert(std::same_as<psched_domain, compl_domain>);
+    }
+    {
+        auto sndr      = test_std::starts_on(test_std::inline_scheduler{}, test_std::schedule(sch));
+        auto attrs     = test_std::get_env(sndr);
+        auto compl_sch = test_std::get_completion_scheduler<test_std::set_value_t>(attrs, test_std::env{});
+        ASSERT(compl_sch == sch);
+        using psched_domain = decltype(test_std::get_completion_domain<>(sch));
+        using compl_domain  = decltype(test_std::get_completion_domain<>(attrs, test_std::env{}));
+        static_assert(std::same_as<psched_domain, compl_domain>);
+    }
+    {
+        struct task_env {
+            using start_scheduler_type = test_std::inline_scheduler;
+        };
+        static auto child  = []() -> test_std::task<int> { co_return 42; };
+        static auto parent = []() -> test_std::task<int, task_env> { co_return co_await child(); };
+        if (auto result = test_std::sync_wait(test_std::starts_on(sch, parent()))) {
+            auto [i] = *result;
+            ASSERT(i == 42);
+        }
     }
 }
+
+#ifdef __cpp_exceptions
+auto test_parallel_scheduler_exception_propagation() -> void {
+    auto sch = test_std::get_parallel_scheduler();
+    try {
+        test_std::sync_wait(test_std::schedule(sch) | test_std::then([] { throw 114; }));
+    } catch (int n) {
+        ASSERT(n == 114);
+    }
+    try {
+        test_std::sync_wait(test_std::schedule(sch) | test_std::bulk(test_std::par, 4, [](int i) {
+                                if (i == 2) {
+                                    throw 514;
+                                }
+                            }));
+    } catch (int n) {
+        ASSERT(n == 514);
+    }
+    try {
+        test_std::sync_wait(test_std::schedule(sch) | test_std::bulk(test_std::seq, 3, [](int i) {
+                                if (i == 1) {
+                                    throw 114514;
+                                }
+                            }));
+    } catch (int n) {
+        ASSERT(n == 114514);
+    }
+}
+#endif // __cpp_exceptions
+
+using test::attribute_sender;
+using test::completion_domain_t;
+using test::error_domain;
+using test::has_completion_scheduler;
+using test::stopped_domain;
+using test::value_domain;
+
+// The bulk of the parallel scheduler hands a value completion of its child to the backend,
+// which may complete with an error or with stopped instead.
+auto test_parallel_bulk_completion_attributes() -> void {
+    test_std::run_loop value_loop, error_loop, stopped_loop;
+    const auto         value_scheduler = value_loop.get_scheduler();
+    const auto         env             = test_std::env<>{};
+    const auto child  = attribute_sender<>{value_scheduler, error_loop.get_scheduler(), stopped_loop.get_scheduler()};
+    const auto domain = test_std::get_completion_domain<test_std::set_value_t>(test_std::get_parallel_scheduler());
+
+    const auto check = [&](const auto& sndr) {
+        using sender_t = std::remove_cvref_t<decltype(sndr)>;
+        ASSERT(test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), env) ==
+               value_scheduler);
+        static_assert(std::same_as<completion_domain_t<test_std::set_value_t, sender_t>, value_domain>);
+
+        static_assert(!has_completion_scheduler<test_std::set_error_t, sender_t, test_std::env<>>);
+        static_assert(std::same_as<completion_domain_t<test_std::set_error_t, sender_t>,
+                                   test_std::indeterminate_domain<value_domain, error_domain>>);
+        static_assert(!has_completion_scheduler<test_std::set_stopped_t, sender_t, test_std::env<>>);
+        static_assert(std::same_as<completion_domain_t<test_std::set_stopped_t, sender_t>,
+                                   test_std::indeterminate_domain<value_domain, stopped_domain>>);
+    };
+
+    check(domain.transform_sender(
+        test_std::set_value, child | test_std::bulk_chunked(test_std::par, 4, [](int, int, int&) noexcept {}), env));
+    check(domain.transform_sender(
+        test_std::set_value, child | test_std::bulk_unchunked(test_std::par, 4, [](int, int&) noexcept {}), env));
+}
+
 } // namespace
 
+#if !BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND
 namespace beman::execution::parallel_scheduler_replacement {
 auto query_parallel_scheduler_backend() -> std::shared_ptr<parallel_scheduler_backend> {
-#ifdef _OPENMP
-    static auto backend = std::make_shared<::openmp_backend>();
-#else
-    static auto backend = std::make_shared<::thread_pool_backend>();
-#endif
+    static auto backend = std::make_shared<::test_detail::thread_pool_backend>();
     return backend;
 }
 } // namespace beman::execution::parallel_scheduler_replacement
+#endif // BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND
 
 TEST(exec_parallel_scheduler) {
+    test_thread_pool_bulk_boundaries();
     test_parallel_scheduler_synopsis();
     test_replaceability_synopsis();
     test_parallel_scheduler_schedule();
+    test_parallel_bulk_completion_attributes();
+#ifdef __cpp_exceptions
+    test_parallel_scheduler_exception_propagation();
+#endif
 }

@@ -14,60 +14,74 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.basic_sender;
+import beman.execution.detail.child_type;
 import beman.execution.detail.completion_signatures;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.continues_on;
+import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
+import beman.execution.detail.dependent_sender;
 import beman.execution.detail.env;
 import beman.execution.detail.error_types_of_t;
 import beman.execution.detail.forward_like;
 import beman.execution.detail.fwd_env;
 import beman.execution.detail.get_completion_domain;
 import beman.execution.detail.get_completion_scheduler;
+import beman.execution.detail.get_completion_signatures;
 import beman.execution.detail.get_env;
+import beman.execution.detail.hide_completion_queries;
 import beman.execution.detail.join_env;
 import beman.execution.detail.just;
 import beman.execution.detail.let;
 import beman.execution.detail.make_sender;
 import beman.execution.detail.meta.combine;
+import beman.execution.detail.meta.unique;
 import beman.execution.detail.query_with_default;
 import beman.execution.detail.sched_env;
 import beman.execution.detail.schedule_result_t;
 import beman.execution.detail.scheduler;
 import beman.execution.detail.sender;
 import beman.execution.detail.sender_for;
+import beman.execution.detail.sender_in;
 import beman.execution.detail.sends_stopped;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
-import beman.execution.detail.write_env;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/continues_on.hpp>
+#include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
+#include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/error_types_of_t.hpp>
 #include <beman/execution/detail/forward_like.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
+#include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
+#include <beman/execution/detail/hide_completion_queries.hpp>
 #include <beman/execution/detail/join_env.hpp>
 #include <beman/execution/detail/just.hpp>
 #include <beman/execution/detail/let.hpp>
 #include <beman/execution/detail/make_sender.hpp>
 #include <beman/execution/detail/meta_combine.hpp>
+#include <beman/execution/detail/meta_unique.hpp>
+#include <beman/execution/detail/query_with_default.hpp>
 #include <beman/execution/detail/sched_env.hpp>
 #include <beman/execution/detail/schedule_result_t.hpp>
 #include <beman/execution/detail/scheduler.hpp>
+#include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/sender_for.hpp>
+#include <beman/execution/detail/sender_in.hpp>
 #include <beman/execution/detail/sends_stopped.hpp>
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
-#include <beman/execution/detail/write_env.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -75,7 +89,9 @@ import beman.execution.detail.write_env;
 namespace beman::execution::detail {
 struct starts_on_t {
     template <::beman::execution::detail::sender_for<::beman::execution::detail::starts_on_t> Sender, typename Env>
-    auto transform_sender(::beman::execution::set_value_t, Sender&& sender, const Env&) const noexcept {
+        requires ::beman::execution::sender_in<::beman::execution::detail::child_type<Sender>,
+                                               ::beman::execution::detail::fwd_env_t<Env>>
+    static auto transform_sender(::beman::execution::set_value_t, Sender&& sender, const Env&) {
         auto&&         sched{sender.template get<1>()};
         auto&&         child{sender.template get<2>()};
         constexpr bool is_nothrow = ::std::is_nothrow_move_constructible_v<::std::remove_cvref_t<decltype(child)>>;
@@ -87,49 +103,26 @@ struct starts_on_t {
     }
 
   private:
-    template <typename, typename...>
-    struct get_signatures;
-    template <typename Sender>
-    struct get_signatures<Sender> : get_signatures<Sender, ::beman::execution::env<>> {};
-    template <typename Scheduler, typename Child, typename Env>
-    struct get_signatures<
-        ::beman::execution::detail::basic_sender<::beman::execution::detail::starts_on_t, Scheduler, Child>,
-        Env> {
-        using scheduler_sender = ::beman::execution::schedule_result_t<Scheduler>;
-        using child_env        = decltype(::beman::execution::detail::join_env(
-            ::beman::execution::detail::sched_env(::std::declval<Scheduler>()),
-            ::beman::execution::detail::fwd_env(::std::declval<Env>())));
-
-        template <typename... E>
-        using as_set_error = ::beman::execution::completion_signatures<::beman::execution::set_error_t(E)...>;
-
-        using value_and_error_types = ::beman::execution::detail::meta::combine<
-            ::beman::execution::completion_signatures_of_t<Child, child_env>,
-            ::beman::execution::error_types_of_t<scheduler_sender, Env, as_set_error>>;
-        using stopped_types =
-            ::std::conditional_t<::beman::execution::sends_stopped<scheduler_sender, Env>,
-                                 ::beman::execution::completion_signatures<::beman::execution::set_stopped_t()>,
-                                 ::beman::execution::completion_signatures<>>;
-        using type = ::beman::execution::detail::meta::combine<value_and_error_types, stopped_types>;
-    };
-
     template <typename Scheduler, typename ChildAttrs>
-    struct attrs {
+    struct attrs : ::beman::execution::detail::hide_completion_queries<ChildAttrs> {
+        using base = ::beman::execution::detail::hide_completion_queries<ChildAttrs>;
+
+        attrs(Scheduler sch, ChildAttrs child_attrs) noexcept
+            : base(::std::move(child_attrs)), sch(::std::move(sch)) {}
+
         template <typename Env>
         auto wrap_env(const Env& env) const noexcept {
             return ::beman::execution::detail::join_env(::beman::execution::detail::sched_env(this->sch), env);
         }
 
+        using base::query;
+
         template <typename Tag, typename... Env>
-        auto query(::beman::execution::get_completion_scheduler_t<Tag>, const Env&... env) const noexcept {
-            if constexpr (requires {
-                              ::beman::execution::get_completion_scheduler<Tag>(this->child_attrs,
-                                                                                this->wrap_env(env)...);
-                          }) {
-                return ::beman::execution::get_completion_scheduler<Tag>(this->child_attrs, this->wrap_env(env)...);
-            } else {
-                return this->sch;
+            requires requires(const attrs& self, const ChildAttrs& child_attrs, const Env&... env) {
+                ::beman::execution::get_completion_scheduler<Tag>(child_attrs, self.wrap_env(env)...);
             }
+        auto query(::beman::execution::get_completion_scheduler_t<Tag>, const Env&... env) const noexcept {
+            return ::beman::execution::get_completion_scheduler<Tag>(this->child_attrs, this->wrap_env(env)...);
         }
 
         template <typename Tag, typename... Env>
@@ -139,29 +132,37 @@ struct starts_on_t {
             return {};
         }
 
-        Scheduler  sch;
-        ChildAttrs child_attrs;
+        Scheduler sch;
     };
 
+    template <typename Sender>
+    using transformed_sender = decltype(starts_on_t::transform_sender(
+        ::beman::execution::set_value, ::std::declval<Sender>(), ::std::declval<::beman::execution::env<>>()));
+
   public:
-    template <typename Sender, typename... Env>
-    static consteval auto get_completion_signatures() noexcept {
-        return typename get_signatures<::std::remove_cvref_t<Sender>, Env...>::type{};
+    template <::beman::execution::sender Sender>
+        requires(!::beman::execution::dependent_sender<
+                    ::beman::execution::schedule_result_t<::beman::execution::detail::data_type<Sender>>>) &&
+                ::beman::execution::sender_in<transformed_sender<Sender>>
+    static consteval auto get_completion_signatures() {
+        return ::beman::execution::get_completion_signatures<transformed_sender<Sender>>();
     }
 
     struct impls_for : ::beman::execution::detail::default_impls {
         struct get_attrs_impl {
             auto operator()(const auto& sch, const auto& child) const noexcept {
-                using Sch      = ::std::remove_cvref_t<decltype(sch)>;
-                using ChildEnv = ::std::remove_cvref_t<decltype(::beman::execution::get_env(child))>;
-                return attrs<Sch, ChildEnv>{sch, ::beman::execution::get_env(child)};
+                using Sch        = ::std::remove_cvref_t<decltype(sch)>;
+                using ChildAttrs = ::std::remove_cvref_t<decltype(::beman::execution::get_env(child))>;
+                return attrs<Sch, ChildAttrs>{sch, ::beman::execution::get_env(child)};
             }
         };
         static constexpr auto get_attrs{get_attrs_impl{}};
     };
 
     template <::beman::execution::scheduler Scheduler, ::beman::execution::sender Sender>
-    auto operator()(Scheduler&& scheduler, Sender&& sender) const {
+    auto operator()(Scheduler&& scheduler, Sender&& sender) const
+        noexcept(::std::is_nothrow_constructible_v<::std::remove_cvref_t<Scheduler>, Scheduler> &&
+                 ::std::is_nothrow_constructible_v<::std::remove_cvref_t<Sender>, Sender>) {
         return ::beman::execution::detail::make_sender(
             *this, ::std::forward<Scheduler>(scheduler), ::std::forward<Sender>(sender));
     }

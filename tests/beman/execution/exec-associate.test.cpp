@@ -1,8 +1,9 @@
 // tests/beman/execution/exec-associate.test.cpp                          -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <beman/execution/detail/common.hpp>
 #include <test/execution.hpp>
+#include <test/sender_env.hpp>
+#include <beman/execution/detail/common.hpp>
 #ifdef BEMAN_HAS_IMPORT_STD
 import std;
 #else
@@ -102,6 +103,18 @@ struct scope {
 static_assert(test_std::scope_token<scope::token>);
 static_assert(test_std::scope_association<scope::assoc>);
 
+auto test_associate_attributes() {
+    test_std::counting_scope scope{};
+    test::sender_env         s{42};
+    test::test_sender_env<true>(42, test::test_forwardable_attr{}, s);
+    test::test_sender_env<true>(84, test::test_non_forwardable_attr{}, s);
+    //-dk:TODO test::test_sender_env<true>(42, test::test_forwardable_attr{}, test_std::associate(s,
+    // scope.get_token()));
+    test::test_sender_env<false>(84, test::test_non_forwardable_attr{}, test_std::associate(s, scope.get_token()));
+
+    scope.close();
+    test_std::sync_wait(scope.join());
+}
 } // namespace
 
 TEST(exec_associate) {
@@ -116,24 +129,27 @@ TEST(exec_associate) {
     // completion signatures: this implementation currently reports set_value() only.
     {
         using snd0_t = decltype(test_std::associate(test_std::just(), null_token{}));
-        static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t()>,
+        static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t(), test_std::set_stopped_t()>,
                                    test_std::completion_signatures_of_t<snd0_t, test_std::env<>>>);
 
         using snd1_t = decltype(test_std::associate(test_std::just(std::string{}), null_token{}));
-        static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t(std::string)>,
-                                   test_std::completion_signatures_of_t<snd1_t, test_std::env<>>>);
+        static_assert(std::same_as<
+                      test_std::completion_signatures<test_std::set_value_t(std::string), test_std::set_stopped_t()>,
+                      test_std::completion_signatures_of_t<snd1_t, test_std::env<>>>);
 
         using snd2_t = decltype(test_std::associate(test_std::just_stopped(), null_token{}));
         static_assert(std::same_as<test_std::completion_signatures<test_std::set_stopped_t()>,
                                    test_std::completion_signatures_of_t<snd2_t, test_std::env<>>>);
 
         using snd3_t = decltype(test_std::associate(test_std::just_error(5), null_token{}));
-        static_assert(std::same_as<test_std::completion_signatures<test_std::set_error_t(int)>,
-                                   test_std::completion_signatures_of_t<snd3_t, test_std::env<>>>);
+        static_assert(
+            std::same_as<test_std::completion_signatures<test_std::set_error_t(int), test_std::set_stopped_t()>,
+                         test_std::completion_signatures_of_t<snd3_t, test_std::env<>>>);
 
         int i        = 42;
         using snd4_t = decltype(test_std::associate(test_std::just(std::ref(i)), null_token{}));
-        static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t(std::reference_wrapper<int>)>,
+        static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t(std::reference_wrapper<int>),
+                                                                   test_std::set_stopped_t()>,
                                    test_std::completion_signatures_of_t<snd4_t, test_std::env<>>>);
     }
 
@@ -238,4 +254,5 @@ TEST(exec_associate) {
         ASSERT(completes_with_value(test_std::just(1) | test_std::associate(null_token{})));
         ASSERT(!completes_with_value(test_std::just(1) | test_std::associate(expired_token{})));
     }
+    test_associate_attributes();
 }

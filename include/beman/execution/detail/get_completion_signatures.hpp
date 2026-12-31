@@ -24,6 +24,7 @@ import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.transform_sender;
+import beman.execution.detail.value_signature;
 import beman.execution.detail.valid_completion_signatures;
 #else
 #include <beman/execution/detail/await_result_type.hpp>
@@ -32,8 +33,12 @@ import beman.execution.detail.valid_completion_signatures;
 #include <beman/execution/detail/env_promise.hpp>
 #include <beman/execution/detail/is_awaitable.hpp>
 #include <beman/execution/detail/is_constant.hpp>
+#include <beman/execution/detail/set_error.hpp>
+#include <beman/execution/detail/set_stopped.hpp>
+#include <beman/execution/detail/set_value.hpp>
 #include <beman/execution/detail/transform_sender.hpp>
 #include <beman/execution/detail/valid_completion_signatures.hpp>
+#include <beman/execution/detail/value_signature.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -56,65 +61,61 @@ template <typename Sender, typename... Env>
 struct get_completion_signatures_error : std::exception {
     const char* what() const noexcept override { return "no get_completion_signatures<Sender, Env...> found"; }
 };
+
+template <typename Exception, typename Sndr, typename... E>
+consteval auto checked_complsigs() {
+    if constexpr (requires {
+                      {
+                          ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>()
+                      } -> ::beman::execution::detail::valid_completion_signatures;
+                  }) {
+        if constexpr (requires {
+                          typename ::std::integral_constant<
+                              bool,
+                              (::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>(), true)>;
+                      }) {
+            return ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>();
+        } else {
+            return (::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>(),
+                    BEMAN_EXECUTION_THROW(Exception()),
+                    ::beman::execution::completion_signatures<>{});
+        }
+    } else {
+        return (BEMAN_EXECUTION_THROW(Exception()), ::beman::execution::completion_signatures<>{});
+    }
+}
 } // namespace beman::execution::detail
 
 namespace beman::execution {
 template <typename Sender, typename... Env>
+    requires(sizeof...(Env) <= 1uz)
 consteval auto get_completion_signatures() -> ::beman::execution::detail::valid_completion_signatures auto {
+    using complsigs_error = ::beman::execution::detail::get_completion_signatures_error<Sender, Env...>;
     using new_sender_type =
         typename ::beman::execution::detail::get_completion_signatures_new_sender<Sender, Env...>::type;
-    auto get_complsigs{[]<typename Sndr, typename... E>() {
-        if constexpr (requires {
-                          {
-                              ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>()
-                          } -> ::beman::execution::detail::valid_completion_signatures;
-                      }) {
-            if constexpr (::beman::execution::detail::is_constant<
-                              ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>()>) {
-                return ::std::remove_cvref_t<Sndr>::template get_completion_signatures<Sndr, E...>();
-            }
-        } else if constexpr (requires {
-                                 {
-                                     ::std::remove_cvref_t<Sndr>::get_completion_signatures()
-                                 } -> ::beman::execution::detail::valid_completion_signatures;
-                             }) {
-            if constexpr (::beman::execution::detail::is_constant<
-                              ::std::remove_cvref_t<Sndr>::get_completion_signatures()>) {
-                return ::std::remove_cvref_t<Sndr>::get_completion_signatures();
-            }
-        }
-    }};
     if constexpr (requires {
-                      {
-                          get_complsigs.template operator()<new_sender_type, Env...>()
-                      } -> ::beman::execution::detail::valid_completion_signatures;
+                      ::std::remove_cvref_t<new_sender_type>::template get_completion_signatures<new_sender_type,
+                                                                                                 Env...>();
                   })
-        return get_complsigs.template operator()<new_sender_type, Env...>();
+        return ::beman::execution::detail::checked_complsigs<complsigs_error, new_sender_type, Env...>();
     else if constexpr (requires {
-                           {
-                               get_complsigs.template operator()<new_sender_type>()
-                           } -> ::beman::execution::detail::valid_completion_signatures;
+                           ::std::remove_cvref_t<new_sender_type>::template get_completion_signatures<
+                               new_sender_type>();
                        })
-        return get_complsigs.template operator()<new_sender_type>();
+        return ::beman::execution::detail::checked_complsigs<complsigs_error, new_sender_type>();
     else if constexpr (::beman::execution::detail::is_awaitable<new_sender_type,
                                                                 ::beman::execution::detail::env_promise<Env>...>) {
-        using result_type = ::beman::execution::detail::
-            await_result_type<new_sender_type, ::beman::execution::detail::env_promise<::std::tuple<Env...>>>;
-        if constexpr (::std::same_as<void, result_type>) {
-            return ::beman::execution::completion_signatures<::beman::execution::set_value_t(),
-                                                             ::beman::execution::set_error_t(::std::exception_ptr),
-                                                             ::beman::execution::set_stopped_t()>{};
-        } else {
-            return ::beman::execution::completion_signatures<::beman::execution::set_value_t(result_type),
-                                                             ::beman::execution::set_error_t(::std::exception_ptr),
-                                                             ::beman::execution::set_stopped_t()>{};
-        }
+        using result_type =
+            ::beman::execution::detail::await_result_type<new_sender_type,
+                                                          ::beman::execution::detail::env_promise<Env>...>;
+        return ::beman::execution::completion_signatures<::beman::execution::detail::set_value_sig_t<result_type>,
+                                                         ::beman::execution::set_error_t(::std::exception_ptr),
+                                                         ::beman::execution::set_stopped_t()>{};
     } else if constexpr (sizeof...(Env) == 0)
-        return (throw ::beman::execution::detail::dependent_sender_error<Sender>(),
+        return (BEMAN_EXECUTION_THROW(::beman::execution::detail::dependent_sender_error<Sender>()),
                 ::beman::execution::completion_signatures<>{});
     else
-        return (throw ::beman::execution::detail::get_completion_signatures_error<Sender, Env...>(),
-                ::beman::execution::completion_signatures<>{});
+        return (BEMAN_EXECUTION_THROW(complsigs_error()), ::beman::execution::completion_signatures<>{});
 }
 } // namespace beman::execution
 

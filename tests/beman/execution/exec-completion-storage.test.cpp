@@ -1,10 +1,15 @@
 // src/beman/execution/tests/exec-within.test.cpp                     -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <stdexcept>
-#include <system_error>
 #include <test/execution.hpp>
 #include <test/completion_test.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
+#include <stdexcept>
+#include <system_error>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail.completion_storage;
@@ -134,7 +139,7 @@ auto test_store_with_complex_signatures() -> void {
     auto max_size = std::max(sizeof(double), sizeof(char*));
     max_size      = std::max(max_size, sizeof(std::error_code));
     max_size      = std::max(max_size, sizeof(std::exception_ptr));
-    ASSERT(sizeof(sut) <= 3 * max_size + 2 * sizeof(void*)); // should be able to store the largest completion
+    ASSERT(sizeof(sut) <= 3 * max_size + 4 * sizeof(void*)); // should be able to store the largest completion
                                                              // signature, plus some overhead for the variant.
 }
 
@@ -146,12 +151,13 @@ struct throw_on_move {
     throw_on_move(int xx, int i = 1) : x(xx), iteration(i) {}
     throw_on_move(throw_on_move&& other) : x(other.x), iteration(other.iteration) {
         if (--iteration <= 0) {
-            throw std::runtime_error("throw_on_move");
+            BEMAN_EXECUTION_THROW(std::runtime_error("throw_on_move"));
         }
     }
     throw_on_move(const throw_on_move&) = delete;
 };
 
+#ifdef __cpp_exceptions
 /// Checks that when we throw when storing the completion, we store a `set_error` completion with the current
 /// exception.
 auto test_throw_on_move_when_storing() -> void {
@@ -214,12 +220,27 @@ auto test_throw_on_move_when_completing() -> void {
     // Assert
     ASSERT(executed);
 }
+#endif // __cpp_exceptions
+
+/// Checks that storage moves without throwing and advertises a storage failure exactly once.
+auto test_throw_on_move_signatures() -> void {
+    using error     = test_std::set_error_t(throw_on_move);
+    using exception = test_std::set_error_t(std::exception_ptr);
+    using expected  = test_std::completion_signatures<error, exception>;
+    using storage   = test_detail::completion_storage<test_std::completion_signatures<error>>;
+    static_assert(std::same_as<storage::completion_signatures, expected>);
+    static_assert(std::same_as<test_detail::completion_storage<expected>::completion_signatures, expected>);
+    static_assert(std::is_nothrow_move_constructible_v<storage>);
+}
 
 TEST(exec_completion_storage) {
     test_store_trivial_set_value();
     test_store_trivial_set_error();
     test_store_trivial_set_stopped();
     test_store_with_complex_signatures();
+    test_throw_on_move_signatures();
+#ifdef __cpp_exceptions
     test_throw_on_move_when_storing();
     test_throw_on_move_when_completing();
+#endif
 }

@@ -50,7 +50,7 @@ if(NOT DEFINED CMAKE_CXX_STANDARD)
 endif()
 
 # Neither of these two are technically needed, but they make the expectation clear
-set(CMAKE_CXX_EXTENSIONS ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # NOTE: only with Ninja generator install of bmi files works yet!
@@ -65,7 +65,11 @@ if(CMAKE_GENERATOR MATCHES "Ninja")
             string(APPEND CMAKE_CXX_MODULE_MAP_FLAG " -fmodules-reduced-bmi")
         endif()
 
-        add_compile_options($ENV{CXXFLAGS})
+        add_compile_options(
+            $ENV{CXXFLAGS}
+            -Wno-missing-braces
+            -Wno-unneeded-internal-declaration
+        )
         add_link_options($ENV{CXXFLAGS})
     elseif(
         CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
@@ -95,34 +99,43 @@ if(CMAKE_CXX_STANDARD GREATER_EQUAL 20)
 endif()
 message(STATUS "BEMAN_USE_MODULES=${BEMAN_USE_MODULES}")
 
-option(
-    BEMAN_USE_STD_MODULE
-    "Check if 'import std;' is possible with the toolchain?"
-    OFF
-)
-message(STATUS "BEMAN_USE_STD_MODULE=${BEMAN_USE_STD_MODULE}")
+if(CMAKE_CXX_STANDARD GREATER_EQUAL 23)
+    option(
+        BEMAN_USE_STD_MODULE
+        "Check if 'import std;' is possible with the toolchain?"
+        ON
+    )
+    message(STATUS "BEMAN_USE_STD_MODULE=${BEMAN_USE_STD_MODULE}")
+endif()
 
 if(BEMAN_USE_MODULES AND BEMAN_USE_STD_MODULE)
-    # -------------------------------------------------------------------------
-    # Tell CMake that we explicitly want `import std`.
-    # This will initialize the property on all targets declared after this to 1
-    # -------------------------------------------------------------------------
-    message(
-        STATUS
-        "CMAKE_CXX_COMPILER_IMPORT_STD=${CMAKE_CXX_COMPILER_IMPORT_STD}"
+    if(
+        CMAKE_CXX_STDLIB_MODULES_JSON
+        AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.5.0"
     )
-    if(${CMAKE_CXX_STANDARD} IN_LIST CMAKE_CXX_COMPILER_IMPORT_STD)
-        set(CMAKE_CXX_MODULE_STD ON)
-        set(CMAKE_CXX_SCAN_FOR_MODULES ON)
-        option(
-            BEMAN_HAS_IMPORT_STD
-            "Build with import std; is possible and used!"
-            ${CMAKE_CXX_MODULE_STD}
-        )
-        message(STATUS "CMAKE_CXX_MODULE_STD=${CMAKE_CXX_MODULE_STD}")
+        set(BEMAN_HAS_IMPORT_STD ON)
     else()
-        set(CMAKE_CXX_MODULE_STD OFF)
-        message(WARNING "CMAKE_CXX_MODULE_STD=${CMAKE_CXX_MODULE_STD}")
+        # -------------------------------------------------------------------------
+        # Tell CMake that we explicitly want `import std`.
+        # This will initialize the property on all targets declared after this to 1
+        # -------------------------------------------------------------------------
+        message(
+            STATUS
+            "CMAKE_CXX_COMPILER_IMPORT_STD=${CMAKE_CXX_COMPILER_IMPORT_STD}"
+        )
+        if(${CMAKE_CXX_STANDARD} IN_LIST CMAKE_CXX_COMPILER_IMPORT_STD)
+            set(CMAKE_CXX_MODULE_STD ON)
+            set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+            option(
+                BEMAN_HAS_IMPORT_STD
+                "Build with import std; is possible and used!"
+                ${CMAKE_CXX_MODULE_STD}
+            )
+            message(STATUS "CMAKE_CXX_MODULE_STD=${CMAKE_CXX_MODULE_STD}")
+        else()
+            set(CMAKE_CXX_MODULE_STD OFF)
+            message(WARNING "CMAKE_CXX_MODULE_STD=${CMAKE_CXX_MODULE_STD}")
+        endif()
     endif()
     message(STATUS "BEMAN_HAS_IMPORT_STD=${BEMAN_HAS_IMPORT_STD}")
 endif()

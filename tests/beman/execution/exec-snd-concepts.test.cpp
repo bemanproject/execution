@@ -1,20 +1,23 @@
 // src/beman/execution/tests/exec-snd-concepts.test.cpp             -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <tuple>
 #include <test/execution.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
+#include <tuple>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail;
 #else
-#include <beman/execution/detail/product_type.hpp>
-#include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/sender_decompose.hpp>
-#include <beman/execution/detail/sender_for.hpp>
-#include <beman/execution/detail/sender_in.hpp>
-#include <beman/execution/detail/tag_of_t.hpp>
-
 #include <beman/execution.hpp>
+#include <beman/execution/detail/is_constant.hpp>
+#include <beman/execution/detail/is_dependent_sender_helper.hpp>
+#include <beman/execution/detail/sender_in_of.hpp>
+#include <beman/execution/detail/sender_in_of_impl.hpp>
+#include <beman/execution/detail/sender_of.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -156,7 +159,41 @@ auto test_sender_in() -> void {
     static_assert(not test_std::sender_in<sender_in, non_queryable>);
     static_assert(test_std::sender_in<sender_in>);
     static_assert(test_std::sender_in<sender_in, queryable>);
-    //-dk:TODO add missing test cases for sender_in
+
+    test_std::run_loop loop;
+    test_std::prop     env_has_allocator{test_std::get_allocator, std::allocator<std::byte>{}};
+    test_std::prop     env_has_start_scheduler{test_std::get_start_scheduler, loop.get_scheduler()};
+
+    auto sndr = test_std::just() |
+                test_std::let_value([] { return test_std::read_env(test_std::get_allocator) | test_std::affine; });
+    static_assert(!test_std::sender_in<decltype(sndr), test_std::env<>>);
+    static_assert(test_std::sender_in<decltype(sndr), decltype(env_has_allocator)>);
+    auto [al] = test_std::sync_wait(sndr | test_std::write_env(env_has_allocator)).value();
+    ASSERT(al == std::allocator<std::byte>{});
+
+    auto sndr2 = test_std::when_all(test_std::read_env(test_std::get_allocator),
+                                    test_std::read_env(test_std::get_start_scheduler));
+    static_assert(!test_std::sender_in<decltype(sndr2), test_std::env<>>);
+    static_assert(!test_std::sender_in<decltype(test_std::starts_on(loop.get_scheduler(), sndr2)), test_std::env<>>);
+    static_assert(!test_std::sender_in<decltype(sndr2), decltype(env_has_allocator)>);
+    static_assert(test_std::sender_in<decltype(sndr2 | test_std::write_env(env_has_start_scheduler)),
+                                      decltype(env_has_allocator)>);
+    static_assert(!test_std::sender_in<decltype(sndr2), decltype(env_has_start_scheduler)>);
+    static_assert(test_std::sender_in<decltype(sndr2 | test_std::write_env(env_has_allocator)),
+                                      decltype(env_has_start_scheduler)>);
+
+    auto sndr3 =
+        test_std::read_env(test_std::get_allocator) | test_std::bulk(test_std::par, 1, [](int, auto&) noexcept {});
+    static_assert(!test_std::sender_in<decltype(sndr3), test_std::env<>>);
+    static_assert(test_std::sender_in<decltype(sndr3), decltype(env_has_allocator)>);
+
+    auto sndr4 = test_std::read_env(test_std::get_allocator) | test_std::continues_on(loop.get_scheduler());
+    static_assert(!test_std::sender_in<decltype(sndr4), test_std::env<>>);
+    static_assert(test_std::sender_in<decltype(sndr4), decltype(env_has_allocator)>);
+
+    auto sndr5 = test_std::starts_on(loop.get_scheduler(), test_std::read_env(test_std::get_allocator));
+    static_assert(!test_std::sender_in<decltype(sndr5), test_std::env<>>);
+    static_assert(test_std::sender_in<decltype(sndr5), decltype(env_has_allocator)>);
 }
 
 auto test_tag_of_t() -> void {
@@ -194,6 +231,109 @@ auto test_sender_to() -> void {
     static_assert(not test_std::sender_to<decltype(test_std::just()), int_receiver>);
 }
 
+struct arg_t {};
+
+template <typename... T>
+struct sender_in_of {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename... E>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(T..., E...),
+                                               test_std::set_error_t(arg_t),
+                                               test_std::set_stopped_t()>{};
+    }
+};
+
+struct non_sender_in_of {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename...>
+    static consteval auto get_completion_signatures() {
+        return test_std::completion_signatures<test_std::set_value_t(), test_std::set_value_t(int)>{};
+    }
+};
+
+auto test_sender_in_of_impl() -> void {
+    static_assert(test_std::sender_in<sender_in_of<>, arg_t>);
+    static_assert(test_std::sender_in<sender_in_of<>>);
+    static_assert(test_detail::sender_in_of_impl<sender_in_of<>, test_std::set_value_t()>);
+    static_assert(!test_detail::sender_in_of_impl<sender_in_of<>, test_std::set_value_t(), arg_t>);
+    static_assert(test_detail::sender_in_of_impl<sender_in_of<>, test_std::set_value_t(arg_t), arg_t>);
+    static_assert(test_detail::sender_in_of_impl<sender_in_of<int, bool>, test_std::set_value_t(int, bool)>);
+    static_assert(
+        test_detail::sender_in_of_impl<sender_in_of<int, bool>, test_std::set_value_t(int, bool, arg_t), arg_t>);
+
+    static_assert(!test_detail::sender_in_of_impl<non_sender_in_of, test_std::set_value_t()>);
+    static_assert(!test_detail::sender_in_of_impl<non_sender_in_of, test_std::set_value_t(int)>);
+}
+
+auto test_sender_in_of() -> void {
+    static_assert(test_detail::sender_in_of<sender_in_of<>, arg_t, arg_t>);
+    static_assert(test_detail::sender_in_of<sender_in_of<int>, arg_t, int, arg_t>);
+    static_assert(test_detail::sender_in_of<sender_in_of<int, bool>, arg_t, int, bool, arg_t>);
+    static_assert(!test_detail::sender_in_of<non_sender_in_of, arg_t>);
+    static_assert(!test_detail::sender_in_of<non_sender_in_of, arg_t, int>);
+}
+
+auto test_sender_of() -> void {
+    static_assert(test_detail::sender_of<sender_in_of<>>);
+    static_assert(test_detail::sender_of<sender_in_of<int>, int>);
+    static_assert(test_detail::sender_of<sender_in_of<int, bool>, int, bool>);
+    static_assert(!test_detail::sender_of<sender_in_of<int, bool>, bool, int>);
+}
+
+template <bool Dependent>
+struct dependent {
+    using sender_concept = test_std::sender_tag;
+    template <typename, typename... E>
+    static consteval auto get_completion_signatures() {
+        if constexpr (Dependent && 0u == sizeof...(E)) {
+            BEMAN_EXECUTION_THROW(::beman::execution::dependent_sender_error{});
+        }
+        return test_std::completion_signatures<test_std::set_value_t()>{};
+    }
+};
+
+auto test_is_dependent_sender_helper() -> void {
+    static_assert(!::beman::execution::detail::is_dependent_sender_helper<dependent<false>>());
+#ifdef BEMAN_EXECUTION_HAS_CONSTEXPR_EXCEPTIONS
+    static_assert(::beman::execution::detail::is_dependent_sender_helper<dependent<true>>());
+#endif
+}
+
+struct constant_value {
+    static constexpr auto value() -> int { return 17; }
+};
+[[maybe_unused]] inline int runtime_global_value{17};
+struct throwing_value {
+    static constexpr auto value() -> int {
+#ifdef __cpp_exceptions
+        throw std::logic_error("not a constant expression");
+#else
+        return runtime_global_value;
+#endif
+    }
+};
+struct runtime_value {
+    static auto value() -> int { return 17; }
+};
+struct no_value {};
+
+template <typename T>
+concept has_constant_value = test_detail::is_constant<T::value()>;
+
+auto test_is_constant() -> void {
+    // any constant expression works, whatever its type or value:
+    static_assert(test_detail::is_constant<0>);
+    static_assert(test_detail::is_constant<false>);
+    static_assert(test_detail::is_constant<'c'>);
+    static_assert(test_detail::is_constant<nullptr>);
+
+    // used inside a concept, it detects whether an expression is a constant expression:
+    static_assert(has_constant_value<constant_value>);
+    static_assert(!has_constant_value<throwing_value>); // throw during constant evaluation
+    static_assert(!has_constant_value<runtime_value>);  // not constexpr
+    static_assert(!has_constant_value<no_value>);       // ill-formed expression
+}
 } // namespace
 
 TEST(exec_snd_concepts) {
@@ -205,4 +345,9 @@ TEST(exec_snd_concepts) {
     test_tag_of_t();
     test_sender_for();
     test_sender_to();
+    test_sender_in_of_impl();
+    test_sender_in_of();
+    test_sender_of();
+    test_is_dependent_sender_helper();
+    test_is_constant();
 }

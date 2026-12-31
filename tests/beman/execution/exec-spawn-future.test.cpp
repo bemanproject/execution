@@ -1,10 +1,17 @@
 // tests/beman/execution/exec-spawn-future.test.cpp                   -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#include <test/lifetime.hpp>
+#include <test/sender_env.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <concepts>
 #include <variant>
 #include <utility>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail;
@@ -127,7 +134,7 @@ struct exception {
 };
 struct throws {
     throws() = default;
-    throws(throws&&) noexcept(false) { throw exception{42}; }
+    throws(throws&&) noexcept(false) { BEMAN_EXECUTION_THROW(exception{42}); }
 };
 static_assert(!std::is_nothrow_constructible_v<std::decay_t<throws>, throws>);
 
@@ -245,6 +252,7 @@ auto test_receiver() {
 #endif
     }
 
+#ifdef __cpp_exceptions
     {
         using c_t = test_std::completion_signatures<test_std::set_value_t(int, throws, char)>;
         state_base<c_t> state{};
@@ -269,6 +277,7 @@ auto test_receiver() {
         }
 #endif
     }
+#endif // __cpp_exceptions
 }
 
 struct allocator {
@@ -463,6 +472,19 @@ auto test_spawn_future() {
     }
 }
 
+auto test_spawn_future_attributes() {
+    test::sender_env s{42};
+    test::test_sender_env<true>(42, test::test_forwardable_attr{}, s);
+    test::test_sender_env<true>(84, test::test_non_forwardable_attr{}, s);
+    //-dk:TODO test::test_sender_env<true>(42, test::test_forwardable_attr{}, test_std::spawn_future(s,
+    // token<true>{}));
+    test::test_sender_env<false>(84, test::test_non_forwardable_attr{}, test_std::spawn_future(s, token<true>{}));
+}
+auto test_spawn_future_lifetime() {
+    test_std::counting_scope scope;
+    test::lifetime(test_std::spawn_future(test_std::just(), scope.get_token()));
+    test_std::sync_wait(scope.join());
+}
 } // namespace
 
 TEST(exec_spawn_future) {
@@ -473,10 +495,16 @@ TEST(exec_spawn_future) {
 
     test_spawn_future_interface<false, non_env>(sender{}, token<true>{});
 
+    token<true> lvalue{};
+    test_spawn_future_interface<true>(sender{}, lvalue);
+    test_spawn_future_interface<true>(sender{}, std::as_const(lvalue));
+
     test_state_base();
     test_receiver();
 
     test_get_allocator();
 
     test_spawn_future();
+    test_spawn_future_attributes();
+    test_spawn_future_lifetime();
 }

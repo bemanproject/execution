@@ -15,4 +15,5 @@ TEST(stopsource_inplace_general) {
     ::test_std::inplace_stop_source source;
     static_assert(source.stop_possible());
     ::test::stop_source([] { return ::test_std::inplace_stop_source(); });
+    ::test::stop_source_callback_list([] { return ::test_std::inplace_stop_source(); });
 }

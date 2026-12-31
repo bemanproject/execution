@@ -1,11 +1,16 @@
 // examples/stackoverflow.cpp                                         -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <coroutine>
 #include <iostream>
 #include <memory>
 #include <type_traits>
 #include <utility>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 #else
@@ -92,6 +97,7 @@ int main(int ac, char*[]) {
             for (int i{}; i < n; ++i) {
                 std::cout << "await just=" << (co_await ex::just(i)) << "\n";
             }
+#ifdef __cpp_exceptions
         if constexpr (false)
             for (int i{}; i < n; ++i) {
                 try {
@@ -100,6 +106,7 @@ int main(int ac, char*[]) {
                     std::cout << "await error=" << x << "\n";
                 }
             }
+#endif
         co_await ex::just_stopped();
     }(ac < 2 ? 3 : 30000));
 #endif

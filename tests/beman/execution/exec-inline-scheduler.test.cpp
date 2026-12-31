@@ -1,9 +1,14 @@
 // tests/beman/execution/exec-inline-scheduler.test.cpp               -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <concepts>
 #include <type_traits>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail;
@@ -24,6 +29,9 @@ struct test_receiver {
 
 struct custom_scheduler {
     using scheduler_concept = test_std::scheduler_tag;
+    auto query(test_std::get_forward_progress_guarantee_t) const noexcept {
+        return test_std::forward_progress_guarantee::weakly_parallel;
+    }
     int id{};
 
     struct state {
@@ -58,6 +66,9 @@ struct custom_domain {
 
 struct sched_with_domain {
     using scheduler_concept = test_std::scheduler_tag;
+    auto query(test_std::get_forward_progress_guarantee_t) const noexcept {
+        return test_std::forward_progress_guarantee::weakly_parallel;
+    }
 
     struct state {
         using operation_state_concept = test_std::operation_state_tag;
@@ -65,7 +76,8 @@ struct sched_with_domain {
     };
     struct sender {
         using sender_concept = test_std::sender_tag;
-        static consteval auto get_completion_signatures() {
+        template <typename...>
+        static consteval auto get_completion_signatures() noexcept {
             return test_std::completion_signatures<test_std::set_value_t()>();
         }
         template <typename R>
@@ -84,18 +96,7 @@ struct sched_env_receiver {
     bool& called;
 
     struct env {
-        auto query(test_std::get_scheduler_t) const noexcept { return custom_scheduler{42}; }
-    };
-    auto set_value() && noexcept -> void { called = true; }
-    auto get_env() const noexcept { return env{}; }
-};
-
-struct domain_env_receiver {
-    using receiver_concept = test_std::receiver_tag;
-    bool& called;
-
-    struct env {
-        auto query(test_std::get_scheduler_t) const noexcept { return sched_with_domain{}; }
+        auto query(test_std::get_start_scheduler_t) const noexcept { return custom_scheduler{42}; }
     };
     auto set_value() && noexcept -> void { called = true; }
     auto get_env() const noexcept { return env{}; }
@@ -157,7 +158,7 @@ auto test_inline_attrs_completion_scheduler() {
     auto attrs = test_detail::inline_attrs<test_std::set_value_t>{};
 
     struct test_env {
-        auto query(test_std::get_scheduler_t) const noexcept { return custom_scheduler{42}; }
+        auto query(test_std::get_start_scheduler_t) const noexcept { return custom_scheduler{42}; }
     };
 
     auto sched = attrs.query(test_std::get_completion_scheduler<test_std::set_value_t>, test_env{});
@@ -177,9 +178,13 @@ auto test_inline_attrs_completion_domain() {
 }
 
 auto test_connect_with_scheduler_env() {
-    bool called = false;
-    auto sndr   = test_std::schedule(test_std::inline_scheduler{});
-    auto op     = test_std::connect(sndr, sched_env_receiver{called});
+    bool               called = false;
+    auto               sndr   = test_std::schedule(test_std::inline_scheduler{});
+    sched_env_receiver rcvr{called};
+    auto               sch =
+        test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), test_std::get_env(rcvr));
+    ASSERT(sch == custom_scheduler{42});
+    auto op = test_std::connect(sndr, rcvr);
     ASSERT(!called);
     test_std::start(op);
     ASSERT(called);
@@ -190,12 +195,15 @@ auto test_get_completion_scheduler_with_env() {
     auto attrs = test_std::get_env(sndr);
 
     struct test_env {
-        auto query(test_std::get_scheduler_t) const noexcept { return custom_scheduler{7}; }
+        auto query(test_std::get_start_scheduler_t) const noexcept { return custom_scheduler{7}; }
     };
 
-    auto sched = test_std::get_completion_scheduler<test_std::set_value_t>(attrs, test_env{});
+    auto sched  = test_std::get_completion_scheduler<test_std::set_value_t>(attrs, test_env{});
+    auto sched1 = test_std::get_completion_scheduler<test_std::set_value_t>(test_std::inline_scheduler{}, test_env{});
     static_assert(std::same_as<decltype(sched), custom_scheduler>);
+    static_assert(std::same_as<decltype(sched), decltype(sched1)>);
     ASSERT(sched == custom_scheduler{7});
+    ASSERT(sched == sched1);
 }
 
 auto test_get_completion_domain_with_env() {
@@ -206,8 +214,10 @@ auto test_get_completion_domain_with_env() {
         auto query(test_std::get_domain_t) const noexcept { return custom_domain{}; }
     };
 
-    auto dom = test_std::get_completion_domain<test_std::set_value_t>(attrs, test_env{});
+    auto dom  = test_std::get_completion_domain<test_std::set_value_t>(attrs, test_env{});
+    auto dom1 = test_std::get_completion_domain<test_std::set_value_t>(test_std::inline_scheduler{}, test_env{});
     static_assert(std::same_as<decltype(dom), custom_domain>);
+    static_assert(std::same_as<decltype(dom), decltype(dom1)>);
 }
 
 } // namespace

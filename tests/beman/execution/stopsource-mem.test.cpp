@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <test/execution.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <memory>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 #else
@@ -128,14 +132,14 @@ auto test_stopsource_request_stop() -> void {
 } // namespace
 
 TEST(stopsource_mem) {
-    try {
+    BEMAN_EXECUTION_TRY {
         test_stopsource_swap();
         test_stopsource_get_token();
         test_stopsource_stop_possible();
         test_stopsource_stop_requested();
         test_stopsource_request_stop();
-
-    } catch (...) {
+    }
+    BEMAN_EXECUTION_CATCH(...) {
         // NOLINTNEXTLINE(cert-dcl03-c,hicpp-static-assert,misc-static-assert)
         ASSERT(nullptr == "the stop source tests shouldn't throw");
     }

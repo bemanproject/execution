@@ -9,6 +9,7 @@
 import std;
 #else
 #include <concepts>
+#include <cstddef>
 #include <type_traits>
 #endif
 #ifdef BEMAN_HAS_MODULES
@@ -29,8 +30,23 @@ namespace beman::execution {
  * any specializaion are empty. Objects may be created to return them from
  * functions used for type computations like get_completion_signatures(sender, env).
  */
-template <::beman::execution::detail::completion_signature...>
-struct completion_signatures {};
+template <::beman::execution::detail::completion_signature... Signatures>
+struct completion_signatures {
+    template <typename>
+    struct completion_signatures_tag;
+    template <typename Tag, typename... A>
+    struct completion_signatures_tag<Tag(A...)> {
+        using type = Tag;
+    };
+    template <typename Tag>
+    static constexpr auto count_of(Tag) noexcept -> ::std::size_t {
+        return (::std::same_as<typename completion_signatures_tag<Signatures>::type, Tag> + ... + 0uz);
+    }
+    template <typename Fun>
+    static constexpr auto for_each(Fun&& fun) -> void {
+        (fun(static_cast<Signatures*>(nullptr)), ...);
+    }
+};
 } // namespace beman::execution
 
 // ----------------------------------------------------------------------------

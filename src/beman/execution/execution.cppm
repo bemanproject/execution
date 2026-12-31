@@ -22,6 +22,7 @@ import beman.execution.detail.counting_scope;
 import beman.execution.detail.default_domain;
 export import beman.execution.detail.enter_scope_sender;
 export import beman.execution.detail.enter_scope_sender_in;
+export import beman.execution.detail.enter_scopes;
 export import beman.execution.detail.indeterminate_domain;
 export import beman.execution.detail.env;
 export import beman.execution.detail.env_of_t;
@@ -41,17 +42,20 @@ import beman.execution.detail.get_domain;
 import beman.execution.detail.get_env;
 import beman.execution.detail.get_forward_progress_guarantee;
 import beman.execution.detail.get_scheduler;
+import beman.execution.detail.get_scheduler_allocator;
 import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.get_stop_token;
 export import beman.execution.detail.inplace_stop_source; // [stopsource.inplace], class inplace_stop_source
 import beman.execution.detail.into_variant;
 export import beman.execution.detail.just;
 import beman.execution.detail.let;
+export import beman.execution.detail.nest_scopes;
 import beman.execution.detail.never_stop_token;
 import beman.execution.detail.nostopstate;
 import beman.execution.detail.on;
 export import beman.execution.detail.operation_state; // [exec.opstate], operation states
 import beman.execution.detail.parallel_scheduler;
+import beman.execution.detail.parallel_scheduler_replacement;
 import beman.execution.detail.prop;
 import beman.execution.detail.read_env;
 import beman.execution.detail.run_loop;
@@ -69,7 +73,6 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.simple_counting_scope;
 import beman.execution.detail.spawn;
 import beman.execution.detail.spawn_future;
-//-dk:TODO import beman.execution.detail.split;
 import beman.execution.detail.start;
 import beman.execution.detail.starts_on;
 export import beman.execution.detail.stop_callback_for_t;
@@ -100,13 +103,20 @@ export import beman.execution.detail.unstoppable_token;
 // [exec.recv], receivers
 export import beman.execution.detail.receiver;
 export import beman.execution.detail.receiver_of;
+export import beman.execution.detail.inlinable_receiver;
 
 // [exec.snd], senders
 export import beman.execution.detail.sender;
 export import beman.execution.detail.sender_in;
 export import beman.execution.detail.sender_to;
 export import beman.execution.detail.dependent_sender;
+export import beman.execution.detail.dependent_sender_error;
 export import beman.execution.detail.sends_stopped;
+
+// [exec.task]
+export import beman.execution.detail.task;
+export import beman.execution.detail.task_scheduler;
+export import beman.execution.detail.with_error;
 
 namespace beman::execution {
 
@@ -145,6 +155,7 @@ export using ::beman::execution::stop_token_of_t;
 
 export using ::beman::execution::get_domain_t;
 export using ::beman::execution::get_scheduler_t;
+export using ::beman::execution::get_scheduler_allocator_t;
 export using ::beman::execution::get_start_scheduler_t;
 export using ::beman::execution::get_delegation_scheduler_t;
 export using ::beman::execution::get_await_completion_adaptor_t;
@@ -152,6 +163,7 @@ export using ::beman::execution::get_forward_progress_guarantee_t;
 
 export using ::beman::execution::get_domain;
 export using ::beman::execution::get_scheduler;
+export using ::beman::execution::get_scheduler_allocator;
 export using ::beman::execution::get_start_scheduler;
 export using ::beman::execution::get_delegation_scheduler;
 export using ::beman::execution::get_await_completion_adaptor;
@@ -178,9 +190,6 @@ export using ::beman::execution::start;
 
 // [exec.snd.transform], sender transformations
 export using ::beman::execution::transform_sender;
-
-// [exec.snd.transform.env], environment transformations
-//-dk:TODO export using ::beman::execution::transform_env;
 
 // [exec.snd.apply], sender algorithm application
 export using ::beman::execution::apply_sender;
@@ -215,7 +224,6 @@ export using ::beman::execution::let_stopped_t;
 export using ::beman::execution::bulk_t;
 export using ::beman::execution::bulk_chunked_t;
 export using ::beman::execution::bulk_unchunked_t;
-//-dk:TODO export using ::beman::execution::split_t;
 export using ::beman::execution::when_all_t;
 export using ::beman::execution::when_all_with_variant_t;
 export using ::beman::execution::into_variant_t;
@@ -235,16 +243,11 @@ export using ::beman::execution::let_stopped;
 export using ::beman::execution::bulk;
 export using ::beman::execution::bulk_chunked;
 export using ::beman::execution::bulk_unchunked;
-//-dk:TODO export using ::beman::execution::split;
 export using ::beman::execution::when_all;
 export using ::beman::execution::when_all_with_variant;
 export using ::beman::execution::into_variant;
 export using ::beman::execution::stopped_as_optional;
 export using ::beman::execution::stopped_as_error;
-
-// [exec.util.cmplsig.trans]
-//-dk:TODO export using ::beman::execution::transform_completion_signatures;
-//-dk:TODO export using ::beman::execution::transform_completion_signatures_of;
 
 // [exec.run.loop], run_loop
 export using ::beman::execution::run_loop;
@@ -257,7 +260,6 @@ namespace parallel_scheduler_replacement {
 export using ::beman::execution::parallel_scheduler_replacement::receiver_proxy;
 export using ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy;
 export using ::beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend;
-export using ::beman::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend;
 } // namespace parallel_scheduler_replacement
 
 // [exec.consumers], consumers

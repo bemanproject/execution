@@ -139,7 +139,6 @@ TEST(execution_modules) {
     test::use_type<test_std::let_error_t>();
     test::use_type<test_std::let_stopped_t>();
     test::use_type<test_std::bulk_t>();
-    //-dk:TODO support? test::use_type<test_std::split_t>();
     test::use_type<test_std::when_all_t>();
     test::use_type<test_std::when_all_with_variant_t>();
     test::use_type<test_std::into_variant_t>();
@@ -157,7 +156,6 @@ TEST(execution_modules) {
     test::use(test_std::let_error);
     test::use(test_std::let_stopped);
     test::use(test_std::bulk);
-    //-dk:TODO? test::use(test_std::split);
     test::use(test_std::when_all);
     test::use(test_std::when_all_with_variant);
     test::use(test_std::into_variant);
@@ -166,11 +164,6 @@ TEST(execution_modules) {
 
     // [exec.util.cmplsig]
     test::use_template<test_std::completion_signatures>();
-
-    // [exec.util.cmplsig.trans]
-    //-dk:TODO template <typename S> using transform_completion_signatures =
-    // test_std::transform_completion_signatures<S>; -dk:TODO template <typename S> using
-    // transform_completion_signatures_of = test_std::transform_completion_signatures_of<S>;
 
     // [exec.run.loop], run_loop
     test::use_type<test_std::run_loop>();

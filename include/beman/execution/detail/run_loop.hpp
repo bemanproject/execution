@@ -28,9 +28,11 @@ import beman.execution.detail.scheduler_tag;
 import beman.execution.detail.sender;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
+import beman.execution.detail.stop_token_of_t;
 import beman.execution.detail.unstoppable_token;
 #else
 #include <beman/execution/detail/completion_signatures.hpp>
+#include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
 #include <beman/execution/detail/get_env.hpp>
 #include <beman/execution/detail/get_forward_progress_guarantee.hpp>
@@ -38,9 +40,11 @@ import beman.execution.detail.unstoppable_token;
 #include <beman/execution/detail/immovable.hpp>
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/scheduler.hpp>
+#include <beman/execution/detail/scheduler_tag.hpp>
 #include <beman/execution/detail/sender.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
+#include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/unstoppable_token.hpp>
 #endif
 
@@ -55,6 +59,8 @@ class run_loop {
         run_loop* loop;
 
         template <typename Completion>
+            requires ::std::same_as<Completion, ::beman::execution::set_value_t> ||
+                     ::std::same_as<Completion, ::beman::execution::set_stopped_t>
         auto query(const ::beman::execution::get_completion_scheduler_t<Completion>&) const noexcept -> scheduler {
             return {this->loop};
         }
@@ -90,10 +96,9 @@ class run_loop {
     };
     struct sender {
         using sender_concept = ::beman::execution::sender_tag;
-        template <typename, typename... Env>
+        template <typename, typename Env>
         static consteval auto get_completion_signatures() noexcept {
-            if constexpr (::beman::execution::unstoppable_token<decltype(::beman::execution::get_stop_token(
-                              std::declval<Env>()...))>)
+            if constexpr (::beman::execution::unstoppable_token<::beman::execution::stop_token_of_t<Env>>)
                 return ::beman::execution::completion_signatures<::beman::execution::set_value_t()>{};
             else
                 return ::beman::execution::completion_signatures<::beman::execution::set_value_t(),
@@ -113,12 +118,19 @@ class run_loop {
 
         run_loop* loop;
 
-        auto schedule() noexcept -> sender { return {this->loop}; }
+        auto schedule() const noexcept -> sender { return {this->loop}; }
         auto operator==(const scheduler&) const -> bool = default;
 
         static constexpr auto query(::beman::execution::get_forward_progress_guarantee_t) noexcept
             -> ::beman::execution::forward_progress_guarantee {
             return ::beman::execution::forward_progress_guarantee::parallel;
+        }
+
+        template <typename Completion>
+            requires ::std::same_as<Completion, ::beman::execution::set_value_t> ||
+                     ::std::same_as<Completion, ::beman::execution::set_stopped_t>
+        auto query(::beman::execution::get_completion_scheduler_t<Completion>) const noexcept -> scheduler {
+            return *this;
         }
     };
 

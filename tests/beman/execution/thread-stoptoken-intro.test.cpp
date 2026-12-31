@@ -1,8 +1,13 @@
 // src/beman/execution/tests/thread-stoptoken-intro.test.cpp
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-#include <utility>
 #include <test/stop_token.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
+#include <utility>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 #else
@@ -92,7 +97,7 @@ struct test_source : immovable {
         ::std::unique_lock guard(this->d_lock);
         this->d_cond.wait(
             guard, [this] { return this->d_in_progress == false || this->d_id == ::std::this_thread::get_id(); });
-        ::std::exchange(this->d_callback, &this->d_no_call);
+        (void)::std::exchange(this->d_callback, &this->d_no_call);
     }
 };
 } // namespace

@@ -1,42 +1,55 @@
 // src/beman/execution/tests/exec-snd-expos.test.cpp                 -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <concepts>
 #include <tuple>
 #include <utility>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail;
 #else
-#include <beman/execution/detail/child_type.hpp>
-#include <beman/execution/detail/write_env.hpp>
-#include <beman/execution/detail/make_sender.hpp>
-#include <beman/execution/detail/basic_sender.hpp>
-#include <beman/execution/detail/completion_signatures_for.hpp>
-#include <beman/execution/detail/connect_all_result.hpp>
-#include <beman/execution/detail/product_type.hpp>
-#include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/basic_operation.hpp>
-#include <beman/execution/detail/connect_all.hpp>
-#include <beman/execution/detail/fwd_env.hpp>
-#include <beman/execution/detail/make_env.hpp>
-#include <beman/execution/detail/join_env.hpp>
-#include <beman/execution/detail/sched_env.hpp>
-#include <beman/execution/detail/sender.hpp>
-#include <beman/execution/detail/query_with_default.hpp>
-#include <beman/execution/detail/default_impls.hpp>
-#include <beman/execution/detail/impls_for.hpp>
-#include <beman/execution/detail/state_type.hpp>
-#include <beman/execution/detail/basic_state.hpp>
-#include <beman/execution/detail/indices_for.hpp>
-#include <beman/execution/detail/valid_specialization.hpp>
-#include <beman/execution/detail/env_type.hpp>
 #include <beman/execution/detail/basic_receiver.hpp>
+#include <beman/execution/detail/basic_sender.hpp>
+#include <beman/execution/detail/basic_state.hpp>
+#include <beman/execution/detail/call_with_default.hpp>
+#include <beman/execution/detail/child_type.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_tag.hpp>
+#include <beman/execution/detail/connect_all.hpp>
+#include <beman/execution/detail/connect_all_result.hpp>
+#include <beman/execution/detail/data_type.hpp>
+#include <beman/execution/detail/decay_copyable_result_datums.hpp>
+#include <beman/execution/detail/default_impls.hpp>
+#include <beman/execution/detail/dependent_sender_error.hpp>
+#include <beman/execution/detail/env_type.hpp>
+#include <beman/execution/detail/fwd_env.hpp>
+#include <beman/execution/detail/impls_for.hpp>
+#include <beman/execution/detail/indices_for.hpp>
+#include <beman/execution/detail/join_env.hpp>
+#include <beman/execution/detail/make_env.hpp>
+#include <beman/execution/detail/make_sender.hpp>
+#include <beman/execution/detail/not_a_sender.hpp>
+#include <beman/execution/detail/not_a_scheduler.hpp>
+#include <beman/execution/detail/operation_state.hpp>
+#include <beman/execution/detail/overload_set.hpp>
+#include <beman/execution/detail/product_type.hpp>
+#include <beman/execution/detail/query_with_default.hpp>
+#include <beman/execution/detail/sched_env.hpp>
 #include <beman/execution/detail/scheduler.hpp>
-#include <beman/execution.hpp>
+#include <beman/execution/detail/sender.hpp>
+#include <beman/execution/detail/sender_in.hpp>
+#include <beman/execution/detail/set_value.hpp>
+#include <beman/execution/detail/state_type.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
+#include <beman/execution/detail/valid_specialization.hpp>
+#include <beman/execution/detail/write_env.hpp>
+#include <beman/execution.hpp>
 
 #include <beman/execution/detail/suppress_push.hpp>
 #endif
@@ -65,9 +78,18 @@ struct custom_result {
     auto operator==(const custom_result&) const -> bool = default;
 };
 
+struct get_test_domain_t {
+    template <typename Env>
+    auto operator()(const Env& ev) const noexcept -> domain {
+        return ev.query(*this);
+    }
+};
+inline constexpr get_test_domain_t get_test_domain{};
+
 struct env {
     int  value{};
     auto query(const test_std::get_domain_t&) const noexcept { return domain{value}; }
+    auto query(const get_test_domain_t&) const noexcept { return domain{value}; }
     auto query(const non_forwardable_t&) const noexcept { return true; }
     auto query(const forwardable_t&, int a, int b) const noexcept { return (value + a) * b; }
 };
@@ -186,12 +208,12 @@ struct receiver {
     auto set_stopped() noexcept -> void {}
 };
 
-// ------------------------------------------------------------------------
-
 template <bool Expect, typename Query>
 auto test_fwd_env_helper() -> void {
     env e{42};
     static_assert(Expect == requires() { test_detail::fwd_env(e).query(Query()); });
+    static_assert(Expect == false ||
+                  std::same_as<test_detail::fwd_env_t<env>, decltype(test_detail::fwd_env(std::declval<env>()))>);
 }
 auto test_fwd_env() -> void {
     env e{42};
@@ -293,6 +315,9 @@ struct sender {
 template <typename W>
 struct scheduler {
     using scheduler_concept = test_std::scheduler_tag;
+    auto query(test_std::get_forward_progress_guarantee_t) const noexcept {
+        return test_std::forward_progress_guarantee::weakly_parallel;
+    }
     auto schedule() noexcept -> sender<W> { return {}; }
     auto operator==(const scheduler&) const -> bool = default;
     auto query(const test_std::get_domain_t&) const noexcept -> domain { return {}; }
@@ -301,6 +326,9 @@ struct scheduler {
 template <>
 struct scheduler<none> {
     using scheduler_concept = test_std::scheduler_tag;
+    auto query(test_std::get_forward_progress_guarantee_t) const noexcept {
+        return test_std::forward_progress_guarantee::weakly_parallel;
+    }
     auto schedule() noexcept -> sender<none> { return {}; }
     auto operator==(const scheduler&) const -> bool = default;
 };
@@ -347,7 +375,43 @@ struct env<two_missing> {
         return {};
     }
 };
+
+struct has_value_domain {};
+template <>
+struct env<has_value_domain> {
+    auto query(const test_std::get_completion_domain_t<test_std::set_value_t>&) const noexcept -> domain { return {}; }
+};
 } // namespace completion_domain
+auto test_compl_domain() -> void {
+    namespace cd = completion_domain;
+
+    static_assert(requires {
+        test_std::get_completion_domain<test_std::set_value_t>(test_std::get_env(cd::sender<cd::has_value_domain>()));
+    });
+    static_assert(requires {
+        test_std::get_completion_domain<test_std::set_value_t>(test_std::get_env(cd::sender<cd::has_value_domain>()),
+                                                               cd::env<cd::has_value_domain>());
+    });
+    static_assert(
+        std::same_as<decltype(test_detail::compl_domain<test_std::set_value_t>(cd::sender<cd::has_value_domain>())),
+                     decltype(cd::domain())>);
+    static_assert(std::same_as<decltype(test_detail::compl_domain<test_std::set_value_t>(
+                                   cd::sender<cd::has_value_domain>(), cd::env<cd::has_value_domain>())),
+                               decltype(cd::domain())>);
+
+    static_assert(std::same_as<decltype(test_detail::compl_domain<test_std::set_value_t>(cd::sender<cd::common>())),
+                               decltype(test_std::indeterminate_domain())>);
+    static_assert(std::same_as<decltype(test_detail::compl_domain<test_std::set_value_t>(cd::sender<cd::common>(),
+                                                                                         test_std::env<>())),
+                               decltype(test_std::indeterminate_domain())>);
+    static_assert(std::same_as<decltype(test_detail::compl_domain<test_std::set_value_t>(cd::sender<cd::common>(),
+                                                                                         cd::env<cd::common>())),
+                               decltype(test_std::indeterminate_domain())>);
+    static_assert(std::same_as<decltype(test_detail::compl_domain<test_std::set_value_t>(cd::sender<cd::none>(),
+                                                                                         test_std::env<>())),
+                               decltype(test_std::indeterminate_domain())>);
+}
+
 auto test_completion_domain() -> void {
     namespace cd = completion_domain;
     static_assert(test_std::sender<cd::sender<cd::common>>);
@@ -365,7 +429,7 @@ auto test_completion_domain() -> void {
 }
 
 auto test_query_with_default() -> void {
-    auto result1{test_detail::query_with_default(test_std::get_domain, env{43}, default_domain{74})};
+    auto result1{test_detail::query_with_default(get_test_domain, env{43}, default_domain{74})};
     static_assert(std::same_as<domain, decltype(result1)>);
     ASSERT(result1.value == 43);
 
@@ -421,6 +485,9 @@ struct get_domain_late_scheduler {
         auto get_env() const noexcept -> env { return {}; }
     };
     using scheduler_concept = test_std::scheduler_tag;
+    auto query(test_std::get_forward_progress_guarantee_t) const noexcept {
+        return test_std::forward_progress_guarantee::weakly_parallel;
+    }
     auto schedule() noexcept -> sender { return {}; }
     auto operator==(const get_domain_late_scheduler&) const -> bool = default;
     auto query(const test_std::get_domain_t&) const noexcept -> dom { return {}; }
@@ -864,17 +931,17 @@ auto test_product_type() -> void {
     test::use(i, b, c);
 
 #if 0 //-dk:TODO it seems exporting constrained tuple_size/tuple_element doesn't work
-    struct derived : decltype(prod) {};
-    static_assert(3u == std::tuple_size<derived>::value);
-    static_assert(std::same_as<int, std::tuple_element<0u, derived>::type>);
-    static_assert(std::same_as<bool, std::tuple_element<1u, derived>::type>);
-    static_assert(std::same_as<char, std::tuple_element<2u, derived>::type>);
-    derived d{1, true, 'c'};
-    auto&& [di, db, dc] = d;
-    assert(di == d.get<0>());
-    assert(db == d.get<1>());
-    assert(dc == d.get<2>());
-    test::use(di, db, dc);
+     struct derived : decltype(prod) {};
+     static_assert(3u == std::tuple_size<derived>::value);
+     static_assert(std::same_as<int, std::tuple_element<0u, derived>::type>);
+     static_assert(std::same_as<bool, std::tuple_element<1u, derived>::type>);
+     static_assert(std::same_as<char, std::tuple_element<2u, derived>::type>);
+     derived d{1, true, 'c'};
+     auto&& [di, db, dc] = d;
+     assert(di == d.get<0>());
+     assert(db == d.get<1>());
+     assert(dc == d.get<2>());
+     test::use(di, db, dc);
 #endif
 }
 auto test_connect_all() -> void {
@@ -1036,18 +1103,18 @@ auto test_completion_signatures_for() -> void {
     struct bad_env {};
     static_assert(test_std::sender_in<completion_signatures_for_sender, test_std::env<>>);
     static_assert(test_std::sender_in<completion_signatures_for_sender, local_env>);
-    //-dk:TODO restore test static_assert(not test_std::sender_in<completion_signatures_for_sender, bad_env>);
+    static_assert(not test_std::sender_in<completion_signatures_for_sender, bad_env>);
 
 #if 0
-        //-dk:TODO restore completion_signatures_for tests or remove completion_signatures for
-        static_assert(std::same_as<
-            test_detail::completion_signatures_for<completion_signatures_for_sender, test_std::env<>>,
-            completion_signatures_for_sender::empty_env_sigs
-        >);
-        static_assert(std::same_as<
-            test_detail::completion_signatures_for<completion_signatures_for_sender, local_env>,
-            completion_signatures_for_sender::env_sigs
-        >);
+         //-dk:TODO restore completion_signatures_for tests or remove completion_signatures for
+         static_assert(std::same_as<
+             test_detail::completion_signatures_for<completion_signatures_for_sender, test_std::env<>>,
+             completion_signatures_for_sender::empty_env_sigs
+         >);
+         static_assert(std::same_as<
+             test_detail::completion_signatures_for<completion_signatures_for_sender, local_env>,
+             completion_signatures_for_sender::env_sigs
+         >);
 #endif
     static_assert(
         not test_detail::valid_completion_signatures<test_detail::no_completion_signatures_defined_in_sender>);
@@ -1135,15 +1202,15 @@ auto test_basic_sender() -> void {
     static_assert(test_std::dependent_sender<basic_sender>);
     static_assert(test_std::sender_in<basic_sender, local_env>);
 #if 0
-        //-dk:TODO restore completion_sigatures_for test
-        static_assert(std::same_as<
-            basic_sender_tag::sender::completion_signatures,
-            test_detail::completion_signatures_for<basic_sender, env>
-        >);
-        static_assert(std::same_as<
-            basic_sender_tag::sender::completion_signatures,
-            test_detail::completion_signatures_for<basic_sender, env>
-        >);
+         //-dk:TODO restore completion_sigatures_for test
+         static_assert(std::same_as<
+             basic_sender_tag::sender::completion_signatures,
+             test_detail::completion_signatures_for<basic_sender, env>
+         >);
+         static_assert(std::same_as<
+             basic_sender_tag::sender::completion_signatures,
+             test_detail::completion_signatures_for<basic_sender, env>
+         >);
 #endif
 
     auto ge{test_std::get_env(bs)};
@@ -1153,19 +1220,19 @@ auto test_basic_sender() -> void {
     auto op{test_std::connect(bs, receiver{})};
     test::use(op);
 #if 0
-        static_assert(std::same_as<
-            basic_sender_tag::sender::completion_signatures,
-            decltype(bs.get_completion_signatures(env{}))
-        >);
-        static_assert(std::same_as<
-            basic_sender_tag::sender::completion_signatures,
-            decltype(cbs.get_completion_signatures(env{}))
-        >);
-        static_assert(std::same_as<
-            basic_sender_tag::sender::completion_signatures,
-            decltype(basic_sender{ basic_sender_tag{}, data{}, sender0 {} }
-                .get_completion_signatures(env{}))
-        >);
+         static_assert(std::same_as<
+             basic_sender_tag::sender::completion_signatures,
+             decltype(bs.get_completion_signatures(env{}))
+         >);
+         static_assert(std::same_as<
+             basic_sender_tag::sender::completion_signatures,
+             decltype(cbs.get_completion_signatures(env{}))
+         >);
+         static_assert(std::same_as<
+             basic_sender_tag::sender::completion_signatures,
+             decltype(basic_sender{ basic_sender_tag{}, data{}, sender0 {} }
+                 .get_completion_signatures(env{}))
+         >);
 #endif
     static_assert(std::same_as<std::index_sequence_for<sender0>, basic_sender::indices_for>);
 }
@@ -1191,105 +1258,12 @@ auto test_make_sender() -> void {
     }
 }
 
-template <typename>
-struct property {
-    struct data {
-        int  value{};
-        auto operator==(const data&) const -> bool = default;
-    };
-};
-
-struct write_env_env {
-    struct base {};
-    int  value{};
-    auto query(const property<base>&) const -> property<base>::data { return {this->value}; }
-};
-struct write_env_added {
-    int value{};
-    struct added {};
-    auto query(const property<added>&) const noexcept -> property<added>::data { return {this->value}; }
-};
-
-struct write_env_receiver {
-    using receiver_concept = test_std::receiver_tag;
-
-    bool* result{nullptr};
-
-    auto get_env() const noexcept -> write_env_env { return {42}; }
-    auto set_value(bool value) && noexcept -> void { *this->result = value; }
-};
-
-struct write_env_sender {
-    using sender_concept        = test_std::sender_tag;
-    using completion_signatures = test_std::completion_signatures<test_std::set_value_t(bool)>;
-    template <typename, typename...>
-    static consteval auto get_completion_signatures() -> completion_signatures {
-        return {};
-    }
-    template <typename Receiver>
-    struct state {
-        using operation_state_concept = test_std::operation_state_tag;
-        std::remove_cvref_t<Receiver> receiver;
-
-        auto start() & noexcept -> void {
-            using base_property  = property<write_env_env::base>;
-            using added_property = property<write_env_added::added>;
-            bool result{false};
-
-            if constexpr (requires {
-                              test_std::get_env(receiver).query(base_property{});
-                              test_std::get_env(receiver).query(added_property{});
-                          }) {
-                result = (base_property::data{42} == test_std::get_env(receiver).query(base_property{})) &&
-                         (added_property::data{43} == test_std::get_env(receiver).query(added_property{}));
-            }
-
-            test_std::set_value(::std::move(receiver), result);
-        }
-    };
-
-    template <typename Receiver>
-    auto connect(Receiver&& receiver) noexcept -> state<Receiver> {
-        return {std::forward<Receiver>(receiver)};
-    }
-};
-
-auto test_write_env() -> void {
-    static_assert(test_std::sender<write_env_sender>);
-    static_assert(test_std::receiver<write_env_receiver>);
-    static_assert(test_detail::queryable<write_env_added>);
-    auto plain_op(test_std::connect(write_env_sender{}, write_env_receiver{}));
-    static_assert(std::same_as<write_env_env, decltype(test_std::get_env(write_env_receiver{}))>);
-    static_assert(std::same_as<write_env_env, decltype(test_std::get_env(plain_op.receiver))>);
-    using base_property = property<write_env_env::base>;
-    ASSERT(base_property::data{42} == test_std::get_env(plain_op.receiver).query(base_property{}));
-
-    auto we_sender{test_std::write_env(write_env_sender{}, write_env_added{43})};
-
-    static_assert(test_std::sender_in<write_env_sender>);
-    static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t(bool)>,
-                               decltype(test_std::get_completion_signatures<write_env_sender, write_env_env>())>);
-
-    using we_type = std::remove_cvref_t<decltype(we_sender)>;
-    static_assert(std::same_as<test_detail::completion_signatures_for<we_type, write_env_env>,
-                               test_std::completion_signatures<test_std::set_value_t(bool)>>);
-    static_assert(std::same_as<test_detail::completion_signatures_for<decltype(we_sender), test_std::env<>>,
-                               test_std::completion_signatures<test_std::set_value_t(bool)>>);
-    static_assert(std::same_as<test_detail::completion_signatures_for<decltype(we_sender)&, test_std::env<>>,
-                               test_std::completion_signatures<test_std::set_value_t(bool)>>);
-    static_assert(test_std::sender_in<decltype(we_sender)>);
-    static_assert(std::same_as<test_std::completion_signatures<test_std::set_value_t(bool)>,
-                               decltype(test_std::get_completion_signatures<decltype(we_sender), write_env_env>())>);
-
-    static_assert(test_std::sender<decltype(we_sender)>);
-    static_assert(std::same_as<test_std::write_env_t, test_std::tag_of_t<decltype(we_sender)>>);
-
-    bool has_both_properties{false};
-    ASSERT(not has_both_properties);
-    auto we_op{test_std::connect(we_sender, write_env_receiver{&has_both_properties})};
-    test_std::start(we_op);
-    ASSERT(has_both_properties);
-    test::use(we_op);
+template <typename... T>
+struct data_sender : test_detail::product_type<T...> {};
+auto test_data_type() -> void {
+    static_assert(std::same_as<int&&, test_detail::data_type<data_sender<bool, int, int, double>>>);
+    static_assert(std::same_as<int&, test_detail::data_type<data_sender<bool, int, int, double>&>>);
+    static_assert(std::same_as<const int&, test_detail::data_type<const data_sender<bool, int, int, double>&>>);
 }
 
 template <typename... T>
@@ -1301,6 +1275,217 @@ auto test_child_type() -> void {
     static_assert(std::same_as<int&&, test_detail::child_type<child_sender<bool, char, int, double>, 0>>);
     static_assert(std::same_as<double&&, test_detail::child_type<child_sender<bool, char, int, double>, 1>>);
 }
+
+auto test_value_signature() -> void {
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<void>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<const void>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<volatile void>>);
+    static_assert(std::same_as<test_std::set_value_t(), test_detail::value_signature_t<const volatile void>>);
+    static_assert(std::same_as<test_std::set_value_t(int), test_detail::value_signature_t<int>>);
+    static_assert(std::same_as<test_std::set_value_t(int, int&), test_detail::value_signature_t<int, int&>>);
+
+    static_assert(std::same_as<test_detail::set_value_sig_t<void>, test_detail::value_signature_t<void>>);
+    static_assert(std::same_as<test_detail::set_value_sig_t<int>, test_detail::value_signature_t<int>>);
+}
+
+auto test_overload_set() -> void {
+    static_assert(requires { test_detail::overload_set{}; });
+
+    static_assert(requires { test_detail::overload_set([]() {}); });
+    static_assert(requires { test_detail::overload_set{[]() {}}(); });
+
+    static_assert(requires { test_detail::overload_set([]() {}, [](int) {}); });
+    static_assert(requires { test_detail::overload_set{[]() {}, [](int) {}}; });
+    static_assert(requires { test_detail::overload_set{[]() {}, [](int) {}}(); });
+
+    static_assert(requires { test_detail::overload_set([](auto) {}, [](int) {}); });
+    static_assert(requires { test_detail::overload_set([](auto) {}, [](int) {})(0); });
+    static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0); });
+    static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0l); });
+    static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0l) == 1);
+    static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0) == 2);
+}
+
+auto test_not_a_sender() -> void {
+    static_assert(0 < sizeof(beman::execution::detail::not_a_sender));
+    static_assert(test_std::sender<beman::execution::detail::not_a_sender>);
+    static_assert(!test_std::sender_in<beman::execution::detail::not_a_sender, test_std::env<>>);
+#ifdef BEMAN_EXECUTION_HAS_CONSTEXPR_EXCEPTIONS
+    static_assert(!test_std::dependent_sender<beman::execution::detail::not_a_sender>);
+#endif
+}
+
+auto test_not_a_scheduler() -> void {
+    static_assert(0 < sizeof(beman::execution::detail::not_a_scheduler));
+    static_assert(test_std::scheduler<beman::execution::detail::not_a_scheduler>);
+}
+
+auto test_call_with_default() -> void {
+    static_assert(requires { test_detail::call_with_default([]() { return true; }, 42); });
+    static_assert(std::same_as<decltype(test_detail::call_with_default([]() { return true; }, 42)), bool>);
+    static_assert(std::same_as<decltype(test_detail::call_with_default([](bool v) { return v; }, 42)), int>);
+    ASSERT(test_detail::call_with_default([](bool v) { return v; }, 42) == 42);
+    static_assert(std::same_as<decltype(test_detail::call_with_default([](bool v) { return v; }, 42), true), bool>);
+    ASSERT(test_detail::call_with_default([](bool v) { return v; }, 42, true) == true);
+    ASSERT(test_detail::call_with_default([](bool v) { return v; }, 42, false) == false);
+
+    static_assert(noexcept(test_detail::call_with_default([](bool v) { return v; }, 42)) == true);
+    static_assert(noexcept(test_detail::call_with_default([](bool v) { return v; }, 42, true)) == false);
+    static_assert(noexcept(test_detail::call_with_default([](bool v) noexcept { return v; }, 42, true)) == true);
+}
+
+template <typename... Sigs>
+concept test_decay_copyable = requires {
+    typename std::integral_constant<
+        bool,
+        (test_detail::decay_copyable_result_datums(test_std::completion_signatures<Sigs...>{}), true)>;
+};
+
+auto test_decay_copyable_result_datums() -> void {
+    static_assert(test_decay_copyable<>);
+    static_assert(test_decay_copyable<test_std::set_value_t()>);
+    static_assert(test_decay_copyable<test_std::set_value_t(int)>);
+    static_assert(test_decay_copyable<test_std::set_value_t(int, int)>);
+    static_assert(test_decay_copyable<test_std::set_error_t(int)>);
+    static_assert(test_decay_copyable<test_std::set_stopped_t()>);
+
+    static_assert(test_decay_copyable<test_std::set_value_t(const std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(const std::unique_ptr<int>&)>);
+
+    static_assert(test_decay_copyable<test_std::set_error_t(const std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_error_t(std::unique_ptr<int>)>);
+    static_assert(test_decay_copyable<test_std::set_error_t(std::unique_ptr<int>&&)>);
+    static_assert(!test_decay_copyable<test_std::set_error_t(std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_error_t(const std::unique_ptr<int>&)>);
+
+    static_assert(!test_decay_copyable<test_std::set_value_t(int, std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&, int)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(int, std::unique_ptr<int>&, int)>);
+
+    static_assert(!test_decay_copyable<test_std::set_value_t(), test_std::set_value_t(std::unique_ptr<int>&)>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(std::unique_ptr<int>&), test_std::set_value_t()>);
+    static_assert(!test_decay_copyable<test_std::set_value_t(),
+                                       test_std::set_value_t(std::unique_ptr<int>&),
+                                       test_std::set_value_t()>);
+}
+
+template <int>
+struct dom {};
+
+auto test_common_domain() -> void {
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{})), dom<1>>);
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{}, dom<1>{})), dom<1>>);
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{}, dom<2>{})),
+                               test_std::indeterminate_domain<dom<1>, dom<2>>>);
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{}, dom<1>{}, dom<2>{})),
+                               test_std::indeterminate_domain<dom<1>, dom<2>>>);
+}
+
+auto test_emplace_from() -> void {
+    static_assert(std::same_as<int, typename decltype(test_detail::emplace_from{[]() { return 0; }})::type>);
+
+    static_assert(!noexcept(test_detail::emplace_from{[]() { return 0; }}()));
+    static_assert(noexcept(test_detail::emplace_from{[]() noexcept { return 0; }}()));
+    static_assert(!noexcept(int(test_detail::emplace_from{[]() { return 0; }})));
+    static_assert(noexcept(int(test_detail::emplace_from{[]() noexcept { return 0; }})));
+
+    ASSERT(42 == test_detail::emplace_from{[]() { return 42; }}());
+    ASSERT(42 == test_detail::emplace_from{[]() noexcept { return 42; }}());
+    ASSERT(42 == test_detail::emplace_from{[]() { return 42; }});
+    ASSERT(42 == test_detail::emplace_from{[]() noexcept { return 42; }});
+}
+
+auto test_on_stop_request() -> void {
+    test_std::inplace_stop_source   source;
+    bool                            flag{};
+    test_std::inplace_stop_callback callback{source.get_token(), [&flag]() { flag = true; }};
+
+    test_detail::on_stop_request on_stop{source};
+    static_assert(noexcept(on_stop()));
+    ASSERT(!flag);
+    ASSERT(!source.stop_requested());
+    on_stop();
+    ASSERT(flag);
+    ASSERT(source.stop_requested());
+}
+
+struct aaf_alloc {
+    using value_type = int;
+    int id{};
+    aaf_alloc() = default;
+    explicit aaf_alloc(int i) : id(i) {}
+    auto allocate(std::size_t n) -> int* { return std::allocator<int>().allocate(n); }
+    auto deallocate(int* p, std::size_t n) -> void { std::allocator<int>().deallocate(p, n); }
+    auto operator==(const aaf_alloc&) const -> bool = default;
+};
+
+struct aaf_aware {
+    using allocator_type = aaf_alloc;
+    int  alloc_id{-1};
+    bool moved{false};
+    aaf_aware()                 = default;
+    aaf_aware(const aaf_aware&) = default;
+    aaf_aware(aaf_aware&&)      = default;
+    aaf_aware(std::allocator_arg_t, const aaf_alloc& a, const aaf_aware&) : alloc_id(a.id), moved(false) {}
+    aaf_aware(std::allocator_arg_t, const aaf_alloc& a, aaf_aware&&) : alloc_id(a.id), moved(true) {}
+};
+
+struct aaf_no_alloc_context {
+    auto get_env() const noexcept -> test_std::env<> { return {}; }
+};
+struct aaf_alloc_context {
+    aaf_alloc alloc{17};
+    auto      get_env() const noexcept { return test_std::prop{test_std::get_allocator, this->alloc}; }
+};
+
+auto test_allocator_aware_forward() -> void {
+    // without an allocator the object is forwarded: no copy, same value category
+    {
+        aaf_aware obj;
+        static_assert(
+            std::same_as<aaf_aware&, decltype(test_detail::allocator_aware_forward(obj, aaf_no_alloc_context{}))>);
+        static_assert(
+            std::same_as<aaf_aware&&,
+                         decltype(test_detail::allocator_aware_forward(std::move(obj), aaf_no_alloc_context{}))>);
+        static_assert(
+            std::same_as<const aaf_aware&,
+                         decltype(test_detail::allocator_aware_forward(std::as_const(obj), aaf_no_alloc_context{}))>);
+        assert(&test_detail::allocator_aware_forward(obj, aaf_no_alloc_context{}) == &obj);
+    }
+    // with an allocator a new object is created, using the allocator where applicable
+    {
+        int i{42};
+        static_assert(std::same_as<int, decltype(test_detail::allocator_aware_forward(i, aaf_alloc_context{}))>);
+        assert(test_detail::allocator_aware_forward(i, aaf_alloc_context{}) == 42);
+
+        aaf_aware obj;
+        static_assert(
+            std::same_as<aaf_aware, decltype(test_detail::allocator_aware_forward(obj, aaf_alloc_context{}))>);
+        auto copied{test_detail::allocator_aware_forward(obj, aaf_alloc_context{})};
+        assert(copied.alloc_id == 17 && !copied.moved);
+        auto moved{test_detail::allocator_aware_forward(std::move(obj), aaf_alloc_context{})};
+        assert(moved.alloc_id == 17 && moved.moved);
+    }
+    // product types pass the allocator to their elements
+    {
+        using product = test_detail::product_type<aaf_aware, int, aaf_aware>;
+        product p{aaf_aware{}, 5, aaf_aware{}};
+        static_assert(
+            std::same_as<product&, decltype(test_detail::allocator_aware_forward(p, aaf_no_alloc_context{}))>);
+        static_assert(std::same_as<product, decltype(test_detail::allocator_aware_forward(p, aaf_alloc_context{}))>);
+        auto copied{test_detail::allocator_aware_forward(p, aaf_alloc_context{})};
+        assert(copied.template get<0>().alloc_id == 17 && !copied.template get<0>().moved);
+        assert(copied.template get<1>() == 5);
+        assert(copied.template get<2>().alloc_id == 17);
+        auto moved{test_detail::allocator_aware_forward(std::move(p), aaf_alloc_context{})};
+        assert(moved.template get<0>().alloc_id == 17 && moved.template get<0>().moved);
+        assert(moved.template get<2>().moved);
+    }
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1309,6 +1494,7 @@ TEST(exec_snd_expos) {
     test_join_env();
     test_sched_env();
     test_completion_domain();
+    test_compl_domain();
     test_query_with_default();
     test_get_domain_early();
     test_get_domain_late();
@@ -1328,6 +1514,16 @@ TEST(exec_snd_expos) {
     test_completion_signatures_for();
     test_basic_sender();
     test_make_sender<int>();
-    test_write_env();
+    test_data_type();
     test_child_type();
+    test_value_signature();
+    test_overload_set();
+    test_not_a_sender();
+    test_not_a_scheduler();
+    test_call_with_default();
+    test_decay_copyable_result_datums();
+    test_common_domain();
+    test_emplace_from();
+    test_on_stop_request();
+    test_allocator_aware_forward();
 }

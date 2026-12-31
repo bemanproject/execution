@@ -1,11 +1,15 @@
 // src/beman/execution/tests/exec-awaitable.test.cpp                -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-// #include <beman/execution/detail/await_suspend_result.hpp>
+#include <test/execution.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <coroutine>
 #include <concepts>
 #include <utility>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail;
@@ -38,6 +42,19 @@ struct typed_awaiter {
     auto await_ready() -> bool { return {}; }
     auto await_suspend() -> bool { return {}; }
     auto await_resume() -> T { return {}; }
+};
+
+struct lvalue_rvalue_awaiter {
+    auto await_ready() -> bool { return {}; }
+    auto await_suspend(std::coroutine_handle<>) -> bool { return {}; }
+    auto await_resume() & -> int { return {}; }
+    auto await_resume() && -> long { return {}; }
+};
+
+struct lvalue_only_awaiter {
+    auto await_ready() -> bool { return {}; }
+    auto await_suspend(std::coroutine_handle<>) -> bool { return {}; }
+    auto await_resume() & -> int { return {}; }
 };
 
 template <typename Promise>
@@ -132,6 +149,11 @@ auto test_is_awaitable() -> void {
 auto test_await_result_type() -> void {
     static_assert(std::same_as<int, test_detail::await_result_type<typed_awaiter<int>, promise_type>>);
     static_assert(std::same_as<void, test_detail::await_result_type<typed_awaiter<bool>, promise_type>>);
+    static_assert(std::same_as<int, test_detail::await_result_type<typed_awaiter<int>>>);
+    static_assert(std::same_as<int, test_detail::await_result_type<lvalue_rvalue_awaiter>>);
+    static_assert(std::same_as<int, test_detail::await_result_type<lvalue_rvalue_awaiter, promise_type>>);
+    static_assert(std::same_as<int, test_detail::await_result_type<lvalue_only_awaiter>>);
+    static_assert(std::same_as<int, test_detail::await_result_type<lvalue_only_awaiter, promise_type>>);
 }
 
 auto test_has_as_awaitable() -> void {
@@ -161,6 +183,8 @@ auto test_env_promise() -> void {
     struct local_env {};
 
     test_detail::env_promise<local_env> promise;
+    static_assert(std::derived_from<test_detail::env_promise<local_env>,
+                                    test_detail::with_await_transform<test_detail::env_promise<local_env>>>);
 
     static_assert(noexcept(promise.get_return_object()));
     static_assert(noexcept(promise.initial_suspend()));

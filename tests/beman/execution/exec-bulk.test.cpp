@@ -1,19 +1,28 @@
 // src/beman/execution/tests/exec-bulk.test.cpp -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#include <test/attribute_sender.hpp>
+#include <test/sender_env.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <version>
 #include <algorithm>
+#include <concepts>
 #include <cstdlib>
 #include <functional>
 #include <numeric>
 #include <ranges>
 #include <stdexcept>
 #include <tuple>
+#include <type_traits>
 #include <vector>
 #ifdef __cpp_lib_parallel_algorithm
 #include <execution>
 #endif
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 import beman.execution.detail.meta.combine;
@@ -73,6 +82,44 @@ auto test_bulk() {
 
     for (::std::size_t i = 0; i < results.size(); ++i) {
         ASSERT(results[i] == expected[i]);
+    }
+}
+
+auto test_bulk_predecessor_result() {
+    {
+        auto sndr  = test_std::just(std::make_unique<int>(114)) |
+                     test_std::bulk(test_std::par, 1, [](int i, std::unique_ptr<int>& ptr) noexcept {
+                        ASSERT(ptr && *ptr == 114);
+                        ASSERT(i == 0);
+                     });
+        auto [ptr] = test_std::sync_wait(std::move(sndr)).value();
+        ASSERT(ptr && *ptr == 114);
+    }
+    {
+        auto sndr  = test_std::just(std::make_unique<int>(514)) |
+                     test_std::bulk_chunked(test_std::par, 1, [](int i, int j, std::unique_ptr<int>& ptr) noexcept {
+                        ASSERT(ptr && *ptr == 514);
+                        ASSERT(i == 0 && j == 1);
+                     });
+        auto [ptr] = test_std::sync_wait(std::move(sndr)).value();
+        ASSERT(ptr && *ptr == 514);
+    }
+    {
+        auto sndr  = test_std::just(std::make_unique<int>(114)) |
+                     test_std::bulk_unchunked(test_std::par, 1, [](int i, std::unique_ptr<int>& ptr) noexcept {
+                        ASSERT(ptr && *ptr == 114);
+                        ASSERT(i == 0);
+                     });
+        auto [ptr] = test_std::sync_wait(std::move(sndr)).value();
+        ASSERT(ptr && *ptr == 114);
+    }
+    {
+        auto [vec] =
+            test_std::sync_wait(
+                test_std::just(std::vector{1, 2, 3, 4}) |
+                test_std::bulk(test_std::par, 4uz, [](std::size_t i, std::vector<int>& vec) noexcept { vec[i] *= 2; }))
+                .value();
+        ASSERT((vec == std::vector{2, 4, 6, 8}));
     }
 }
 
@@ -264,6 +311,7 @@ auto test_bulk_shape_zero() {
     ASSERT(counter == 0);
 }
 
+#ifdef __cpp_exceptions
 auto test_bulk_exception_handling() {
     bool error_caught = false;
 
@@ -309,6 +357,7 @@ auto test_bulk_unchunked_exception_handling() {
     }
     ASSERT(error_caught);
 }
+#endif // __cpp_exceptions
 
 auto test_bulk_chunked_noexcept() {
     auto b0             = test_std::bulk_chunked(test_std::just(), test_std::seq, 1, [](int, int) noexcept {});
@@ -379,7 +428,7 @@ auto test_bulk_multiple_values() {
     ASSERT(sum_a == 30);
     ASSERT(sum_b == 60 + 0 + 1 + 2);
 }
-#ifdef __cpp_lib_parallel_algorithm
+#if defined(__cpp_lib_parallel_algorithm) && defined(__cpp_exceptions)
 template <bool IsChunked, typename Policy, typename Shape, typename Fn, typename Child>
 struct pstl_for_each_sender {
     using sender_concept = test_std::sender_tag;
@@ -529,13 +578,80 @@ auto test_bulk_customization() {
 }
 #endif
 
+auto test_bulk_attributes() {
+    // est_std::bulk(test_std::par, vec.size(), [&](std::size_t i) noexcept { result[i] = vec[i] * 2; }));
+    test::sender_env s{42};
+    test::test_sender_env<true>(42, test::test_forwardable_attr{}, s);
+    test::test_sender_env<true>(84, test::test_non_forwardable_attr{}, s);
+    test::test_sender_env<true>(42, test::test_forwardable_attr{}, test_std::bulk(s, test_std::seq, 1, [](int) {}));
+    test::test_sender_env<false>(
+        84, test::test_non_forwardable_attr{}, test_std::bulk(s, test_std::seq, 1, [](int) {}));
+    test::test_sender_env<true>(
+        42, test::test_forwardable_attr{}, test_std::bulk_chunked(s, test_std::seq, 1, [](int) {}));
+    test::test_sender_env<false>(
+        84, test::test_non_forwardable_attr{}, test_std::bulk_chunked(s, test_std::seq, 1, [](int) {}));
+    test::test_sender_env<true>(
+        42, test::test_forwardable_attr{}, test_std::bulk_unchunked(s, test_std::seq, 1, [](int) {}));
+    test::test_sender_env<false>(
+        84, test::test_non_forwardable_attr{}, test_std::bulk_unchunked(s, test_std::seq, 1, [](int) {}));
+}
+
+using test::attribute_sender;
+using test::completion_domain_t;
+using test::error_domain;
+using test::has_completion_scheduler;
+using test::stopped_domain;
+using test::value_domain;
+
+// A callback which may throw turns a value completion into an error completion: the error
+// completion then no longer comes from the error completion of the child only.
+auto test_bulk_completion_attributes() -> void {
+    test_std::run_loop value_loop, error_loop, stopped_loop;
+    const auto         value_scheduler   = value_loop.get_scheduler();
+    const auto         error_scheduler   = error_loop.get_scheduler();
+    const auto         stopped_scheduler = stopped_loop.get_scheduler();
+    const auto         env               = test_std::env<>{};
+    const auto         child             = attribute_sender<>{value_scheduler, error_scheduler, stopped_scheduler};
+
+    const auto check_unchanged = [&](const auto& sndr) {
+        using sender_t   = std::remove_cvref_t<decltype(sndr)>;
+        const auto attrs = test_std::get_env(sndr);
+        ASSERT(test_std::get_completion_scheduler<test_std::set_value_t>(attrs, env) == value_scheduler);
+        ASSERT(test_std::get_completion_scheduler<test_std::set_stopped_t>(attrs, env) == stopped_scheduler);
+        static_assert(std::same_as<completion_domain_t<test_std::set_value_t, sender_t>, value_domain>);
+        static_assert(std::same_as<completion_domain_t<test_std::set_stopped_t, sender_t>, stopped_domain>);
+    };
+    const auto check = [&](const auto& nothrow, const auto& throwing) {
+        using nothrow_t  = std::remove_cvref_t<decltype(nothrow)>;
+        using throwing_t = std::remove_cvref_t<decltype(throwing)>;
+        check_unchanged(nothrow);
+        check_unchanged(throwing);
+
+        ASSERT(test_std::get_completion_scheduler<test_std::set_error_t>(test_std::get_env(nothrow), env) ==
+               error_scheduler);
+        static_assert(std::same_as<completion_domain_t<test_std::set_error_t, nothrow_t>, error_domain>);
+
+        static_assert(!has_completion_scheduler<test_std::set_error_t, throwing_t, test_std::env<>>);
+        static_assert(std::same_as<completion_domain_t<test_std::set_error_t, throwing_t>,
+                                   test_std::indeterminate_domain<value_domain, error_domain>>);
+    };
+
+    check(child | test_std::bulk(test_std::seq, 1, [](int, int&) noexcept {}),
+          child | test_std::bulk(test_std::seq, 1, [](int, int&) {}));
+    check(child | test_std::bulk_chunked(test_std::seq, 1, [](int, int, int&) noexcept {}),
+          child | test_std::bulk_chunked(test_std::seq, 1, [](int, int, int&) {}));
+    check(child | test_std::bulk_unchunked(test_std::seq, 1, [](int, int&) noexcept {}),
+          child | test_std::bulk_unchunked(test_std::seq, 1, [](int, int&) {}));
+}
+
 } // namespace
 
 TEST(exec_bulk) {
 
-    try {
+    BEMAN_EXECUTION_TRY {
 
         test_bulk();
+        test_bulk_predecessor_result();
         test_bulk_noexcept();
         test_bulk_pipeable();
         test_bulk_chunked();
@@ -546,21 +662,23 @@ TEST(exec_bulk) {
         test_bulk_unchunked_pipeable();
         test_execution_policies();
         test_bulk_shape_zero();
+#ifdef __cpp_exceptions
         test_bulk_exception_handling();
         test_bulk_chunked_exception_handling();
         test_bulk_unchunked_exception_handling();
+#endif
         test_bulk_chunked_noexcept();
         test_bulk_unchunked_noexcept();
         test_bulk_shape_one();
         test_bulk_chunked_covers_full_range();
         test_bulk_multiple_values();
-#ifdef __cpp_lib_parallel_algorithm
+#if defined(__cpp_lib_parallel_algorithm) && defined(__cpp_exceptions)
         test_bulk_customization();
 #endif
-    } catch (...) {
-
-        ASSERT(nullptr == +"the bulk tests shouldn't throw");
     }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT(nullptr == +"the bulk tests shouldn't throw"); }
 
-    return EXIT_SUCCESS;
+    test_bulk_attributes();
+    test_bulk_completion_attributes();
+    return 0;
 }

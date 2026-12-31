@@ -12,8 +12,6 @@ import std;
 #include <utility>
 #endif
 
-// ----------------------------------------------------------------------------
-
 namespace beman::execution {
 /*!
  * \brief Type of the customization point object for successful completions.
@@ -39,6 +37,9 @@ struct set_value_t {
 
     template <typename Receiver, typename... Args>
     auto operator()(Receiver&& receiver, Args&&... args) const noexcept -> void {
+        static_assert(noexcept(::std::forward<Receiver>(receiver).set_value(::std::forward<Args>(args)...)),
+                      "the call to receiver.set_value(args...) has to be noexcept");
+
         ::std::forward<Receiver>(receiver).set_value(::std::forward<Args>(args)...);
     }
 };

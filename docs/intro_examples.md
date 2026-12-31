@@ -1,6 +1,5 @@
-<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-
 # Introduction by Example
+<!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
 
 This page provides a series of examples showing how to use the
 `std::execution` components.

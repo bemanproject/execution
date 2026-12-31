@@ -1,9 +1,14 @@
 // src/beman/execution/tests/exec-run-loop-types.test.cpp           -*-C++-*-
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <test/execution.hpp>
+#include <beman/execution/detail/common.hpp>
+#ifdef BEMAN_HAS_IMPORT_STD
+import std;
+#else
 #include <concepts>
 #include <exception>
-#include <test/execution.hpp>
+#endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution;
 #else
@@ -11,6 +16,8 @@ import beman.execution;
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
 #include <beman/execution/detail/connect.hpp>
+#include <beman/execution/detail/continues_on.hpp>
+#include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>
 #include <beman/execution/detail/get_env.hpp>
@@ -18,6 +25,7 @@ import beman.execution;
 #include <beman/execution/detail/receiver_of.hpp>
 #include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/sender.hpp>
+#include <beman/execution/detail/starts_on.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -93,6 +101,7 @@ TEST(exec_run_loop_types) {
         ::std::same_as<test_std::completion_signatures<test_std::set_value_t(), test_std::set_stopped_t()>,
                        decltype(test_std::get_completion_signatures<decltype(sender),
                                                                     decltype(token_env{source.get_token()})>())>);
+    static_assert(test_std::dependent_sender<decltype(sender)>);
     // p7:
     static_assert(
         test_std::receiver_of<receiver, decltype(test_std::get_completion_signatures<decltype(sender), env>())>);
@@ -102,14 +111,13 @@ TEST(exec_run_loop_types) {
     });
     // p7.2:
     auto e{test_std::get_env(sender)};
+    static_assert(not std::invocable<test_std::get_completion_scheduler_t<test_std::set_error_t>, decltype(e)>);
     static_assert(requires {
-        { test_std::get_completion_scheduler<test_std::set_error_t>(e) } noexcept -> std::same_as<decltype(scheduler)>;
         {
             test_std::get_completion_scheduler<test_std::set_stopped_t>(e)
         } noexcept -> std::same_as<decltype(scheduler)>;
         { test_std::get_completion_scheduler<test_std::set_value_t>(e) } noexcept -> std::same_as<decltype(scheduler)>;
     });
-    ASSERT(scheduler == test_std::get_completion_scheduler<test_std::set_error_t>(e));
     ASSERT(scheduler == test_std::get_completion_scheduler<test_std::set_stopped_t>(e));
     ASSERT(scheduler == test_std::get_completion_scheduler<test_std::set_value_t>(e));
 
@@ -132,6 +140,9 @@ TEST(exec_run_loop_types) {
 
     ASSERT(unstopped_result == signal_type::value);
     ASSERT(stopped_result == signal_type::stopped);
+
+    static_assert(test_std::dependent_sender<decltype(test_std::just() | test_std::continues_on(rl.get_scheduler()))>);
+    static_assert(test_std::dependent_sender<decltype(test_std::starts_on(rl.get_scheduler(), test_std::just()))>);
 
     //-dk:TODO more thorough run_loop tests
 }
