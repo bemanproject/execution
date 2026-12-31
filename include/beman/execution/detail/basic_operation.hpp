@@ -18,7 +18,6 @@ import beman.execution.detail.connect_all_result;
 import beman.execution.detail.impls_for;
 import beman.execution.detail.indices_for;
 import beman.execution.detail.operation_state;
-import beman.execution.detail.sender_decompose;
 import beman.execution.detail.start;
 import beman.execution.detail.state_type;
 import beman.execution.detail.tag_of_t;
@@ -30,7 +29,6 @@ import beman.execution.detail.valid_specialization;
 #include <beman/execution/detail/impls_for.hpp>
 #include <beman/execution/detail/indices_for.hpp>
 #include <beman/execution/detail/operation_state.hpp>
-#include <beman/execution/detail/sender_decompose.hpp>
 #include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/state_type.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>

@@ -27,7 +27,6 @@ import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.connect;
 import beman.execution.detail.data_type;
 import beman.execution.detail.decayed_tuple;
-import beman.execution.detail.decayed_typeof;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.dependent_sender;
 import beman.execution.detail.emplace_from;
@@ -74,7 +73,6 @@ import beman.execution.detail.type_list;
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
-#include <beman/execution/detail/decayed_typeof.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/dependent_sender.hpp>
 #include <beman/execution/detail/emplace_from.hpp>

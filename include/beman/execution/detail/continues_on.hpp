@@ -21,7 +21,6 @@ import beman.execution.detail.basic_sender;
 import beman.execution.detail.child_type;
 import beman.execution.detail.completion_signature;
 import beman.execution.detail.completion_signatures;
-import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.connect;
 import beman.execution.detail.connect_result_t;
@@ -31,9 +30,7 @@ import beman.execution.detail.decayed_tuple;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.env;
 import beman.execution.detail.env_of_t;
-import beman.execution.detail.error_types_of_t;
 import beman.execution.detail.fwd_env;
-import beman.execution.detail.gather_signatures;
 import beman.execution.detail.get_completion_domain;
 import beman.execution.detail.get_completion_scheduler;
 import beman.execution.detail.get_completion_signatures;
@@ -69,7 +66,6 @@ import beman.execution.detail.start;
 #include <beman/execution/detail/child_type.hpp>
 #include <beman/execution/detail/completion_signature.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
-#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/connect_result_t.hpp>
@@ -79,9 +75,7 @@ import beman.execution.detail.start;
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/env.hpp>
 #include <beman/execution/detail/env_of_t.hpp>
-#include <beman/execution/detail/error_types_of_t.hpp>
 #include <beman/execution/detail/fwd_env.hpp>
-#include <beman/execution/detail/gather_signatures.hpp>
 #include <beman/execution/detail/get_completion_domain.hpp>
 #include <beman/execution/detail/get_completion_scheduler.hpp>
 #include <beman/execution/detail/get_completion_signatures.hpp>

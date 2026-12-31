@@ -33,6 +33,7 @@ import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.operation_state;
 import beman.execution.detail.psched_bulk_sender;
 import beman.execution.detail.parallel_scheduler_replacement;
+import beman.execution.detail.query_parallel_scheduler_backend;
 import beman.execution.detail.rcvr_proxy_base;
 import beman.execution.detail.receiver;
 import beman.execution.detail.scheduler_tag;
@@ -41,7 +42,6 @@ import beman.execution.detail.tag_of_t;
 import beman.execution.detail.set_error;
 import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
-import beman.execution.detail.stop_propagator;
 import beman.execution.detail.stop_token_of_t;
 #else
 #include <beman/execution/detail/bulk.hpp>
@@ -58,6 +58,7 @@ import beman.execution.detail.stop_token_of_t;
 #include <beman/execution/detail/operation_state.hpp>
 #include <beman/execution/detail/psched_bulk_sender.hpp>
 #include <beman/execution/detail/parallel_scheduler_replacement.hpp>
+#include <beman/execution/detail/query_parallel_scheduler_backend.hpp>
 #include <beman/execution/detail/rcvr_proxy_base.hpp>
 #include <beman/execution/detail/receiver.hpp>
 #include <beman/execution/detail/scheduler_tag.hpp>
@@ -65,11 +66,9 @@ import beman.execution.detail.stop_token_of_t;
 #include <beman/execution/detail/set_error.hpp>
 #include <beman/execution/detail/set_stopped.hpp>
 #include <beman/execution/detail/set_value.hpp>
-#include <beman/execution/detail/stop_propagator.hpp>
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
 #endif
-#include <beman/execution/detail/default_parallel_scheduler_backend.hpp> // note: unconditional!
 
 // ----------------------------------------------------------------------------
 

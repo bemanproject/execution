@@ -14,8 +14,6 @@ import std;
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.basic_sender;
 import beman.execution.detail.child_type;
-import beman.execution.detail.completion_signatures;
-import beman.execution.detail.completion_signatures_for;
 import beman.execution.detail.data_type;
 import beman.execution.detail.default_impls;
 import beman.execution.detail.forward_like;
@@ -34,8 +32,6 @@ import beman.execution.detail.sender_adaptor_closure;
 #else
 #include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/child_type.hpp>
-#include <beman/execution/detail/completion_signatures.hpp>
-#include <beman/execution/detail/completion_signatures_for.hpp>
 #include <beman/execution/detail/data_type.hpp>
 #include <beman/execution/detail/default_impls.hpp>
 #include <beman/execution/detail/forward_like.hpp>

@@ -19,7 +19,6 @@ import beman.execution.detail.as_except_ptr;
 import beman.execution.detail.compl_domain;
 import beman.execution.detail.connect;
 import beman.execution.detail.decayed_tuple;
-import beman.execution.detail.default_domain;
 import beman.execution.detail.get_delegation_scheduler;
 import beman.execution.detail.get_scheduler;
 import beman.execution.detail.get_start_scheduler;
@@ -35,7 +34,6 @@ import beman.execution.detail.value_types_of_t;
 #include <beman/execution/detail/compl_domain.hpp>
 #include <beman/execution/detail/connect.hpp>
 #include <beman/execution/detail/decayed_tuple.hpp>
-#include <beman/execution/detail/default_domain.hpp>
 #include <beman/execution/detail/get_delegation_scheduler.hpp>
 #include <beman/execution/detail/get_scheduler.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>

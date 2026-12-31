@@ -38,7 +38,6 @@ import beman.execution.detail.get_scheduler;
 import beman.execution.detail.get_scheduler_allocator;
 import beman.execution.detail.get_start_scheduler;
 import beman.execution.detail.get_stop_token;
-import beman.execution.detail.infallible_scheduler;
 import beman.execution.detail.inline_scheduler;
 import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.meta.bind;
@@ -60,8 +59,6 @@ import beman.execution.detail.set_value;
 import beman.execution.detail.simple_allocator;
 import beman.execution.detail.start;
 import beman.execution.detail.stoppable_source;
-import beman.execution.detail.stoppable_token;
-import beman.execution.detail.stop_callback_for_t;
 import beman.execution.detail.stop_propagator;
 import beman.execution.detail.stop_token_of_t;
 import beman.execution.detail.sub_visit;
@@ -87,7 +84,6 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/get_scheduler_allocator.hpp>
 #include <beman/execution/detail/get_start_scheduler.hpp>
 #include <beman/execution/detail/get_stop_token.hpp>
-#include <beman/execution/detail/infallible_scheduler.hpp>
 #include <beman/execution/detail/inline_scheduler.hpp>
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/meta_bind.hpp>
@@ -109,8 +105,6 @@ import beman.execution.detail.value_signature;
 #include <beman/execution/detail/simple_allocator.hpp>
 #include <beman/execution/detail/start.hpp>
 #include <beman/execution/detail/stoppable_source.hpp>
-#include <beman/execution/detail/stoppable_token.hpp>
-#include <beman/execution/detail/stop_callback_for_t.hpp>
 #include <beman/execution/detail/stop_propagator.hpp>
 #include <beman/execution/detail/stop_token_of_t.hpp>
 #include <beman/execution/detail/sub_visit.hpp>

@@ -13,12 +13,10 @@ import std;
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.get_forward_progress_guarantee;
 import beman.execution.detail.not_a_sender;
-import beman.execution.detail.scheduler;
 import beman.execution.detail.scheduler_tag;
 #else
 #include <beman/execution/detail/get_forward_progress_guarantee.hpp>
 #include <beman/execution/detail/not_a_sender.hpp>
-#include <beman/execution/detail/scheduler.hpp>
 #include <beman/execution/detail/scheduler_tag.hpp>
 #endif
 

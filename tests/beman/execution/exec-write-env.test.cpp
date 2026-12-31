@@ -15,6 +15,7 @@ import beman.execution;
 import beman.execution.detail;
 #else
 #include <beman/execution.hpp>
+#include <beman/execution/detail/completion_signatures_for.hpp>
 #endif
 
 // ----------------------------------------------------------------------------

@@ -17,13 +17,11 @@ import beman.execution.detail.inplace_stop_source;
 import beman.execution.detail.stoppable_source;
 import beman.execution.detail.stoppable_token;
 import beman.execution.detail.stop_callback_for_t;
-import beman.execution.detail.unstoppable_token;
 #else
 #include <beman/execution/detail/inplace_stop_source.hpp>
 #include <beman/execution/detail/stoppable_source.hpp>
 #include <beman/execution/detail/stoppable_token.hpp>
 #include <beman/execution/detail/stop_callback_for_t.hpp>
-#include <beman/execution/detail/unstoppable_token.hpp>
 #endif
 
 // ----------------------------------------------------------------------------

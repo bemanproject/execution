@@ -14,12 +14,10 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.impls_for;
-import beman.execution.detail.sender_decompose;
 import beman.execution.detail.state_type;
 import beman.execution.detail.tag_of_t;
 #else
 #include <beman/execution/detail/impls_for.hpp>
-#include <beman/execution/detail/sender_decompose.hpp>
 #include <beman/execution/detail/state_type.hpp>
 #include <beman/execution/detail/tag_of_t.hpp>
 #endif

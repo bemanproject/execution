@@ -18,7 +18,6 @@ import std;
 #include <variant>
 #endif
 #ifdef BEMAN_HAS_MODULES
-import beman.execution.detail.basic_sender;
 import beman.execution.detail.completion_signatures_of_t;
 import beman.execution.detail.completion_signature;
 import beman.execution.detail.completion_signatures;
@@ -49,7 +48,6 @@ import beman.execution.detail.set_stopped;
 import beman.execution.detail.set_value;
 import beman.execution.detail.start;
 #else
-#include <beman/execution/detail/basic_sender.hpp>
 #include <beman/execution/detail/completion_signatures_of_t.hpp>
 #include <beman/execution/detail/completion_signature.hpp>
 #include <beman/execution/detail/completion_signatures.hpp>
