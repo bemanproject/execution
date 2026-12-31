@@ -13,8 +13,10 @@ import std;
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.indeterminate_domain;
+import beman.execution.detail.meta.unique;
 #else
 #include <beman/execution/detail/indeterminate_domain.hpp>
+#include <beman/execution/detail/meta_unique.hpp>
 #endif
 
 // ----------------------------------------------------------------------------
@@ -23,7 +25,7 @@ namespace beman::execution::detail {
 
 template <typename... Domains>
 struct common_domain_impl {
-    using type = ::beman::execution::indeterminate_domain<Domains...>;
+    using type = ::beman::execution::detail::meta::unique<::beman::execution::indeterminate_domain<Domains...>>;
 };
 
 template <typename... Domains>

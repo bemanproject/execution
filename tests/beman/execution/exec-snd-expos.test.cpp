@@ -1372,6 +1372,46 @@ auto test_decay_copyable_result_datums() -> void {
                                        test_std::set_value_t(std::unique_ptr<int>&),
                                        test_std::set_value_t()>);
 }
+
+template <int>
+struct dom {};
+
+auto test_common_domain() -> void {
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{})), dom<1>>);
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{}, dom<1>{})), dom<1>>);
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{}, dom<2>{})),
+                               test_std::indeterminate_domain<dom<1>, dom<2>>>);
+    static_assert(std::same_as<decltype(test_detail::common_domain(dom<1>{}, dom<1>{}, dom<2>{})),
+                               test_std::indeterminate_domain<dom<1>, dom<2>>>);
+}
+
+auto test_emplace_from() -> void {
+    static_assert(std::same_as<int, typename decltype(test_detail::emplace_from{[]() { return 0; }})::type>);
+
+    static_assert(!noexcept(test_detail::emplace_from{[]() { return 0; }}()));
+    static_assert(noexcept(test_detail::emplace_from{[]() noexcept { return 0; }}()));
+    static_assert(!noexcept(int(test_detail::emplace_from{[]() { return 0; }})));
+    static_assert(noexcept(int(test_detail::emplace_from{[]() noexcept { return 0; }})));
+
+    ASSERT(42 == test_detail::emplace_from{[]() { return 42; }}());
+    ASSERT(42 == test_detail::emplace_from{[]() noexcept { return 42; }}());
+    ASSERT(42 == test_detail::emplace_from{[]() { return 42; }});
+    ASSERT(42 == test_detail::emplace_from{[]() noexcept { return 42; }});
+}
+
+auto test_on_stop_request() -> void {
+    test_std::inplace_stop_source   source;
+    bool                            flag{};
+    test_std::inplace_stop_callback callback{source.get_token(), [&flag]() { flag = true; }};
+
+    test_detail::on_stop_request on_stop{source};
+    static_assert(noexcept(on_stop()));
+    ASSERT(!flag);
+    ASSERT(!source.stop_requested());
+    on_stop();
+    ASSERT(flag);
+    ASSERT(source.stop_requested());
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1408,4 +1448,7 @@ TEST(exec_snd_expos) {
     test_not_a_scheduler();
     test_call_with_default();
     test_decay_copyable_result_datums();
+    test_common_domain();
+    test_emplace_from();
+    test_on_stop_request();
 }
