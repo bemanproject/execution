@@ -12,7 +12,6 @@ import beman.execution.detail.apply_sender;
 import beman.execution.detail.as_awaitable;
 export import beman.execution.detail.associate; // [exec.associate]
 import beman.execution.detail.bulk;
-import beman.execution.detail.check_type_alias_exist;
 export import beman.execution.detail.completion_signatures;      // [exec.util.cmplsig]
 export import beman.execution.detail.completion_signatures_of_t; // [exec.getcomplsigs], completion signatures
 import beman.execution.detail.connect;
@@ -78,7 +77,6 @@ import beman.execution.detail.starts_on;
 export import beman.execution.detail.stop_callback_for_t;
 export import beman.execution.detail.stop_source; // [stopsource], class stop_source
 import beman.execution.detail.stop_token_of_t;
-import beman.execution.detail.stoppable_source;
 import beman.execution.detail.stopped_as_error;
 import beman.execution.detail.stopped_as_optional;
 import beman.execution.detail.sync_wait;
@@ -86,7 +84,6 @@ import beman.execution.detail.sync_wait_with_variant;
 export import beman.execution.detail.tag_of_t; // [exec.getcomplsigs], completion signatures
 import beman.execution.detail.then;
 import beman.execution.detail.transform_sender;
-import beman.execution.detail.valid_completion_for;
 export import beman.execution.detail.value_types_of_t; // [exec.getcomplsigs], completion signatures
 import beman.execution.detail.when_all;
 import beman.execution.detail.when_all_with_variant;
@@ -94,6 +91,7 @@ export import beman.execution.detail.with_awaitable_senders; // [exec.with.await
 export import beman.execution.detail.within;
 import beman.execution.detail.write_env;
 import beman.execution.detail.inline_scheduler;
+import beman.execution.detail.query_parallel_scheduler_backend;
 
 // [stoptoken.concepts], stop token concepts
 export import beman.execution.detail.stoppable_token;
@@ -260,6 +258,7 @@ namespace parallel_scheduler_replacement {
 export using ::beman::execution::parallel_scheduler_replacement::receiver_proxy;
 export using ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy;
 export using ::beman::execution::parallel_scheduler_replacement::parallel_scheduler_backend;
+export using ::beman::execution::parallel_scheduler_replacement::query_parallel_scheduler_backend;
 } // namespace parallel_scheduler_replacement
 
 // [exec.consumers], consumers
@@ -285,7 +284,9 @@ export using ::beman::execution::simple_counting_scope;
 export using ::beman::execution::counting_scope;
 
 // [exec.spawn]
+export using ::beman::execution::spawn_t;
 export using ::beman::execution::spawn;
+export using ::beman::execution::spawn_future_t;
 export using ::beman::execution::spawn_future;
 
 // [exec.inline.scheduler]

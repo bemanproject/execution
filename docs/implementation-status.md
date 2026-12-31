@@ -32,7 +32,7 @@ Each section containing subelements reflects the state of the "worst" element.
 - ✅✅✅ [<code><i>queryable</i>&lt;Q&gt;</code>](https://wg21.link/exec.queryable.concept#1): [<code>queryable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp)
 
 ## ❎❎❎ [exec.async.ops](https://wg21.link/exec.async.ops) Asynchronous operations
-## ✅✅🔴 [execution.syn](https://wg21.link/execution.syn) Header <code><execution></code> synopsis
+## ✅✅🔴 [execution.syn](https://wg21.link/execution.syn) Header <code>&lt;execution&gt;</code> synopsis
 
 - ✅✅🔴 [<code>is_execution_policy&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
 - ✅✅🔴 [<code>is_execution_policy_v&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
