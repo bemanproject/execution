@@ -1486,6 +1486,41 @@ auto test_allocator_aware_forward() -> void {
         assert(moved.template get<2>().moved);
     }
 }
+
+template <typename Tag, bool Expect>
+auto test_basic_sender_conenct_with() -> void {
+    using sender = test_detail::basic_sender<Tag, int>;
+    struct receiver {
+        using receiver_concept = test_std::receiver_tag;
+    };
+    static_assert(test_std::sender<sender>);
+    static_assert(test_std::receiver<receiver>);
+
+    static_assert(Expect == requires {
+        { Tag::impls_for::connect };
+    });
+
+    [[maybe_unused]] auto state{test_std::connect(sender{}, receiver{})};
+    static_assert(Expect == std::same_as<decltype(state), typename Tag::state>);
+}
+
+struct basic_sender_connect_default_tag {
+    struct state {};
+};
+struct basic_sender_connect_custom_tag {
+    struct state {
+        using operation_state_concept = test_std::operation_state_tag;
+        auto start() noexcept -> void {}
+    };
+    struct impls_for {
+        static constexpr auto connect{[](auto&&, auto&&) -> state { return {}; }};
+    };
+};
+
+auto test_basic_sender_connect() -> void {
+    test_basic_sender_conenct_with<basic_sender_connect_default_tag, false>();
+    test_basic_sender_conenct_with<basic_sender_connect_custom_tag, true>();
+}
 } // namespace
 
 TEST(exec_snd_expos) {
@@ -1526,4 +1561,5 @@ TEST(exec_snd_expos) {
     test_emplace_from();
     test_on_stop_request();
     test_allocator_aware_forward();
+    test_basic_sender_connect();
 }
