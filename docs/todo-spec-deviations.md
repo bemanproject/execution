@@ -96,6 +96,12 @@ be worth raising as a spec issue rather than "fixing" the implementation.
 (`allocator_aware_forward` itself matches the three Returns cases of p55; it's the
 helper the spec calls `allocator-aware-forward`.)
 
+## `default-impls::connect` creates a cyclic dependency
+
+A direct implementation of `default-impls:connect` would close a cyclic dependency.
+To avoid that, the relevant dispatch between the `Tag::connect` and the default
+implementation is made by `basic_sender` (currently, 2027-01-01, using `basic_sender_connect_impl`).
+
 ## `not_a_sender` doesn't properly check for not being a dependent sender
 
 Doing that check properly requires C++26 but the library currently also compiles

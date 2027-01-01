@@ -371,7 +371,7 @@ auto test_initial_connect_noexcept() -> void {
     // Act & assert
     static_assert(noexcept(test_std::connect(std::move(simple), setup_error_receiver{exits, error})));
     static_assert(!noexcept(test_std::connect(std::move(scope_failure), setup_error_receiver{exits, error})));
-    static_assert(!noexcept(std::move(move_failure).connect(setup_error_receiver{exits, error})));
+    static_assert(!noexcept(test_std::connect(std::move(move_failure), setup_error_receiver{exits, error})));
     static_assert(noexcept(test_std::connect(std::move(later_failure), setup_error_receiver{exits, error})));
 }
 
@@ -391,7 +391,7 @@ auto test_initial_connect_failure() -> void {
     auto check = [&](auto& sender, setup_failure expected) {
         try {
             // Bypass transform_sender so the work sender first moves when within constructs its state.
-            (void)std::move(sender).connect(setup_error_receiver{exits, error});
+            (void)test_std::connect(std::move(sender), setup_error_receiver{exits, error});
             ASSERT(!"Expected connect to throw");
         } catch (setup_failure failure) {
             ASSERT(failure == expected);

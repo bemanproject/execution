@@ -37,7 +37,7 @@ record the new version using `bin/check-spec-status.py --set-baseline`.
 - ✅✅✅ [<code><i>queryable</i>&lt;Q&gt;</code>](https://wg21.link/exec.queryable.concept#1): [<code>queryable.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp)
 
 ## ❎❎❎ [exec.async.ops](https://wg21.link/exec.async.ops) Asynchronous operations
-## 🔴✅🔴 [execution.syn](https://wg21.link/execution.syn) Header <code>&lt;execution&gt;</code> synopsis
+## ✅✅🔴 [execution.syn](https://wg21.link/execution.syn) Header <code>&lt;execution&gt;</code> synopsis
 
 - ✅✅🔴 [<code>is_execution_policy&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
 - ✅✅🔴 [<code>is_execution_policy_v&lt;T&gt;</code>](https://wg21.link/execution.syn): [<code>execution_policy.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp)
@@ -71,7 +71,7 @@ record the new version using `bin/check-spec-status.py --set-baseline`.
 - ✅✅🔴 [<code>completion_signatures_of_t&lt;Sndr, Env...&gt;</code>](https://wg21.link/execution.syn): [<code>completion_signatures_of_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures_of_t.hpp)
 - ✅✅🔴 [<code>connect_result_t&lt;Sndr, Rcvr&gt;</code>](https://wg21.link/execution.syn): [<code>connect_result_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_result_t.hpp)
 - ✅✅🔴 [<code>schedule_result_t&lt;Sch&gt;</code>](https://wg21.link/execution.syn): [<code>schedule_result_t.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule_result_t.hpp)
-- 🔴✅🔴 [<code>with_error&lt;E&gt;</code>](https://wg21.link/execution.syn): [<code>with_error.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_error.hpp) 🚨 the deduction guide differs from the specification
+- ✅✅🔴 [<code>with_error&lt;E&gt;</code>](https://wg21.link/execution.syn): [<code>with_error.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_error.hpp)
 
 ## ✅✅🔴 [exec.queries](https://wg21.link/exec.queries) Queries
 ### ✅✅✅ [exec.queries.expos](https://wg21.link/exec.queries.expos) Query utilities
@@ -119,7 +119,7 @@ record the new version using `bin/check-spec-status.py --set-baseline`.
 ### ✅✅✅ [exec.opstate.start](https://wg21.link/exec.opstate.start) <code>execution::start</code>: [<code>start.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/start.hpp)
 ## 🔴✅🔴 [exec.snd](https://wg21.link/exec.snd) Senders
 ### ❎❎❎ [exec.snd.general](https://wg21.link/exec.snd.general) General
-### 🔴✅🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
+### ✅✅🔴 [exec.snd.expos](https://wg21.link/exec.snd.expos) Exposition-only entities
 
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV</i>(env)</code>: [<code>fwd_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
 - ✅✅✅ [exec.snd.expos p4](https://wg21.link/exec.snd.expos#4) <code><i>FWD-ENV-T</i>(Env)</code>: [<code>fwd_env.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp)
@@ -147,8 +147,8 @@ record the new version using `bin/check-spec-status.py --set-baseline`.
 - ✅✅🔴 [exec.snd.expos p29](https://wg21.link/exec.snd.expos#29) <code><i>basic-receiver</i>&lt;Sndr, Rcvr, Index&gt;</code>: [<code>basic_receiver.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_receiver.hpp)
 - ✅✅🔴 [exec.snd.expos p30](https://wg21.link/exec.snd.expos#30) <code><i>connect-all</i>{&op, sndr, indices}</code>: [<code>connect_all.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_all.hpp)
 - ✅✅🔴 [exec.snd.expos p33](https://wg21.link/exec.snd.expos#33) <code><i>basic-operation</i>&lt;Sndr, Rcvr&gt;</code>: [<code>basic_operation.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_operation.hpp)
-- 🔴✅🔴 [exec.snd.expos p35](https://wg21.link/exec.snd.expos#35) <code><i>default-impls</i></code>: [<code>default_impls.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp) 🚨 verify <code><i>check-types</i></code> and <code><i>impls-for</i></code> members; <code><i>connect</i></code> ([p40](https://wg21.link/exec.snd.expos#40), P4354R0) is missing
-- 🔴✅🔴 [exec.snd.expos p44](https://wg21.link/exec.snd.expos#44) <code><i>basic-sender</i>&lt;Tag, Data, Child...&gt;</code>: [<code>basic_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp) 🚨 <code>connect</code> doesn't use <code><i>impls-for</i>&lt;Tag&gt;::<i>connect</i></code> (P4354R0)
+- ✅✅🔴 [exec.snd.expos p35](https://wg21.link/exec.snd.expos#35) <code><i>default-impls</i></code>: [<code>default_impls.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp)
+- ✅✅🔴 [exec.snd.expos p44](https://wg21.link/exec.snd.expos#44) <code><i>basic-sender</i>&lt;Tag, Data, Child...&gt;</code>: [<code>basic_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp)
 - ✅✅✅ [exec.snd.expos p50](https://wg21.link/exec.snd.expos#50) <code><i>overload-set</i>&lt;Funs...&gt;</code>: [<code>overload_set.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/overload_set.hpp)
 - ✅✅✅ [exec.snd.expos p51](https://wg21.link/exec.snd.expos#51) <code><i>not-a-sender</i></code>: [<code>not_a_sender.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_sender.hpp)
 - ✅✅✅ [exec.snd.expos p52](https://wg21.link/exec.snd.expos#52) <code><i>not-a-scheduler</i></code>: [<code>not_a_scheduler.hpp</code>](https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_scheduler.hpp)
