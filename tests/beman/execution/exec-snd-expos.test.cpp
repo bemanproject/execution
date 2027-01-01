@@ -1493,6 +1493,7 @@ auto test_basic_sender_conenct_with() -> void {
     struct receiver {
         using receiver_concept = test_std::receiver_tag;
     };
+    static_assert(std::same_as<typename receiver::receiver_concept, test_std::receiver_tag>);
     static_assert(test_std::sender<sender>);
     static_assert(test_std::receiver<receiver>);
 
