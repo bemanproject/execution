@@ -32,7 +32,7 @@ template <typename... Domains>
 struct indeterminate_domain {
     indeterminate_domain() = default;
 
-    constexpr indeterminate_domain(const auto&) noexcept {}
+    explicit constexpr indeterminate_domain(const auto&) noexcept {}
 
     template <typename Tag, ::beman::execution::sender Sndr, ::beman::execution::detail::queryable Env>
     static constexpr auto transform_sender(Tag tag, Sndr&& sndr, const Env& env) noexcept(

@@ -35,6 +35,12 @@ namespace ex = test_std;
 /// The only receiver environment in which `conditional_exit` guarantees a non-throwing connection.
 struct exit_env {};
 
+template <typename T>
+struct exception : std::exception {
+    T val;
+    explicit exception(T v) : val(v) {}
+    constexpr bool operator==(T other) const noexcept { return val == other; }
+};
 /// An exit sender with environment-independent completion signatures whose `connect` is non-throwing only in
 /// `exit_env`.
 struct conditional_exit {
@@ -197,14 +203,14 @@ struct throwing_scope_sender {
         : fail_(other.fail_) {
         if constexpr (Failure == transfer_failure::copy) {
             if (fail_)
-                throw Failure;
+                BEMAN_EXECUTION_THROW(exception{Failure});
         }
     }
     throwing_scope_sender(throwing_scope_sender&& other) noexcept(Failure != transfer_failure::move)
         : fail_(other.fail_) {
         if constexpr (Failure == transfer_failure::move) {
             if (fail_)
-                throw Failure;
+                BEMAN_EXECUTION_THROW(exception{Failure});
         }
     }
 
@@ -229,7 +235,7 @@ struct throwing_entry {
     }
     template <typename Receiver>
     auto connect(Receiver receiver) && -> decltype(ex::connect(ex::just(ex::just()), std::move(receiver))) {
-        throw Error;
+        BEMAN_EXECUTION_THROW(exception{Error});
     }
 };
 
@@ -237,7 +243,7 @@ struct throwing_entry {
 struct throwing_error {
     throwing_error(const throwing_error&) = default;
     throwing_error()                      = default;
-    throwing_error(throwing_error&&) { throw 17; }
+    throwing_error(throwing_error&&) { BEMAN_EXECUTION_THROW(exception{17}); }
 };
 
 /// An enter scope sender that completes with `set_error(throwing_error{})`.

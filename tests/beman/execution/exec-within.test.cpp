@@ -225,7 +225,7 @@ auto test_scope_enter_completes_with_error() -> void {
     test_std::sender auto scope =
         test_std::just() | test_std::then([&enter_executed, exit_sender]() -> decltype(exit_sender) {
             enter_executed = true;
-            throw 13; // simulate error in enter scope
+            BEMAN_EXECUTION_THROW(test::scopes::exception<int>(13)); // simulate error in enter scope
             return exit_sender;
         });
     test_std::sender auto work =
@@ -235,7 +235,7 @@ auto test_scope_enter_completes_with_error() -> void {
     try {
         test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
         ASSERT(!"Expected exception to be thrown");
-    } catch (int e) {
+    } catch (test::scopes::exception<int> e) {
         ASSERT(e == 13);
     }
 
@@ -302,7 +302,7 @@ struct failing_work {
     failing_work(failing_work&& other) noexcept(Failure != setup_failure::move) : fail(other.fail) {
         if constexpr (Failure == setup_failure::move) {
             if (fail)
-                throw setup_failure::move;
+                BEMAN_EXECUTION_THROW(test::scopes::exception<setup_failure>(setup_failure::move));
         }
     }
 
@@ -315,7 +315,7 @@ struct failing_work {
     auto connect(Receiver receiver) && noexcept(Failure != setup_failure::connect) {
         if constexpr (Failure == setup_failure::connect) {
             if (fail)
-                throw setup_failure::connect;
+                BEMAN_EXECUTION_THROW(test::scopes::exception<setup_failure>(setup_failure::connect));
         }
         return test_std::connect(test_std::just(), std::move(receiver));
     }
@@ -335,7 +335,7 @@ auto test_within_construction_failure() -> void {
     try {
         (void)test_std::within(scope, work);
         ASSERT(!"Expected sender construction to throw");
-    } catch (setup_failure failure) {
+    } catch (test::scopes::exception<setup_failure> failure) {
         ASSERT(failure == setup_failure::move);
     }
 }
@@ -393,7 +393,7 @@ auto test_initial_connect_failure() -> void {
             // Bypass transform_sender so the work sender first moves when within constructs its state.
             (void)test_std::connect(std::move(sender), setup_error_receiver{exits, error});
             ASSERT(!"Expected connect to throw");
-        } catch (setup_failure failure) {
+        } catch (test::scopes::exception<setup_failure> failure) {
             ASSERT(failure == expected);
         }
     };
@@ -439,7 +439,7 @@ auto test_work_setup_failure() -> void {
     ASSERT(error);
     try {
         std::rethrow_exception(error);
-    } catch (setup_failure failure) {
+    } catch (test::scopes::exception<setup_failure> failure) {
         ASSERT(failure == Failure);
     }
 }
@@ -577,7 +577,7 @@ struct throwing_result {
     throwing_result(throwing_result&& other) : stored(true) {
         const auto step = other.stored ? storage_failure::move_into_exit_state : storage_failure::store_result;
         if (step == Failure)
-            throw step;
+            BEMAN_EXECUTION_THROW(test::scopes::exception<storage_failure>(step));
     }
 };
 
@@ -595,7 +595,7 @@ auto test_work_storage_failure() -> void {
     using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
     try {
         test_std::sync_wait(std::move(sender));
-    } catch (storage_failure failure) {
+    } catch (test::scopes::exception<storage_failure> failure) {
         caught_expected_failure = failure == Failure;
     }
 

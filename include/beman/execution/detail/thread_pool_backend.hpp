@@ -131,7 +131,7 @@ class thread_pool_backend_base
                           ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy& proxy,
                           ::std::size_t                                                                 i,
                           ::std::size_t                                                                 j) noexcept
-            : cookie(cookie), proxy(proxy), i(i), j(j) {}
+            : cookie(cookie), proxy(proxy), i(i), j(j) {} // NOLINT(bugprone-easily-swappable-parameters)
 
         auto exec(int ec) noexcept -> void override {
             if (ec) [[unlikely]] {

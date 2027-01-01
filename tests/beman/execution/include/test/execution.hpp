@@ -61,11 +61,11 @@ auto use_template() noexcept -> void {}
 
 struct throws {
     throws()                                                 = default;
-    throws(throws&&) noexcept(false)                         = default;
-    throws(const throws&) noexcept(false)                    = default;
+    throws(throws&&) noexcept(false)                         = default; // NOLINT(bugprone-unsafe-to-allow-exceptions)
+    throws(const throws&) noexcept(false)                    = default; // NOLINT(bugprone-unsafe-to-allow-exceptions)
     ~throws()                                                = default;
-    auto operator=(throws&&) noexcept(false) -> throws&      = default;
-    auto operator=(const throws&) noexcept(false) -> throws& = default;
+    auto operator=(throws&&) noexcept(false) -> throws&      = default; // NOLINT(bugprone-unsafe-to-allow-exceptions)
+    auto operator=(const throws&) noexcept(false) -> throws& = default; // NOLINT(bugprone-unsafe-to-allow-exceptions)
 };
 
 inline auto death([[maybe_unused]] auto                   fun,

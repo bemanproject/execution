@@ -124,7 +124,7 @@ auto test_overload(Sndr&& sndr, Tok&& tok, Ev ev) -> void {
 
 struct test_state : test_detail::spawn_t::state_base {
     bool& value;
-    test_state(bool& v) : value(v) {}
+    explicit test_state(bool& v) : value(v) {}
     auto complete() noexcept -> void override { value = true; }
 };
 
@@ -210,17 +210,21 @@ auto test_spawn() {
 } // namespace
 
 TEST(exec_spawn) {
-    static_assert(std::same_as<decltype(test_std::spawn), const test_std::spawn_t>);
-    test_overload<true>(sender<true>{}, token<true>{}, env{});
-    test_overload<false>(sender<false>{}, token<true>{}, env{});
-    test_overload<false>(sender<true>{}, token<false>{}, env{});
-    token<true> lvalue{};
-    test_overload<true>(sender<true>{}, lvalue, env{});
-    test_overload<true>(sender<true>{}, std::as_const(lvalue), env{});
+    try {
+        static_assert(std::same_as<decltype(test_std::spawn), const test_std::spawn_t>);
+        test_overload<true>(sender<true>{}, token<true>{}, env{});
+        test_overload<false>(sender<false>{}, token<true>{}, env{});
+        test_overload<false>(sender<true>{}, token<false>{}, env{});
+        token<true> lvalue{};
+        test_overload<true>(sender<true>{}, lvalue, env{});
+        test_overload<true>(sender<true>{}, std::as_const(lvalue), env{});
 
-    test_spawn_state_base();
-    test_spawn_receiver<true, test_std::spawn_t::receiver>();
-    test_spawn_state(std::allocator<void>{}, token<true>{}, sender<true>{});
+        test_spawn_state_base();
+        test_spawn_receiver<true, test_std::spawn_t::receiver>();
+        test_spawn_state(std::allocator<void>{}, token<true>{}, sender<true>{});
 
-    test_spawn();
+        test_spawn();
+    } catch (...) {
+        ASSERT(nullptr == "Unexpected exception caught");
+    }
 }

@@ -384,7 +384,7 @@ void test_throwing_scope_move() {
     try {
         static_cast<void>(ex::connect(std::move(nested), record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (transfer_failure error) {
+    } catch (test::scopes::exception<transfer_failure> error) {
         ASSERT(error == transfer_failure::move);
     }
 
@@ -405,7 +405,7 @@ void test_throwing_scope_copy() {
     try {
         static_cast<void>(ex::connect(nested, record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (transfer_failure error) {
+    } catch (test::scopes::exception<transfer_failure> error) {
         ASSERT(error == transfer_failure::copy);
     }
 
@@ -444,7 +444,7 @@ void test_initial_connect_failure() {
     try {
         static_cast<void>(ex::connect(std::move(nested), record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (int error) {
+    } catch (test::scopes::exception<int> error) {
         ASSERT(error == 17);
     }
 
@@ -463,7 +463,7 @@ void test_exception_rollback() {
     try {
         ex::sync_wait(std::move(sender));
         ASSERT_UNREACHABLE();
-    } catch (int error) {
+    } catch (test::scopes::exception<int> error) {
         ASSERT(error == 17);
     }
 
