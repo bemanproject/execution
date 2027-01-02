@@ -314,7 +314,7 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>write_env_t</b> = ::
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:a58e2f01aac828eb268bedcff757ef5fd" id="r_a58e2f01aac828eb268bedcff757ef5fd"><td class="memItemLeft" align="right" valign="top"><a id="a58e2f01aac828eb268bedcff757ef5fd" name="a58e2f01aac828eb268bedcff757ef5fd"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>forward_progress_guarantee</b> { <b>concurrent</b>
+<tr class="memitem:a425a8fbb1ba1146d5687fc47cbe0bf98" id="r_a425a8fbb1ba1146d5687fc47cbe0bf98"><td class="memItemLeft" align="right" valign="top"><a id="a425a8fbb1ba1146d5687fc47cbe0bf98" name="a425a8fbb1ba1146d5687fc47cbe0bf98"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>forward_progress_guarantee</b> : ::std::uint8_t { <b>concurrent</b>
 , <b>parallel</b>
 , <b>weakly_parallel</b>
  }</td></tr>
@@ -352,9 +352,9 @@ template&lt;typename CallbackFun&gt; </td></tr>
 <tr class="memitem:a4884bf3f3248a16ca83093605db2dfcb" id="r_a4884bf3f3248a16ca83093605db2dfcb"><td class="memTemplParams" colspan="2"><a id="a4884bf3f3248a16ca83093605db2dfcb" name="a4884bf3f3248a16ca83093605db2dfcb"></a>
 template&lt;::beman::execution::sender Sndr, typename Env&gt; </td></tr>
 <tr class="memitem:a4884bf3f3248a16ca83093605db2dfcb template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><b>transform_sender</b> (Sndr &amp;&amp;sndr, const Env &amp;<a class="el" href="structbeman_1_1execution_1_1env.html">env</a>) noexcept(::beman::execution::detail::is_nothrow_trans_sndr&lt; Sndr, Env &gt;::value) -&gt; ::beman::execution::sender auto</td></tr>
-<tr class="memitem:a06fcad593660972b449cb3941e0a45fe" id="r_a06fcad593660972b449cb3941e0a45fe"><td class="memTemplParams" colspan="2"><a id="a06fcad593660972b449cb3941e0a45fe" name="a06fcad593660972b449cb3941e0a45fe"></a>
+<tr class="memitem:a8f361f521a08c0132f44be66bbf2d795" id="r_a8f361f521a08c0132f44be66bbf2d795"><td class="memTemplParams" colspan="2"><a id="a8f361f521a08c0132f44be66bbf2d795" name="a8f361f521a08c0132f44be66bbf2d795"></a>
 template&lt;typename E&gt; </td></tr>
-<tr class="memitem:a06fcad593660972b449cb3941e0a45fe template"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><b>with_error</b> (E &amp;&amp;) -&gt; with_error&lt; E &gt;</td></tr>
+<tr class="memitem:a8f361f521a08c0132f44be66bbf2d795 template"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><b>with_error</b> (E) -&gt; with_error&lt; E &gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -488,7 +488,7 @@ constexpr ::beman::execution::when_all_with_variant_t&#160;</td><td class="memIt
 <tr class="memitem:a2defa838a747e82bc632f5b0fdb4d6cf" id="r_a2defa838a747e82bc632f5b0fdb4d6cf"><td class="memItemLeft" align="right" valign="top"><a id="a2defa838a747e82bc632f5b0fdb4d6cf" name="a2defa838a747e82bc632f5b0fdb4d6cf"></a>
 constexpr write_env_t&#160;</td><td class="memItemRight" valign="bottom"><b>write_env</b> {}</td></tr>
 <tr class="memitem:a96e6606229cea8cab1a5097791d50cc9" id="r_a96e6606229cea8cab1a5097791d50cc9"><td class="memItemLeft" align="right" valign="top"><a id="a96e6606229cea8cab1a5097791d50cc9" name="a96e6606229cea8cab1a5097791d50cc9"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>version</b> {000}</td></tr>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>version</b> {030}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Namespace for asynchronous operations and their vocabulary. </p>

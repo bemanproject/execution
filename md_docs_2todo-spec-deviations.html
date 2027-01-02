@@ -98,9 +98,9 @@ $(function(){initNavTree('md_docs_2todo-spec-deviations.html','',''); });
   <div class="headertitle"><div class="title">Spec Deviations </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md135"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md161"></a></p>
 <p>Findings from comparing the implementation against the actual normative wording of the spec (via the <a href="https://wg21.link/">https://wg21.link/</a> links), as opposed to the doc/test bookkeeping tracked in <a class="el" href="md_docs_2implementation-status.html">implementation-status.md</a>. Entries here are deviations that still need to be implemented and/or confirmed safe to implement.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md136"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md162"></a>
 <span class="tt">make-sender</span> is missing its fourth Mandates clause</h1>
 <p><a href="https://wg21.link/exec.snd.expos#24">exec.snd.expos p24</a> requires all four of:</p>
 <ol type="1">
@@ -116,7 +116,7 @@ $(function(){initNavTree('md_docs_2todo-spec-deviations.html','',''); });
 <div class="line">constexpr auto make_sender(Tag tag, Data&amp;&amp; data, Child&amp;&amp;... child) { ... }</div>
 </div><!-- fragment --><p>The 4th mandate isn't enforced here, and <span class="tt"><a class="el" href="basic__sender_8hpp_source.html">basic_sender.hpp</a></span> (which references <span class="tt">dependent_sender</span> for other purposes) doesn't appear to enforce it either. Net effect: a <span class="tt">make_sender</span> call that produces a formally invalid sender (neither dependent nor possessing well-formed completion signatures) isn't rejected at the construction site as the spec requires; the failure would instead surface later (e.g. inside <span class="tt">get_completion_signatures</span>) with a less direct diagnostic, or not at all.</p>
 <p><b>Before implementing</b>, confirm adding <span class="tt">sender_in&lt;Sndr&gt; || dependent_sender&lt;Sndr&gt;</span> to the constraint doesn't introduce a recursive-instantiation problem: checking <span class="tt">sender_in&lt;Sndr&gt;</span> computes completion signatures at the point of sender construction, and <span class="tt">make_sender</span> is used internally by most adaptors (<span class="tt"><a class="el" href="then_8hpp_source.html">then.hpp</a></span>, <span class="tt"><a class="el" href="let_8hpp_source.html">let.hpp</a></span>, <span class="tt"><a class="el" href="when__all_8hpp_source.html">when_all.hpp</a></span>, <span class="tt"><a class="el" href="bulk_8hpp_source.html">bulk.hpp</a></span>, <span class="tt"><a class="el" href="on_8hpp_source.html">on.hpp</a></span>, ...) to build intermediate sender types before those types are otherwise known-valid — this is the same shape of problem that <span class="tt">almost_scheduler</span> (see <span class="tt"><a class="el" href="scheduler_8hpp_source.html">scheduler.hpp</a></span>) was introduced to break for <span class="tt">scheduler</span>/<span class="tt">get_forward_progress_guarantee</span>. Check whether the ~15 call sites under <span class="tt">include/beman/execution/detail/</span> still compile with the added constraint before landing it.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md137"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md163"></a>
 <span class="tt">sched_env</span>'s <span class="tt">get_domain</span> query has an extra fallback not in the spec</h1>
 <p><a href="https://wg21.link/exec.snd.expos#10">exec.snd.expos p10</a> defines <span class="tt">SCHED-ENV(sch)</span> as an object <span class="tt">o</span> such that <span class="tt">o.query(get_start_scheduler)</span> is <span class="tt">sch</span>, and <span class="tt">o.query(get_domain)</span> is <em>expression-equivalent to</em> <span class="tt">sch.query(get_domain)</span> — i.e. if <span class="tt">sch</span> has no <span class="tt">get_domain</span> query, <span class="tt">o.query(get_domain)</span> should be equally ill-formed.</p>
 <p><a href="../include/beman/execution/detail/sched_env.hpp"><span class="tt">sched_env.hpp</span></a> instead falls back to <span class="tt">default_domain{}</span>:</p>
@@ -128,31 +128,34 @@ $(function(){initNavTree('md_docs_2todo-spec-deviations.html','',''); });
 <div class="line">}</div>
 </div><!-- fragment --><p>This is the <span class="tt">get_domain</span> <em>CPO's</em> own fallback behavior leaking into an exposition helper that per spec shouldn't have one. Used by <span class="tt"><a class="el" href="let_8hpp_source.html">let.hpp</a></span>, <span class="tt"><a class="el" href="on_8hpp_source.html">on.hpp</a></span>, and <span class="tt"><a class="el" href="starts__on_8hpp_source.html">starts_on.hpp</a></span>, so it's load-bearing, not theoretical.</p>
 <p><b>Attempted fix (reverted):</b> making the <span class="tt">get_domain</span> query ill-formed when <span class="tt">sched.query(get_domain)</span> isn't well-formed (i.e. dropping the <span class="tt">else</span> branch) causes cascading build failures elsewhere in the codebase — something downstream currently relies on <span class="tt">sched_env</span>'s <span class="tt">get_domain</span> query always succeeding. Needs investigation into what depends on the current (spec-deviating) fallback behavior before it can be tightened; not a quick fix.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md138"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md164"></a>
 <span class="tt">default-impls::get-state</span> isn't unconditionally <span class="tt">noexcept</span></h1>
 <p><a href="https://wg21.link/exec.snd.expos#37">exec.snd.expos p37</a> declares the <span class="tt">get-state</span> lambda of <span class="tt">default-impls</span> as <span class="tt">noexcept</span>. Its body calls <span class="tt">allocator-aware-forward</span> (<a href="https://wg21.link/exec.snd.expos#54">exec.snd.expos p54</a>), which, when the receiver's environment provides an allocator, creates a new object via <span class="tt">make_obj_using_allocator</span>. That construction can throw, and because the lambda is <span class="tt">noexcept</span> the spec's behavior is <span class="tt">std::terminate()</span>.</p>
 <p><a href="../include/beman/execution/detail/default_impls.hpp"><span class="tt">default_impls.hpp</span></a>'s <span class="tt">get_state_impl::operator()</span> is only conditionally <span class="tt">noexcept</span> (it propagates the <span class="tt">noexcept</span>-ness of <span class="tt">allocator_aware_forward</span>), so an exception thrown while constructing the state with the allocator escapes from <span class="tt">connect</span> instead of terminating.</p>
 <p>The implementation's behavior is arguably more useful than the spec's; this may be worth raising as a spec issue rather than "fixing" the implementation. (<span class="tt">allocator_aware_forward</span> itself matches the three Returns cases of p55; it's the helper the spec calls <span class="tt">allocator-aware-forward</span>.)</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md139"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md165"></a>
+<span class="tt">default-impls::connect</span> creates a cyclic dependency</h1>
+<p>A direct implementation of <span class="tt">default-impls:connect</span> would close a cyclic dependency. To avoid that, the relevant dispatch between the <span class="tt">Tag::connect</span> and the default implementation is made by <span class="tt">basic_sender</span> (currently, 2027-01-01, using <span class="tt">basic_sender_connect_impl</span>).</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md166"></a>
 <span class="tt">not_a_sender</span> doesn't properly check for not being a dependent sender</h1>
 <p>Doing that check properly requires C++26 but the library currently also compiles for earlier revisions.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md140"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md167"></a>
 <span class="tt">not_a_scheduler</span> is a <span class="tt">scheduler</span></h1>
 <p>The specification seems to hint at <code><em>not-a-scheduler</em></code> match the <code>scheduler</code> concept but still not being a scheduler because its sender isn't a usable scheduler. However, it doesn't actually list the relevant members: it is lacking an equality operator and a <span class="tt">get_forward_progress_guarantee</span> query. This implementations version has both of these and, thus, <span class="tt">scheduler&lt;not_a_scheduler&gt;</span> is <span class="tt">true</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md141"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md168"></a>
 <span class="tt">stopped_as_optional::check_types</span> isn't quite right</h1>
 <p>The implementation uses <span class="tt">single_sender_value_type</span> with a mandatory env while the spec uses <span class="tt">FWD-ENV-T(Env)...</span> which can be empty. Separately, the spec's <span class="tt">transform_sender</span> only returns <span class="tt">not-a-sender()</span> when the child isn't <span class="tt">sender_in</span>. If the child's value type is <span class="tt">void</span>, it forms <span class="tt">optional&lt;void&gt;</span>, which is ill-formed. The library reports this with a <span class="tt">static_assert</span> instead. LWG candidate: return <span class="tt">not-a-sender()</span> when <span class="tt">single-sender-value-type</span> is <span class="tt">void</span> or ill-formed.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md142"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md169"></a>
 <span class="tt">dependent_sender</span> logic in the spec seems wrong</h1>
 <ul>
 <li><span class="tt">basic-sender</span> always passes a single <span class="tt">E</span> to <span class="tt">check-types</span> instead of forwarding the pack</li>
 <li>likewise <span class="tt">read_env</span>'s single-Env <span class="tt">check-types</span> should use a pack.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md143"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md170"></a>
 <span class="tt">stopped_as_optional</span> and <span class="tt">stopped_as_error</span> are dependent with a non-dependent child</h1>
 <p>[exec.adapt.general] p3.5 says an adaptor whose children are all non-dependent is itself non-dependent. In the library, <span class="tt">dependent_sender&lt;decltype(stopped_as_error(just(1), 0))&gt;</span> and <span class="tt">dependent_sender&lt;decltype(stopped_as_optional(just(1)))&gt;</span> are both <span class="tt">true</span>: <span class="tt">get_completion_signatures&lt;Sndr&gt;()</span> without an environment throws <span class="tt">dependent_sender_error</span>, because both algorithms only provide their completion signatures via <span class="tt">transform_sender</span>, which needs an environment.</p>
 <p>The spec has the same shape (both are <span class="tt">make-sender(...)</span> plus a <span class="tt">transform_sender</span> that is only applied when an environment is given). Without an environment the spec's <span class="tt">basic-sender</span> derives the signatures from the untransformed sender, whose <span class="tt">default-impls::complete</span> just forwards the child's completions, so the result isn't dependent but its signatures are those of the child, not of the adaptor. LWG candidate: either these adaptors are dependent by design (and p3.5 needs an exception), or they need completion signatures that don't rely on <span class="tt">transform_sender</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md144"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md171"></a>
 <span class="tt">inline_attrs</span> prefers <span class="tt">get_start_scheduler</span> over <span class="tt">get_scheduler</span></h1>
 <p>Without both some tests fail. The general move is towards using <span class="tt">get_start_scheduler</span>. </p>
 </div></div><!-- contents -->

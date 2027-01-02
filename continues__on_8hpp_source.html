@@ -295,7 +295,7 @@ $(function(){initNavTree('continues__on_8hpp_source.html','',''); });
 <div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        <span class="keyword">using </span>base = ::beman::execution::detail::hide_completion_queries&lt;ChildAttrs&gt;;</div>
 <div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span> </div>
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>        attrs(Scheduler sch, ChildAttrs child_attrs) noexcept</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>            : base(::std::move(child_attrs)), sch(::std::move(sch)) {}</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>            : base{::std::move(child_attrs)}, sch(::std::move(sch)) {}</div>
 <div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span> </div>
 <div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Tag, <span class="keyword">typename</span> Env&gt;</div>
 <div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="keyword">auto</span> wrap_env(<span class="keyword">const</span> Env&amp; env) <span class="keyword">const</span> <span class="keyword">noexcept</span> {</div>

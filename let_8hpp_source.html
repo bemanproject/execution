@@ -518,50 +518,54 @@ $(function(){initNavTree('let_8hpp_source.html','',''); });
 <div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>        };</div>
 <div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> complete{complete_impl{}};</div>
 <div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span> </div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>        <span class="keyword">struct </span>let_exception : ::std::exception {};</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span> </div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Sender, <span class="keyword">typename</span>... Env&gt;</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>        <span class="keyword">static</span> <span class="keyword">consteval</span> <span class="keyword">auto</span> check_types() -&gt; <span class="keywordtype">void</span> {</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>            <span class="keyword">using </span>let_fn = ::std::remove_cvref_t&lt;::beman::execution::detail::data_type&lt;Sender&gt;&gt;;</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>            <span class="keyword">auto</span> cs = ::beman::execution::get_completion_signatures&lt;::beman::execution::detail::child_type&lt;Sender&gt;,</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>                                                                    ::beman::execution::detail::fwd_env_t&lt;Env&gt;...&gt;();</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>            <span class="keyword">auto</span> fn = []&lt;<span class="keyword">class</span>... Ts&gt;(Completion (*)(Ts...)) {</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>                <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (!::beman::execution::detail::let_valid_function&lt;let_fn, Ts...&gt;) {</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>                    BEMAN_EXECUTION_THROW(let_exception{});</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (0u &lt; <span class="keyword">sizeof</span>...(Env) &amp;&amp;</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>                                     !(::beman::execution::sender_in&lt;</div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>                                           ::std::invoke_result_t&lt;let_fn, ::std::decay_t&lt;Ts&gt;&amp;...&gt;,</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>                                           <span class="keyword">decltype</span>(::beman::execution::detail::join_env(</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>                                               let_env(</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>                                                   ::std::declval&lt;::beman::execution::detail::child_type&lt;Sender&gt;&gt;(),</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>                                                   ::std::declval&lt;Env&gt;()),</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>                                               ::beman::execution::detail::fwd_env(::std::declval&lt;Env&gt;())))&gt; &amp;&amp;</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>                                       ...)) {</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>                    BEMAN_EXECUTION_THROW(let_exception{});</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>                }</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>            };</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>            cs.for_each(::beman::execution::detail::overload_set(fn, [](<span class="keyword">auto</span>) {}));</div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>        }</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>    };</div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>};</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span> </div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>} <span class="comment">// namespace beman::execution::detail</span></div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span> </div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span><span class="preprocessor">#include &lt;beman/execution/detail/suppress_pop.hpp&gt;</span></div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>        <span class="keyword">struct </span>let_exception : ::std::exception {</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>            <span class="keyword">const</span> <span class="keywordtype">char</span>* msg;</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>            <span class="keyword">explicit</span> let_exception(<span class="keyword">const</span> <span class="keywordtype">char</span>* msg) noexcept : msg(msg) {}</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>            <span class="keyword">const</span> <span class="keywordtype">char</span>* what() const noexcept<span class="keyword"> override </span>{ <span class="keywordflow">return</span> this-&gt;msg; }</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>        };</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span> </div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Sender, <span class="keyword">typename</span>... Env&gt;</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>        <span class="keyword">static</span> <span class="keyword">consteval</span> <span class="keyword">auto</span> check_types() -&gt; <span class="keywordtype">void</span> {</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>            <span class="keyword">using </span>let_fn = ::std::remove_cvref_t&lt;::beman::execution::detail::data_type&lt;Sender&gt;&gt;;</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>            <span class="keyword">auto</span> cs = ::beman::execution::get_completion_signatures&lt;::beman::execution::detail::child_type&lt;Sender&gt;,</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>                                                                    ::beman::execution::detail::fwd_env_t&lt;Env&gt;...&gt;();</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>            <span class="keyword">auto</span> fn = []&lt;<span class="keyword">class</span>... Ts&gt;(Completion (*)(Ts...)) {</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>                <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (!::beman::execution::detail::let_valid_function&lt;let_fn, Ts...&gt;) {</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>                    BEMAN_EXECUTION_THROW(let_exception{<span class="stringliteral">&quot;let_valid_function failed&quot;</span>});</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (0u &lt; <span class="keyword">sizeof</span>...(Env) &amp;&amp;</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>                                     !(::beman::execution::sender_in&lt;</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>                                           ::std::invoke_result_t&lt;let_fn, ::std::decay_t&lt;Ts&gt;&amp;...&gt;,</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>                                           <span class="keyword">decltype</span>(::beman::execution::detail::join_env(</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>                                               let_env(</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>                                                   ::std::declval&lt;::beman::execution::detail::child_type&lt;Sender&gt;&gt;(),</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>                                                   ::std::declval&lt;Env&gt;()),</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>                                               ::beman::execution::detail::fwd_env(::std::declval&lt;Env&gt;())))&gt; &amp;&amp;</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>                                       ...)) {</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>                    BEMAN_EXECUTION_THROW(let_exception{<span class="stringliteral">&quot;sender_in check failed&quot;</span>});</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>                }</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>            };</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>            cs.for_each(::beman::execution::detail::overload_set(fn, [](<span class="keyword">auto</span>) {}));</div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>        }</div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>    };</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>};</div>
 <div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span> </div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebeman_1_1execution.html">beman::execution</a> {</div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span><span class="keyword">using </span>let_error_t   = ::beman::execution::detail::let_t&lt;::beman::execution::set_error_t&gt;;</div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span><span class="keyword">using </span>let_stopped_t = ::beman::execution::detail::let_t&lt;::beman::execution::set_stopped_t&gt;;</div>
-<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span><span class="keyword">using </span>let_value_t   = ::beman::execution::detail::let_t&lt;::beman::execution::set_value_t&gt;;</div>
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span> </div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span><span class="keyword">inline</span> constexpr ::beman::execution::let_error_t   let_error{};</div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span><span class="keyword">inline</span> constexpr ::beman::execution::let_stopped_t let_stopped{};</div>
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span><span class="keyword">inline</span> constexpr ::beman::execution::let_value_t   let_value{};</div>
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>} <span class="comment">// namespace beman::execution</span></div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span> </div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span> </div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span><span class="preprocessor">#endif </span><span class="comment">// INCLUDED_BEMAN_EXECUTION_DETAIL_LET</span></div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>} <span class="comment">// namespace beman::execution::detail</span></div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span> </div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span><span class="preprocessor">#include &lt;beman/execution/detail/suppress_pop.hpp&gt;</span></div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span> </div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebeman_1_1execution.html">beman::execution</a> {</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span><span class="keyword">using </span>let_error_t   = ::beman::execution::detail::let_t&lt;::beman::execution::set_error_t&gt;;</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span><span class="keyword">using </span>let_stopped_t = ::beman::execution::detail::let_t&lt;::beman::execution::set_stopped_t&gt;;</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span><span class="keyword">using </span>let_value_t   = ::beman::execution::detail::let_t&lt;::beman::execution::set_value_t&gt;;</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span> </div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span><span class="keyword">inline</span> constexpr ::beman::execution::let_error_t   let_error{};</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span><span class="keyword">inline</span> constexpr ::beman::execution::let_stopped_t let_stopped{};</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span><span class="keyword">inline</span> constexpr ::beman::execution::let_value_t   let_value{};</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>} <span class="comment">// namespace beman::execution</span></div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span> </div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span><span class="comment">// ----------------------------------------------------------------------------</span></div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span> </div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span><span class="preprocessor">#endif </span><span class="comment">// INCLUDED_BEMAN_EXECUTION_DETAIL_LET</span></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html"><div class="ttname"><a href="namespacebeman_1_1execution.html">beman::execution</a></div><div class="ttdoc">Namespace for asynchronous operations and their vocabulary.</div><div class="ttdef"><b>Definition</b> affine.hpp:64</div></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html_a0c818e99f3355da27e1b2742a6412e80"><div class="ttname"><a href="namespacebeman_1_1execution.html#a0c818e99f3355da27e1b2742a6412e80">beman::execution::set_error</a></div><div class="ttdeci">constexpr set_error_t set_error</div><div class="ttdoc">Customization point object for error completions.</div><div class="ttdef"><b>Definition</b> set_error.hpp:50</div></div>
 <div class="ttc" id="anamespacebeman_1_1execution_html_a2f2729b1fe16de7afe5bb7c5e64cd670"><div class="ttname"><a href="namespacebeman_1_1execution.html#a2f2729b1fe16de7afe5bb7c5e64cd670">beman::execution::set_value</a></div><div class="ttdeci">constexpr set_value_t set_value</div><div class="ttdoc">Customization point object for successful completions.</div><div class="ttdef"><b>Definition</b> set_value.hpp:51</div></div>

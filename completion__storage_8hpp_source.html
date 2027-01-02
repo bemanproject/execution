@@ -221,7 +221,7 @@ $(function(){initNavTree('completion__storage_8hpp_source.html','',''); });
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>                                tag(::std::forward&lt;Receiver&gt;(receiver), ::std::forward&lt;<span class="keyword">decltype</span>(args)&gt;(args)...);</div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>                            },</div>
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>                            <span class="comment">// Make a copy, in case the tuple is destroyed by the completion call.</span></div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>                            tuple_type{::std::move(tuple_data)});</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>                            tuple_type{::std::forward&lt;decltype(tuple_data)&gt;(tuple_data)});</div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>                    }</div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>                }</div>
 <div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>                BEMAN_EXECUTION_CATCH(...) {</div>

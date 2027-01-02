@@ -113,16 +113,16 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>The item is documented (for a somewhat loose definition of "documented": something is said in the <a href="https://github.com/bemanproject/execution/blob/main/docs/overview.md">overview</a>)</li>
 </ol>
 <p>Each section containing subelements reflects the state of the "worst" element.</p>
+<p>This document was last checked against <a href="https://github.com/cplusplus/draft/commit/556b29df2530e8e5127c52081d6020f1f4218997">cplusplus/draft@556b29df</a> (2026-12-30). Run <span class="tt">bin/check-spec-status.py</span> to see what is missing here and what changed in the draft since then. Any section with changed wording needs another review. Once these are dealt with, record the new version using <span class="tt">bin/check-spec-status.py --set-baseline</span>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-✅✅🔴 <a href="https://wg21.link/exec">exec</a> Execution control library</h1>
+🔴✅🔴 <a href="https://wg21.link/exec">exec</a> Execution control library</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 ✅✅✅ <a href="https://wg21.link/exec.general">exec.general</a> General</h2>
 <ul>
 <li>❎❎❎ <a href="https://wg21.link/exec.general#5"><code><em>MANDATE-NOTHROW</em>(expr)</code></a> ⇒ <code>noexcept(<em>expr</em>)</code> is <code>true</code></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.general#6"><code><em>movable-value</em>&lt;T&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/movable_value.hpp"><code>movable_value.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.general#7"><code><em>MATCHING-SIG</em>&lt;F1, F2&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/matching_sig.hpp"><code>matching_sig.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.general#8"><code><em>AS-EXCEPT-PTR</em>(error)</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_except_ptr.hpp"><code>as_except_ptr.hpp</code></a></li>
-<li>❎❎❎ <a href="https://wg21.link/exec.general#9"><code><em>as-const</em>(error)</code></a>: <code><a href="https://wg21.link/utility.as.const">std::as_const</a>(error)</code></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.general#6"><code><em>MATCHING-SIG</em>&lt;F1, F2&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/matching_sig.hpp"><code>matching_sig.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.general#7"><code><em>AS-EXCEPT-PTR</em>(error)</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_except_ptr.hpp"><code>as_except_ptr.hpp</code></a></li>
+<li>❎❎❎ <a href="https://wg21.link/exec.general#8"><code><em>AS-CONST</em>(expr)</code></a> ⇒ <a href="https://wg21.link/utility.as.const"><code>std::as_const(expr)</code></a></li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 ✅✅✅ <a href="https://wg21.link/exec.queryable">exec.queryable</a> Query and queryables</h2>
@@ -148,16 +148,32 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>par</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp"><code>execution_policy.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>par_unseq</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp"><code>execution_policy.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>unseq</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/execution_policy.hpp"><code>execution_policy.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.general#6"><code><em>movable-value</em>&lt;T&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/movable_value.hpp"><code>movable_value.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn"><code><em>movable-value</em>&lt;T&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/movable_value.hpp"><code>movable_value.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/execution.syn"><code><em>decays-to</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/decays_to.hpp"><code>decays_to.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/execution.syn"><code><em>class-type</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/class_type.hpp"><code>class_type.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.queryable.concept#1"><code><em>queryable</em>&lt;Q&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/queryable.hpp"><code>queryable.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.queryable.concept#1"><code><em>single-sender-value-type</em>&lt;Sndr, Env...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender_value_type.hpp"><code>single_sender_value_type.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.queryable.concept#1"><code><em>single-sender</em>&lt;Sndr, Env...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender.hpp"><code>single_sender.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/execution.sym"><code>dependent_sender_error</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender_error.hpp"><code>dependent_sender_error.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn#2"><code><em>single-sender-value-type</em>&lt;Sndr, Env...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender_value_type.hpp"><code>single_sender_value_type.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn#3"><code><em>single-sender</em>&lt;Sndr, Env...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/single_sender.hpp"><code>single_sender.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn"><code>dependent_sender_error</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender_error.hpp"><code>dependent_sender_error.hpp</code></a></li>
+<li>❎❎❎ <a href="https://wg21.link/execution.syn"><code><em>forwarding-query</em>&lt;T&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/forwarding_query.hpp"><code>forwarding_query.hpp</code></a>: the implementation uses <code>forwarding_query(T{})</code> directly</li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>stop_token_of_t&lt;T&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_token_of_t.hpp"><code>stop_token_of_t.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>env_of_t&lt;T&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env_of_t.hpp"><code>env_of_t.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn"><code>scheduler_tag</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scheduler_tag.hpp"><code>scheduler_tag.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn"><code>receiver_tag</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/receiver.hpp"><code>receiver.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn"><code>operation_state_tag</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/operation_state.hpp"><code>operation_state.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/execution.syn"><code>sender_tag</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender.hpp"><code>sender.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code><em>type-list</em>&lt;Ts...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/type_list.hpp"><code>type_list.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code><em>decayed-tuple</em>&lt;Ts...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/decayed_tuple.hpp"><code>decayed_tuple.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn#1"><code><em>variant-or-empty</em>&lt;Ts...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/variant_or_empty.hpp"><code>variant_or_empty.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn#1"><code><em>empty-variant</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/variant_or_empty.hpp"><code>variant_or_empty.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn#4"><code><em>valid-completion-signatures</em>&lt;Sigs&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_completion_signatures.hpp"><code>valid_completion_signatures.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>completion_signatures_of_t&lt;Sndr, Env...&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures_of_t.hpp"><code>completion_signatures_of_t.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>connect_result_t&lt;Sndr, Rcvr&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_result_t.hpp"><code>connect_result_t.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>schedule_result_t&lt;Sch&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule_result_t.hpp"><code>schedule_result_t.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/execution.syn"><code>with_error&lt;E&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_error.hpp"><code>with_error.hpp</code></a></li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
-✅✅✅ <a href="https://wg21.link/exec.queries">exec.queries</a> Queries</h2>
+✅✅🔴 <a href="https://wg21.link/exec.queries">exec.queries</a> Queries</h2>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 ✅✅✅ <a href="https://wg21.link/exec.queries.expos">exec.queries.expos</a> Query utilities</h3>
 <ul>
@@ -169,63 +185,65 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <h3 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 ✅✅✅ <a href="https://wg21.link/exec.get.allocator">exec.get.allocator</a> <code>get_allocator</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_allocator.hpp"><code>get_allocator.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.stop.token">exec.get.stop.token</a> <code>get_stop_token</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_stop_token.hpp"><code>get_stop_token.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.get.scheduler.allocator">exec.get.scheduler.allocator</a> <code>get_scheduler_allocator</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_scheduler_allocator.hpp"><code>get_scheduler_allocator.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.env">exec.get.env</a> <code>execution::get_env</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_env.hpp"><code>get_env.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.get.stop.token">exec.get.stop.token</a> <code>get_stop_token</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_stop_token.hpp"><code>get_stop_token.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.domain">exec.get.domain</a> <code>execution::get_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_domain.hpp"><code>get_domain.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.get.env">exec.get.env</a> <code>execution::get_env</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_env.hpp"><code>get_env.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.scheduler">exec.get.scheduler</a> <code>execution::get_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_scheduler.hpp"><code>get_scheduler.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.get.domain">exec.get.domain</a> <code>execution::get_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_domain.hpp"><code>get_domain.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.start.scheduler">exec.get.start.scheduler</a> <code>execution::get_start_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_start_scheduler.hpp"><code>get_start_scheduler.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.get.scheduler">exec.get.scheduler</a> <code>execution::get_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_scheduler.hpp"><code>get_scheduler.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.delegation.scheduler">exec.get.delegation.scheduler</a> <code>execution::get_delegation_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_delegation_scheduler.hpp"><code>get_delegation_scheduler.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.get.start.scheduler">exec.get.start.scheduler</a> <code>execution::get_start_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_start_scheduler.hpp"><code>get_start_scheduler.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
+✅✅✅ <a href="https://wg21.link/exec.get.delegation.scheduler">exec.get.delegation.scheduler</a> <code>execution::get_delegation_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_delegation_scheduler.hpp"><code>get_delegation_scheduler.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
 ✅✅✅ <a href="https://wg21.link/exec.get.fwd.progress">exec.get.fwd.progress</a> <code>execution::get_forward_progress_guarantee</code></h3>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.get.fwd.progress"><code>forward_progress_guarantee</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_forward_progress_guarantee.hpp"><code>get_forward_progress_guarantee.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.get.fwd.progress#2"><code>get_forward_progress_guarantee</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_forward_progress_guarantee.hpp"><code>get_forward_progress_guarantee.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.compl.sched">exec.get.compl.sched</a> <code>execution::get_completion_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_scheduler.hpp"><code>get_completion_scheduler.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
-✅✅✅ <a href="https://wg21.link/exec.get.compl.domain">exec.get.compl.domain</a> <code>execution::get_completion_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_domain.hpp"><code>get_completion_domain.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.get.compl.sched">exec.get.compl.sched</a> <code>execution::get_completion_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_scheduler.hpp"><code>get_completion_scheduler.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
+✅✅✅ <a href="https://wg21.link/exec.get.compl.domain">exec.get.compl.domain</a> <code>execution::get_completion_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_domain.hpp"><code>get_completion_domain.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
 ✅✅✅ <a href="https://wg21.link/exec.get.await.adapt">exec.get.await.adapt</a> <code>execution::get_await_completion_adaptor</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_await_completion_adaptor.hpp"><code>get_await_completion_adaptor.hpp</code></a></h3>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
 ✅✅✅ <a href="https://wg21.link/exec.sched">exec.sched</a> Schedulers</h2>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.sched#1"><code>scheduler</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scheduler.hpp"><code>scheduler.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.sched#8"><code><em>infallible-scheduler</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/infallible_scheduler.hpp"><code>infallible_scheduler.hpp</code></a></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
 ✅✅✅ <a href="https://wg21.link/exec.recv">exec.recv</a> Receivers</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
 ✅✅✅ <a href="https://wg21.link/exec.recv.concepts">exec.recv.concepts</a> Receiver concepts</h3>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.recv.concepts#1"><code>receiver</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/receiver.hpp"><code>receiver.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.recv.concepts#1"><code><em>valid-completion-for</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_completion_for.hpp"><code>valid_completion_for.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.recv.concepts#1"><code><em>has-completion</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_completions.hpp"><code>has_completions.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.recv.concepts#1"><code><em>has-completions</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_completions.hpp"><code>has_completions.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.recv.concepts#1"><code><em>receiver-of</em></code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/receiver_of.hpp"><code>receiver_of.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.recv.concepts#4"><code>inlinable_receiver</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inlinable_receiver.hpp"><code>inlinable_receiver.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
-✅✅✅ <a href="https://wg21.link/exec.set.value">exec.set.value</a> <code>execution::set_value</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_value.hpp"><code>set_value.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
-✅✅✅ <a href="https://wg21.link/exec.set.error">exec.set.error</a> <code>execution::set_error</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_error.hpp"><code>set_error.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.set.value">exec.set.value</a> <code>execution::set_value</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_value.hpp"><code>set_value.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
+✅✅✅ <a href="https://wg21.link/exec.set.error">exec.set.error</a> <code>execution::set_error</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_error.hpp"><code>set_error.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
 ✅✅✅ <a href="https://wg21.link/exec.set.stopped">exec.set.stopped</a> <code>execution::set_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_stopped.hpp"><code>set_stopped.hpp</code></a></h3>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md30"></a>
 ✅✅✅ <a href="https://wg21.link/exec.opstate">exec.opstate</a> Operation states</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md30"></a>
-✅✅✅ <a href="https://wg21.link/exec.opstate.general">exec.opstate.general</a> General: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/operation_state.hpp"><code>operation_state.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md31"></a>
+✅✅✅ <a href="https://wg21.link/exec.opstate.general">exec.opstate.general</a> General: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/operation_state.hpp"><code>operation_state.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
 ✅✅✅ <a href="https://wg21.link/exec.opstate.start">exec.opstate.start</a> <code>execution::start</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/start.hpp"><code>start.hpp</code></a></h3>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
-✅✅🔴 <a href="https://wg21.link/exec.snd">exec.snd</a> Senders</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
-❎❎❎ <a href="https://wg21.link/exec.snd.general">exec.snd.general</a> General</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
+🔴✅🔴 <a href="https://wg21.link/exec.snd">exec.snd</a> Senders</h2>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md34"></a>
+❎❎❎ <a href="https://wg21.link/exec.snd.general">exec.snd.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md35"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.snd.expos">exec.snd.expos</a> Exposition-only entities</h3>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#4">exec.snd.expos p4</a> <code><em>FWD-ENV</em>(env)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/fwd_env.hpp"><code>fwd_env.hpp</code></a></li>
@@ -238,7 +256,7 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#11">exec.snd.expos p11</a> <code><em>SET-VALUE</em>(rcvr, expr)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/set_value.hpp"><code>set_value.hpp</code></a>, <code><em>TRY-EVAL</em>(expr)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/common.hpp"><code>common.hpp</code></a>, <code><em>TRY-SET-VALUE</em>(rcvr, expr)</code></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#12">exec.snd.expos p12</a> <code><em>query-with-default</em>(tag, env, value)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/query_with_default.hpp"><code>query_with_default.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#15">exec.snd.expos p15</a> <code><em>emplace-from</em>{fun}</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/emplace_from.hpp"><code>emplace_from.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#16">exec.snd.expos p12</a> <code><em>on-stop-request</em>{stop_source}</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on_stop_request.hpp"><code>on_stop_request.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#16">exec.snd.expos p16</a> <code><em>on-stop-request</em>{stop_source}</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on_stop_request.hpp"><code>on_stop_request.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#17">exec.snd.expos p17</a> <code><em>product-type</em>{members...}</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/product_type.hpp"><code>product_type.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#23">exec.snd.expos p23</a> <code><em>valid-specialization</em>&lt;T, Args...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/valid_specialization.hpp"><code>valid_specialization.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#24">exec.snd.expos p24</a> <code><em>make-sender</em>(tag, data = <em>empty</em>{}, child...)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/make_sender.hpp"><code>make_sender.hpp</code></a></li>
@@ -254,8 +272,8 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#29">exec.snd.expos p29</a> <code><em>basic-receiver</em>&lt;Sndr, Rcvr, Index&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_receiver.hpp"><code>basic_receiver.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#30">exec.snd.expos p30</a> <code><em>connect-all</em>{&amp;op, sndr, indices}</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_all.hpp"><code>connect_all.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#33">exec.snd.expos p33</a> <code><em>basic-operation</em>&lt;Sndr, Rcvr&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_operation.hpp"><code>basic_operation.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#35">exec.snd.expos p35</a> <code><em>default-impls</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp"><code>default_impls.hpp</code></a> 🚨 verify <code><em>check-types</em></code> and <code><em>impls-for</em></code> members</li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#43">exec.snd.expos p43</a> <code><em>basic-sender</em>&lt;Tag, Data, Child...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp"><code>basic_sender.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#35">exec.snd.expos p35</a> <code><em>default-impls</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_impls.hpp"><code>default_impls.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#44">exec.snd.expos p44</a> <code><em>basic-sender</em>&lt;Tag, Data, Child...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/basic_sender.hpp"><code>basic_sender.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#50">exec.snd.expos p50</a> <code><em>overload-set</em>&lt;Funs...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/overload_set.hpp"><code>overload_set.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#51">exec.snd.expos p51</a> <code><em>not-a-sender</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_sender.hpp"><code>not_a_sender.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#52">exec.snd.expos p52</a> <code><em>not-a-scheduler</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/not_a_scheduler.hpp"><code>not_a_scheduler.hpp</code></a></li>
@@ -264,7 +282,7 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.expos#56">exec.snd.expos p56</a> <code><em>call-with-default(fn, value, args...)</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/call_with_default.hpp"><code>call_with_default.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.expos#59">exec.snd.expos p59</a> <code><em>inline-attrs</em>&lt;T&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inline_attrs.hpp"><code>inline_attrs.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md35"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.snd.concepts">exec.snd.concepts</a> Sender concepts</h3>
 <ul>
 <li>✅✅🔴 <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code><em>is-constant</em>&lt;Value&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_constant.hpp"><code>is_constant.hpp</code></a></li>
@@ -273,8 +291,8 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code><em>is-dependent-sender-helper</em>&lt;Sndr&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_dependent_sender_helper.hpp"><code>is_dependent_sender_helper.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code>sender&lt;T&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender.hpp"><code>sender.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code>sender_in&lt;T, Env...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in.hpp"><code>sender_in.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code>dependent_sender&lt;T, Env...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in.hpp"><code>sender_in.hpp</code></a></li>
-<li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code>sender_to&lt;Sndr, Rcvr&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_to.hpp"><code>sender_to.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code>dependent_sender&lt;T, Env...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/dependent_sender.hpp"><code>dependent_sender.hpp</code></a></li>
+<li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#1">exec.snd.concepts p1</a> <code><em>sender-to</em>&lt;Sndr, Rcvr&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_to.hpp"><code>sender_to.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#5">exec.snd.concepts p5</a> <code><em>value-signature</em>&lt;As...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_signature.hpp"><code>value_signature.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#5">exec.snd.concepts p5</a> <code><em>sender-in-of-impl</em>&lt;Sndr, SetValue, Env...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in_of_impl.hpp"><code>sender_in_of_impl.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#5">exec.snd.concepts p5</a> <code><em>sender-in-of</em>&lt;Sndr, Env, Values...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_in_of.hpp"><code>sender_in_of.hpp</code></a></li>
@@ -283,28 +301,28 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#7">exec.snd.concepts p7</a> <code><em>sender-for</em>&lt;Sndr, tag&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_for.hpp"><code>sender_for.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.snd.concepts#8">exec.snd.concepts p8</a> <code><em>SET-VALUE-SIG(T)</em></code> <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_signature.hpp"><code>value_signature.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md37"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.awaitable">exec.awaitable</a> Awaitable helpers</h3>
 <ul>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#2">exec.awaitable p2</a> <code><em>GET-AWAITER(c, p)</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_awaiter.hpp"><code>get_awaiter.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#3">exec.awaitable p3</a> <code><em>await-suspend-result</em>&lt;T&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/await_suspend_result.hpp"><code>await_suspend_result.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#3">exec.awaitable p3</a> <code><em>is-awaiter</em>&lt;A, Promise...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/await_suspend_result.hpp"><code>await_suspend_result.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#3">exec.awaitable p3</a> <code><em>is-awaitable</em>&lt;C, Promise...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_awaitable.hpp"><code>is_awaitable.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#5">exec.awaitable p5</a> <code><em>has-as-awaitable</em>&lt;T, Promise&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_as_awaitable.hpp"><code>has_as_awaitable.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#5">exec.awaitable p5</a> <code><em>with-await-transform</em>&lt;Derived&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_as_awaitable.hpp"><code>has_as_awaitable.hpp</code></a></li>
-<li>✅✅🔴 <a href="https://wg21.link/exec.awitable#6">exec.awaitable p6</a> <code><em>env-promise</em>&lt;Env&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env_promise.hpp"><code>env_promise.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#2">exec.awaitable p2</a> <code><em>GET-AWAITER(c, p)</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_awaiter.hpp"><code>get_awaiter.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#3">exec.awaitable p3</a> <code><em>await-suspend-result</em>&lt;T&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/await_suspend_result.hpp"><code>await_suspend_result.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#3">exec.awaitable p3</a> <code><em>is-awaiter</em>&lt;A, Promise...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_awaiter.hpp"><code>is_awaiter.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#3">exec.awaitable p3</a> <code><em>is-awaitable</em>&lt;C, Promise...&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/is_awaitable.hpp"><code>is_awaitable.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#5">exec.awaitable p5</a> <code><em>has-as-awaitable</em>&lt;T, Promise&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/has_as_awaitable.hpp"><code>has_as_awaitable.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#5">exec.awaitable p5</a> <code><em>with-await-transform</em>&lt;Derived&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_await_transform.hpp"><code>with_await_transform.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.awaitable#6">exec.awaitable p6</a> <code><em>env-promise</em>&lt;Env&gt;</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env_promise.hpp"><code>env_promise.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md37"></a>
-✅✅🔴 <a href="https://wg21.link/exec.domain.indeterminate">exec.domain.indeterminate</a> <code>execution::indeterminate_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/indeterminate_domain.hpp"><code>indeterminate_domain.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md38"></a>
-✅✅🔴 <a href="https://wg21.link/exec.domain.default">exec.domain.default</a> <code>execution::default_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_domain.hpp"><code>default_domain.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.domain.indeterminate">exec.domain.indeterminate</a> <code>execution::indeterminate_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/indeterminate_domain.hpp"><code>indeterminate_domain.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md39"></a>
-✅✅🔴 <a href="https://wg21.link/exec.snd.transform">exec.snd.transform</a> <code>exuection::transform_sender</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/transform_sender.hpp"><code>transform_sender.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.domain.default">exec.domain.default</a> <code>execution::default_domain</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/default_domain.hpp"><code>default_domain.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md40"></a>
-✅✅🔴 <a href="https://wg21.link/exec.snd.apply">exec.snd.apply</a> <code>execution::apply_sender</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/apply_sender.hpp"><code>apply_sender.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.snd.transform">exec.snd.transform</a> <code>execution::transform_sender</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/transform_sender.hpp"><code>transform_sender.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md41"></a>
-✅✅✅ <a href="https://wg21.link/exec.getcomplsigs">exec.getcomplsigs</a> <code>execution::get_completion_signatures</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_signatures.hpp"><code>get_completion_signatures.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.snd.apply">exec.snd.apply</a> <code>execution::apply_sender</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/apply_sender.hpp"><code>apply_sender.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md42"></a>
+✅✅✅ <a href="https://wg21.link/exec.getcomplsigs">exec.getcomplsigs</a> <code>execution::get_completion_signatures</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/get_completion_signatures.hpp"><code>get_completion_signatures.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md43"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.connect">exec.connect</a> <code>execution::connect</code></h3>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.connect#2">exec.connect p2</a> <code>connect(sndr, rcvr)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect.hpp"><code>connect.hpp</code></a></li>
@@ -314,80 +332,83 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅🔴 <a href="https://wg21.link/exec.connect#5">exec.connect p5</a> <code><em>suspend-complete</em>(fun, as...)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/suspend_complete.hpp"><code>suspend_complete.hpp</code></a></li>
 <li>✅✅🔴 <a href="https://wg21.link/exec.connect#5">exec.connect p5</a> <code><em>connect-awaitable</em>(sndr, rcvr)</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/connect_awaitable.hpp"><code>connect_awaitable.hpp</code></a></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md43"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
 ✅✅✅ <a href="https://wg21.link/exec.factories">exec.factories</a> Sender factories</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
-✅✅✅ <a href="https://wg21.link/exec.schedule">exec.schedule</a> <code>execution::schedule</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule.hpp"><code>schedule.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md45"></a>
-✅✅✅ <a href="https://wg21.link/exec.just">exec.just</a> <code>execution::just</code>, <code>exuection::just_error</code>, <code>execution::just_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/just.hpp"><code>just.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.schedule">exec.schedule</a> <code>execution::schedule</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule.hpp"><code>schedule.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
+✅✅✅ <a href="https://wg21.link/exec.just">exec.just</a> <code>execution::just</code>, <code>execution::just_error</code>, <code>execution::just_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/just.hpp"><code>just.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
 ✅✅✅ <a href="https://wg21.link/exec.read.env">exec.read.env</a> <code>execution::read_env</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/read_env.hpp"><code>read_env.hpp</code></a></h3>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
-✅✅🔴 <a href="https://wg21.link/exec.adapt">exec.adapt</a> Sender adaptors</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
-✅✅🔴 <a href="https://wg21.link/exec.adapt.general">exec.adapt.general</a> General</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
+🔴✅🔴 <a href="https://wg21.link/exec.adapt">exec.adapt</a> Sender adaptors</h2>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
-✅✅🔴 <a href="https://wg21.link/exec.adapt.obj">exec.adapt.obj</a> Closure objects</h3>
-<ul>
-<li>🚧 <a href="https://wg21.link/exec.adapt.general#1">exec.adapt.obj p1</a> verify senders are pipeable</li>
-<li>🚧 <a href="https://wg21.link/exec.adapt.general#1">exec.adapt.obj p1</a> verify pipeable sender adaptor closure objects compose</li>
-</ul>
+✅✅🔴 <a href="https://wg21.link/exec.adapt.general">exec.adapt.general</a> General</h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
-✅✅✅ <a href="https://wg21.link/exec.write.env">exec.write.env</a> <code>execution::write_env</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/write_env.hpp"><code>write_env.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.adapt.obj">exec.adapt.obj</a> Closure objects: <code>execution::sender_adaptor_closure</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sender_adaptor_closure.hpp"><code>sender_adaptor_closure.hpp</code></a></h3>
+<ul>
+<li>🚧 <a href="https://wg21.link/exec.adapt.obj#1">exec.adapt.obj p1</a> verify senders are pipeable</li>
+<li>🚧 <a href="https://wg21.link/exec.adapt.obj#1">exec.adapt.obj p1</a> verify pipeable sender adaptor closure objects compose</li>
+</ul>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md51"></a>
-✅✅✅ <a href="https://wg21.link/exec.unstoppable">exec.unstoppable</a> <code>execution::unstoppable</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/unstoppable.hpp"><code>unstoppable.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.write.env">exec.write.env</a> <code>execution::write_env</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/write_env.hpp"><code>write_env.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md52"></a>
-✅✅✅ <a href="https://wg21.link/exec.starts.on">exec.starts.on</a> <code>execution::starts_on</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/starts_on.hpp"><code>starts_on.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.unstoppable">exec.unstoppable</a> <code>execution::unstoppable</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/unstoppable.hpp"><code>unstoppable.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md53"></a>
-✅✅✅ <a href="https://wg21.link/exec.continues.on">exec.continues.on</a> <code>execution::continues_on</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/continues_on.hpp"><code>continues_one.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.starts.on">exec.starts.on</a> <code>execution::starts_on</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/starts_on.hpp"><code>starts_on.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md54"></a>
-✅✅✅ <a href="https://wg21.link/exec.schedule.from">exec.schedule.from</a> <code>execution::schedule_from</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule_from.hpp"><code>schedule_from.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.continues.on">exec.continues.on</a> <code>execution::continues_on</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/continues_on.hpp"><code>continues_on.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md55"></a>
-✅✅✅ <a href="https://wg21.link/exec.on">exec.on</a> <code>execution::on</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on.hpp"><code>on.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.schedule.from">exec.schedule.from</a> <code>execution::schedule_from</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/schedule_from.hpp"><code>schedule_from.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md56"></a>
-✅✅✅ <a href="https://wg21.link/exec.then">exec.then</a> <code>execution::then</code>, <code>execution::upon_error</code>, <code>execution::upon_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/then.hpp"><code>then.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.on">exec.on</a> <code>execution::on</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/on.hpp"><code>on.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md57"></a>
-✅✅✅ <a href="https://wg21.link/exec.let">exec.let</a> <code>execution::let_value</code>, <code>execution::let_error</code>, <code>execution::let_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/let.hpp"><code>let.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.then">exec.then</a> <code>execution::then</code>, <code>execution::upon_error</code>, <code>execution::upon_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/then.hpp"><code>then.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md58"></a>
-✅✅🔴 <a href="https://wg21.link/exec.bulk">exec.bulk</a> <code>execution::bulk</code>, <code>execution::bulk_chunked</code>, and <code>execution::bulk_unchunked</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/bulk.hpp"><code>bulk.hpp</code></a></h3>
+🔴✅✅ <a href="https://wg21.link/exec.let">exec.let</a> <code>execution::let_value</code>, <code>execution::let_error</code>, <code>execution::let_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/let.hpp"><code>let.hpp</code></a></h3>
+<ul>
+<li>🔴 <a href="https://wg21.link/exec.let">exec.let</a> the implementation predates the changes from P4354R0</li>
+</ul>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md59"></a>
-✅✅✅ <a href="https://wg21.link/exec.when.all">exec.when.all</a> <code>execution::when_all</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all.hpp"><code>when_all.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.bulk">exec.bulk</a> <code>execution::bulk</code>, <code>execution::bulk_chunked</code>, and <code>execution::bulk_unchunked</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/bulk.hpp"><code>bulk.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md60"></a>
+✅✅✅ <a href="https://wg21.link/exec.when.all">exec.when.all</a> <code>execution::when_all</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all.hpp"><code>when_all.hpp</code></a>, <code>execution::when_all_with_variant</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/when_all_with_variant.hpp"><code>when_all_with_variant.hpp</code></a></h3>
 <ul>
 <li>🔴 <a href="https://wg21.link/exec.adapt.general#3.2">exec.adapt.general p3.2</a> verify single child env</li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md60"></a>
-✅✅✅ <a href="https://wg21.link/exec.into.variant">exec.into.variant</a> <code>execution::into_variant</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/into_variant.hpp"><code>into_variant.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md61"></a>
-✅✅🔴 <a href="https://wg21.link/exec.stopped.opt">exec.stopped.opt</a> <code>execution::stopped_as_optional</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stopped_as_optional.hpp"><code>stopped_as_optional.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.into.variant">exec.into.variant</a> <code>execution::into_variant</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/into_variant.hpp"><code>into_variant.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md62"></a>
+✅✅🔴 <a href="https://wg21.link/exec.stopped.opt">exec.stopped.opt</a> <code>execution::stopped_as_optional</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stopped_as_optional.hpp"><code>stopped_as_optional.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md63"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.stopped.err">exec.stopped.err</a> <code>execution::stopped_as_error</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stopped_as_error.hpp"><code>stopped_as_error.hpp</code></a></h3>
 <ul>
 <li>🚧 <a href="https://wg21.link/exec.adapt.general#3.2">exec.adapt.general p3.2</a> verify single child env</li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md63"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md64"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.associate">exec.associate</a> <code>execution::associate</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/associate.hpp"><code>associate.hpp</code></a></h3>
 <ul>
 <li>🚧 <a href="https://wg21.link/exec.adapt.general#3.2">exec.adapt.general p3.2</a> verify single child env</li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md64"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md65"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.stop.when">exec.stop.when</a> Exposition-only <code><em>execution::stop_when</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_when.hpp"><code>stop_when.hpp</code></a></h3>
 <ul>
 <li>🚧 <a href="https://wg21.link/exec.adapt.general#3.2">exec.adapt.general p3.2</a> verify single child env</li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md65"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md66"></a>
 ✅✅✅ <a href="https://wg21.link/exec.spawn.future">exec.spawn.future</a> <code>execution::spawn_future</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/spawn_future.hpp"><code>spawn_future.hpp</code></a></h3>
 <ul>
 <li>🚧 <a href="https://wg21.link/exec.adapt.general#3.2">exec.adapt.general p3.2</a> verify single child env</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md66"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md67"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.consumers">exec.consumers</a> Sender consumers</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md67"></a>
-✅✅🔴 <a href="https://wg21.link/exec.sync.wait">exec.sync.wait</a> <code>this_thread::sync_wait</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait.hpp"><code>sync_wait.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md68"></a>
-✅✅✅ <a href="https://wg21.link/exec.sync.wait.var">exec.sync.wait.var</a> <code>this_thread::sync_with_variant</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait_with_variant.hpp"><code>sync_wait_with_variant.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.sync.wait">exec.sync.wait</a> <code>this_thread::sync_wait</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait.hpp"><code>sync_wait.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md69"></a>
+✅✅✅ <a href="https://wg21.link/exec.sync.wait.var">exec.sync.wait.var</a> <code>this_thread::sync_wait_with_variant</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sync_wait_with_variant.hpp"><code>sync_wait_with_variant.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.spawn">exec.spawn</a> <code>execution::spawn</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/spawn.hpp"><code>spawn.hpp</code></a></h3>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md70"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.cmplsig">exec.cmplsig</a> Completion signatures</h2>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.cmplsig#4">exec.cmplsig p4</a> <code><em>completion-signature</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signature.hpp"><code>completion_signature.hpp</code></a></li>
@@ -396,31 +417,33 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>❎❎🔴 <a href="https://wg21.link/exec.cmplsig#6">exec.cmplsig p6</a> <code><em>META-APPLY</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/gather_signatures.hpp"><code>gather_signatures.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.cmplsig#6">exec.cmplsig p6</a> <code><em>gather-signatures</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/gather_signatures.hpp"><code>gather_signatures.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.cmplsig#8">exec.cmplsig p8</a> <code>completion_signatures</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures.hpp"><code>completion_signatures.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.cmplsig#9">exec.cmplsig p9</a> <code>completion_signatures::<em>count-of</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures.hpp"><code>completion_signatures.hpp</code></a></li>
+<li>✅✅🔴 <a href="https://wg21.link/exec.cmplsig#8">exec.cmplsig p8</a> <code>completion_signatures::<em>for-each</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/completion_signatures.hpp"><code>completion_signatures.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.cmplsig#8">exec.cmplsig p8</a> <code>value_types_of_t</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/value_types_of_t.hpp"><code>value_types_of_t.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.cmplsig#8">exec.cmplsig p8</a> <code>error_types_of_t</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/error_types_of_t.hpp"><code>error_types_of_t.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.cmplsig#8">exec.cmplsig p8</a> <code>sends_stopped</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/sends_stopped.hpp"><code>sends_stopped.hpp</code></a></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md71"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
 ✅✅✅ <a href="https://wg21.link/exec.envs">exec.envs</a> Queryable utilities</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md72"></a>
-✅✅✅ <a href="https://wg21.link/exec.prop">exec.prop</a> Class template <code>prop</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/prop.hpp"><code>prop.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md73"></a>
+✅✅✅ <a href="https://wg21.link/exec.prop">exec.prop</a> Class template <code>prop</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/prop.hpp"><code>prop.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
 ✅✅✅ <a href="https://wg21.link/exec.env">exec.env</a> Class template <code>env</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/env.hpp"><code>env.hpp</code></a></h3>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md74"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md75"></a>
 ✅✅✅ <a href="https://wg21.link/exec.ctx">exec.ctx</a> Execution contexts</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md75"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md76"></a>
 ✅✅✅ <a href="https://wg21.link/exec.run.loop">exec.run.loop</a> <code>execution::run_loop</code></h3>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md76"></a>
-✅✅✅ <a href="https://wg21.link/exec.run.loop.general">exec.run.loop.general</a> General: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/run_loop.hpp"><code>run_loop.hpp</code></a></h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md77"></a>
-✅✅❎ <a href="https://wg21.link/exec.run.loop.types">exec.run.loop.types</a> Associated types</h4>
+✅✅✅ <a href="https://wg21.link/exec.run.loop.general">exec.run.loop.general</a> General: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/run_loop.hpp"><code>run_loop.hpp</code></a></h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md78"></a>
-✅✅❎ <a href="https://wg21.link/exec.run.loop.ctor">exec.run.loop.ctor</a> Constructor and destructor</h4>
+✅✅❎ <a href="https://wg21.link/exec.run.loop.types">exec.run.loop.types</a> Associated types</h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md79"></a>
+✅✅❎ <a href="https://wg21.link/exec.run.loop.ctor">exec.run.loop.ctor</a> Constructor and destructor</h4>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md80"></a>
 ✅✅❎ <a href="https://wg21.link/exec.run.loop.members">exec.run.loop.members</a> Member functions</h4>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md80"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md81"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.coro.util">exec.coro.util</a> Coroutine utilities</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md81"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md82"></a>
 ✅✅✅ <a href="https://wg21.link/exec.as.awaitable">exec.as.awaitable</a> <code>execution::as_awaitable</code></h3>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.as.awaitable#1">exec.as.awaitable p1</a> <code><em>awaitable-sender</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/awaitable_sender.hpp"><code>awaitable_sender.hpp</code></a></li>
@@ -429,67 +452,128 @@ $(function(){initNavTree('md_docs_2implementation-status.html','',''); });
 <li>✅✅✅ <a href="https://wg21.link/exec.as.awaitable#7">exec.as.awaitable p7</a> <code>as_awaitable</code>: : <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_awaitable.hpp"><code>as_awaitable.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.as.awaitable#8">exec.as.awaitable p8</a> <code><em>adapt-for-await-completion</em></code>: : <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/as_awaitable.hpp"><code>as_awaitable.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md82"></a>
-✅✅🔴 <a href="https://wg21.link/exec.with.awaitable.senders">exec.with.awaitable.senders</a> <code>execution::with_awaitable_senders</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_awaitable_senders.hpp"><code>with_awaitable_senders.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md83"></a>
-✅✅✅ <a href="https://wg21.link/exec.affine">exec.affine</a> <code>execution::affine</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/affine.hpp"><code>affine.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.with.awaitable.senders">exec.with.awaitable.senders</a> <code>execution::with_awaitable_senders</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/with_awaitable_senders.hpp"><code>with_awaitable_senders.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md84"></a>
-✅✅🔴 <a href="https://wg21.link/exec.inline.scheduler">exec.inline.scheduler</a> <code>execution::inline_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inline_scheduler.hpp"><code>inline_scheduler.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.affine">exec.affine</a> <code>execution::affine</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/affine.hpp"><code>affine.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md85"></a>
-✅✅🔴 <a href="https://wg21.link/exec.task.scheduler">exec.task.scheduler</a> <code>execution::task_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/task_scheduler.hpp"><code>task_scheduler.hpp</code></a></h3>
+✅✅🔴 <a href="https://wg21.link/exec.inline.scheduler">exec.inline.scheduler</a> <code>execution::inline_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inline_scheduler.hpp"><code>inline_scheduler.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md86"></a>
+✅✅🔴 <a href="https://wg21.link/exec.task.scheduler">exec.task.scheduler</a> <code>execution::task_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/task_scheduler.hpp"><code>task_scheduler.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md87"></a>
 ✅✅🔴 <a href="https://wg21.link/exec.task">exec.task</a> <code>execution::task</code></h3>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md87"></a>
-✅✅🔴 <a href="https://wg21.link/task.overview">task.overview</a> <code>task</code> overview</h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md88"></a>
-✅✅🔴 <a href="https://wg21.link/task.class">task.class</a> Class template <code>task</code></h4>
+✅✅🔴 <a href="https://wg21.link/task.overview">task.overview</a> <code>task</code> overview</h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md89"></a>
-✅✅🔴 <a href="https://wg21.link/task.members">task.members</a> <code>task</code> members</h4>
+✅✅🔴 <a href="https://wg21.link/task.class">task.class</a> Class template <code>task</code></h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md90"></a>
-✅✅🔴 <a href="https://wg21.link/task.state">task.state</a> Class template <code>task::state</code></h4>
+✅✅🔴 <a href="https://wg21.link/task.members">task.members</a> <code>task</code> members</h4>
 <h4 class="doxsection"><a class="anchor" id="autotoc_md91"></a>
+✅✅🔴 <a href="https://wg21.link/task.state">task.state</a> Class template <code>task::state</code></h4>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
 ✅✅🔴 <a href="https://wg21.link/task.promise">task.promise</a> Class template <code>task::promise_type</code></h4>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md92"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md93"></a>
 ✅✅✅ <a href="https://wg21.link/exec.scope">exec.scope</a> Execution scope utilities</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md93"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md94"></a>
 ✅✅✅ <a href="https://wg21.link/exec.scope.concepts">exec.scope.concepts</a> Execution scope concepts</h3>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.scope.concepts#1">exec.scope.concepts p1</a> <code>scope_association</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_association.hpp"><code>scope_association.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.scope.concepts#3">exec.scope.concepts p3</a> <code>scope_token</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/scope_token.hpp"><code>scope_token.hpp</code></a></li>
 </ul>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md94"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md95"></a>
 ✅✅✅ <a href="https://wg21.link/exec.counting.scopes">exec.counting.scopes</a> Counting scopes</h3>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md95"></a>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md96"></a>
 ✅✅✅ <a href="https://wg21.link/exec.counting.scopes.general">exec.counting.scopes.general</a> General</h4>
 <ul>
 <li>✅✅✅ <a href="https://wg21.link/exec.counting.scopes.general#3">exec.counting.scopes.general p3</a> <code><em>scope-join-t</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope_join.hpp"><code>counting_scope_join.hpp</code></a></li>
 <li>✅✅✅ <a href="https://wg21.link/exec.counting.scopes.general#3">exec.counting.scopes.general p3</a> <code><em>scope-state-type</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope_base.hpp"><code>counting_scope_base.hpp</code></a></li>
 <li>✅✅❎ <a href="https://wg21.link/exec.counting.scopes.general#5">exec.counting.scopes.general p5</a> <code><em>association-t</em></code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope_base.hpp"><code>counting_scope_base.hpp</code></a>: <code>counting_scope_base::assoc_t</code></li>
 </ul>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md96"></a>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md97"></a>
 ✅✅✅ <a href="https://wg21.link/exec.scope.simple.counting">exec.scope.simple.counting</a> Simple Counting Scope</h4>
-<h5 class="doxsection"><a class="anchor" id="autotoc_md97"></a>
-✅✅✅ <a href="https://wg21.link/exec.scope.simple.counting.general">exec.scope.simple.counting.general</a> <code>simple_counting_scope</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/simple_counting_scope.hpp"><code>simple_counting_scope.hpp</code></a></h5>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md98"></a>
-✅✅✅ <a href="https://wg21.link/exec.simple.counting.ctor">exec.simple.counting.ctor</a> Constructor and Destructor</h5>
+✅✅✅ <a href="https://wg21.link/exec.scope.simple.counting.general">exec.scope.simple.counting.general</a> <code>simple_counting_scope</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/simple_counting_scope.hpp"><code>simple_counting_scope.hpp</code></a></h5>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md99"></a>
-✅✅✅ <a href="https://wg21.link/exec.simple.counting.mem">exec.simple.counting.mem</a> Members</h5>
+✅✅✅ <a href="https://wg21.link/exec.simple.counting.ctor">exec.simple.counting.ctor</a> Constructor and Destructor</h5>
 <h5 class="doxsection"><a class="anchor" id="autotoc_md100"></a>
+✅✅✅ <a href="https://wg21.link/exec.simple.counting.mem">exec.simple.counting.mem</a> Members</h5>
+<h5 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
 ✅✅❎ <a href="https://wg21.link/exec.simple.counting.token">exec.simple.counting.token</a> Token</h5>
-<h4 class="doxsection"><a class="anchor" id="autotoc_md101"></a>
-✅✅✅ <a href="https://wg21.link/exec.scope.counting">exec.scope.counting</a> Counting Scope</h4>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md102"></a>
-✅✅🔴 <a href="https://wg21.link/exec.par.scheduler">exec.par.scheduler</a> Parallel scheduler: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler.hpp"><code>parallel_scheduler.hpp</code></a></h2>
+<h4 class="doxsection"><a class="anchor" id="autotoc_md102"></a>
+✅✅✅ <a href="https://wg21.link/exec.scope.counting">exec.scope.counting</a> Counting Scope: <code>execution::counting_scope</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/counting_scope.hpp"><code>counting_scope.hpp</code></a></h4>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md103"></a>
+✅✅🔴 <a href="https://wg21.link/exec.par.scheduler">exec.par.scheduler</a> Parallel scheduler: <code>execution::parallel_scheduler</code>, <code>execution::get_parallel_scheduler</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler.hpp"><code>parallel_scheduler.hpp</code></a></h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
 ✅✅✅ <a href="https://wg21.link/exec.parschedrepl">exec.parschedrepl</a> Namespace <code>parallel_scheduler_replacement</code></h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md104"></a>
-❎❎❎ <a href="https://wg21.link/exec.parschedrepl.general">exec.parschedrepl.general</a> General</h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md105"></a>
-✅✅✅ <a href="https://wg21.link/exec.parschedrepl.recvproxy">exec.parschedrepl.recvproxy</a> Receiver proxies: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><code>parallel_scheduler_replacement.hpp</code></a></h3>
+❎❎❎ <a href="https://wg21.link/exec.parschedrepl.general">exec.parschedrepl.general</a> General</h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md106"></a>
-✅✅✅ <a href="https://wg21.link/exec.parschedrepl.query">exec.parschedrepl.query</a> <code>query_parallel_scheduler_backend</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><code>parallel_scheduler_replacement.hpp</code></a></h3>
+✅✅✅ <a href="https://wg21.link/exec.parschedrepl.recvproxy">exec.parschedrepl.recvproxy</a> Receiver proxies: <code>receiver_proxy</code>, <code>bulk_item_receiver_proxy</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><code>parallel_scheduler_replacement.hpp</code></a></h3>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md107"></a>
+✅✅✅ <a href="https://wg21.link/exec.parschedrepl.query">exec.parschedrepl.query</a> <code>query_parallel_scheduler_backend</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><code>parallel_scheduler_replacement.hpp</code></a></h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md108"></a>
 ✅✅✅ <a href="https://wg21.link/exec.parschedrepl.psb">exec.parschedrepl.psb</a> Class <code>parallel_scheduler_backend</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/parallel_scheduler_replacement.hpp"><code>parallel_scheduler_replacement.hpp</code></a></h3>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md109"></a>
+🚧🚧🔴 <a href="https://wg21.link/thread.stoptoken">thread.stoptoken</a> Stop tokens</h1>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md110"></a>
+❎❎❎ <a href="https://wg21.link/thread.stoptoken.intro">thread.stoptoken.intro</a> Introduction</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md111"></a>
+🚧🚧🔴 <a href="https://wg21.link/thread.stoptoken.syn">thread.stoptoken.syn</a> Header <code>&lt;stop_token&gt;</code> synopsis</h2>
+<ul>
+<li>🚧🚧🔴 <a href="https://wg21.link/thread.stoptoken.syn"><code>nostopstate_t</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/nostopstate.hpp"><code>nostopstate.hpp</code></a></li>
+<li>🚧🚧🔴 <a href="https://wg21.link/thread.stoptoken.syn"><code>nostopstate</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/nostopstate.hpp"><code>nostopstate.hpp</code></a></li>
+<li>🚧🚧🔴 <a href="https://wg21.link/thread.stoptoken.syn"><code>stop_callback_for_t&lt;T, CallbackFn&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_callback_for_t.hpp"><code>stop_callback_for_t.hpp</code></a></li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md112"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken.concepts">stoptoken.concepts</a> Stop token concepts</h2>
+<ul>
+<li>🚧🚧🔴 <a href="https://wg21.link/stoptoken.concepts"><code><em>stoppable-callback-for</em>&lt;CallbackFn, Token, Initializer&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_callback_for_t.hpp"><code>stop_callback_for_t.hpp</code></a></li>
+<li>🚧🚧✅ <a href="https://wg21.link/stoptoken.concepts"><code>stoppable_token&lt;Token&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stoppable_token.hpp"><code>stoppable_token.hpp</code></a></li>
+<li>🚧🚧✅ <a href="https://wg21.link/stoptoken.concepts"><code>unstoppable_token&lt;Token&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/unstoppable_token.hpp"><code>unstoppable_token.hpp</code></a></li>
+<li>🚧🚧🔴 <a href="https://wg21.link/stoptoken.concepts"><code><em>stoppable-source</em>&lt;Source&gt;</code></a>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stoppable_source.hpp"><code>stoppable_source.hpp</code></a></li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md113"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken">stoptoken</a> Class <code>stop_token</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_source.hpp"><code>stop_source.hpp</code></a></h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md114"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken.general">stoptoken.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md115"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken.mem">stoptoken.mem</a> Member functions</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md116"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource">stopsource</a> Class <code>stop_source</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_source.hpp"><code>stop_source.hpp</code></a></h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md117"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.general">stopsource.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md118"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.cons">stopsource.cons</a> Constructors, copy, and assignment</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md119"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.mem">stopsource.mem</a> Member functions</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md120"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopcallback">stopcallback</a> Class template <code>stop_callback</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/stop_source.hpp"><code>stop_source.hpp</code></a></h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md121"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopcallback.general">stopcallback.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md122"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopcallback.cons">stopcallback.cons</a> Constructors and destructor</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md123"></a>
+🚧🚧✅ <a href="https://wg21.link/stoptoken.never">stoptoken.never</a> Class <code>never_stop_token</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/never_stop_token.hpp"><code>never_stop_token.hpp</code></a></h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md124"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken.inplace">stoptoken.inplace</a> Class <code>inplace_stop_token</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inplace_stop_source.hpp"><code>inplace_stop_source.hpp</code></a></h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md125"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken.inplace.general">stoptoken.inplace.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md126"></a>
+🚧🚧🔴 <a href="https://wg21.link/stoptoken.inplace.mem">stoptoken.inplace.mem</a> Member functions</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md127"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.inplace">stopsource.inplace</a> Class <code>inplace_stop_source</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inplace_stop_source.hpp"><code>inplace_stop_source.hpp</code></a></h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md128"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.inplace.general">stopsource.inplace.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md129"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.inplace.cons">stopsource.inplace.cons</a> Constructors</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md130"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopsource.inplace.mem">stopsource.inplace.mem</a> Member functions</h3>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md131"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopcallback.inplace">stopcallback.inplace</a> Class template <code>inplace_stop_callback</code>: <a href="https://github.com/bemanproject/execution/blob/main/include/beman/execution/detail/inplace_stop_source.hpp"><code>inplace_stop_source.hpp</code></a></h2>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md132"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopcallback.inplace.general">stopcallback.inplace.general</a> General</h3>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md133"></a>
+🚧🚧🔴 <a href="https://wg21.link/stopcallback.inplace.cons">stopcallback.inplace.cons</a> Constructors and destructor</h3>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->
