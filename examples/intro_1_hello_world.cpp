@@ -24,7 +24,7 @@ using namespace std::string_literals;
 // Please see the explanation in docs/intro_examples.md for an explanation.
 
 int main() {
-    try {
+    BEMAN_EXECUTION_TRY {
         // clang-format off
     auto [result] =
     ex::sync_wait(
@@ -37,9 +37,7 @@ int main() {
         // clang-format on
 
         std::cout << "result: " << result << '\n';
-    } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << '\n';
-    } catch (...) {
-        std::cerr << "Unknown exception caught\n";
     }
+    BEMAN_EXECUTION_CATCH(const std::exception& e) { std::cerr << "Exception: " << e.what() << '\n'; }
+    BEMAN_EXECUTION_CATCH(...) { std::cerr << "Unknown exception caught\n"; }
 }

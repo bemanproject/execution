@@ -107,12 +107,13 @@ struct test_receiver {
 };
 
 auto test_read_env_attrs() -> void {
-    test_std::run_loop loop;
-    auto               env  = test_std::prop{test_std::get_start_scheduler, loop.get_scheduler()};
-    auto               sndr = test_std::read_env(test_std::get_start_scheduler);
-    auto          expected  = test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), env);
+    using loop_t = test_std::run_loop;
+    loop_t        loop;
+    auto          env      = test_std::prop{test_std::get_start_scheduler, loop.get_scheduler()};
+    auto          sndr     = test_std::read_env(test_std::get_start_scheduler);
+    auto          expected = test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), env);
     test_receiver rcvr{expected, env};
-    auto               op = test_std::connect(sndr, rcvr);
+    auto          op = test_std::connect(sndr, rcvr);
     test_std::start(op);
     ASSERT(loop.get_scheduler() == expected);
 }
