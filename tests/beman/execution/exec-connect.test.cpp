@@ -84,7 +84,11 @@ struct receiver {
     auto operator==(const receiver&) const -> bool = default;
 
     auto get_env() const noexcept -> env { return {this->value + 2}; }
-    auto set_stopped() && noexcept -> void { this->set_stopped_called && (*this->set_stopped_called = true); }
+    auto set_stopped() && noexcept -> void {
+        if (this->set_stopped_called) {
+            *this->set_stopped_called = true;
+        }
+    }
 };
 
 struct domain_sender {
@@ -364,7 +368,7 @@ struct connect_failed_sender {
         return {};
     }
 
-    [[noreturn]] auto connect(const auto&) const -> op_state { throw ec; }
+    [[noreturn]] auto connect(const auto&) const -> op_state { BEMAN_EXECUTION_THROW(test::exception(ec)); }
 
     int ec{};
 };
@@ -377,14 +381,16 @@ struct throw_on_copy {
     explicit throw_on_copy(int v) noexcept : value(v) {}
     throw_on_copy(const throw_on_copy& other) : value(other.value) {
         if (armed) {
-            throw value;
+            BEMAN_EXECUTION_THROW(test::exception(value));
         }
     }
+    // NOLINTBEGIN(bugprone-exception-escape,performance-noexcept-move-constructor)
     throw_on_copy(throw_on_copy&& other) : value(other.value) {
         if (armed) {
-            throw value;
+            BEMAN_EXECUTION_THROW(test::exception(value));
         }
     }
+    // NOLINTEND(bugprone-exception-escape,performance-noexcept-move-constructor)
     auto operator=(const throw_on_copy&) -> throw_on_copy& = default;
     auto operator=(throw_on_copy&&) -> throw_on_copy&      = default;
     ~throw_on_copy()                                       = default;
@@ -394,7 +400,7 @@ struct throwing_domain {
     template <typename Tag, typename Sndr, typename Env>
     auto transform_sender(Tag, Sndr&& sndr, const Env&) const -> std::remove_cvref_t<Sndr> {
         if (throw_on_copy::armed) {
-            throw 17;
+            BEMAN_EXECUTION_THROW(test::exception(17));
         }
         return std::forward<Sndr>(sndr);
     }
@@ -418,7 +424,7 @@ auto expect_connect_throws(Sndr&& sndr, int expected, Rcvr rcvr = {}) -> void {
     try {
         auto op{test_std::connect(std::forward<Sndr>(sndr), std::move(rcvr))};
         test::use(op);
-    } catch (int i) {
+    } catch (const test::exception<int>& i) {
         ASSERT(i == expected);
         caught = true;
     }
@@ -429,7 +435,7 @@ auto expect_connect_throws(Sndr&& sndr, int expected, Rcvr rcvr = {}) -> void {
 auto test_connect_exception_propagation() -> void {
     // the sender's own connect throws, directly or as a child connected by an adaptor
     expect_connect_throws(connect_failed_sender{42}, 42);
-    expect_connect_throws(test_std::then(connect_failed_sender{67}, []() noexcept { ASSERT(false); }), 67);
+    expect_connect_throws(test_std::then(connect_failed_sender{67}, []() noexcept { ASSERT_UNREACHABLE(); }), 67);
     expect_connect_throws(test_std::into_variant(connect_failed_sender{1}), 1);
     expect_connect_throws(test_std::when_all(test_std::just(), connect_failed_sender{2}), 2);
     expect_connect_throws(test_std::let_value(connect_failed_sender{3}, test_std::just), 3);
@@ -446,15 +452,19 @@ auto test_connect_exception_propagation() -> void {
         expect_connect_throws(std::move(sndr), 8);
     }
     {
+        // NOLINTBEGIN(bugprone-exception-escape)
         auto sndr{test_std::then(test_std::just(), [t = throw_on_copy{9}]() noexcept { test::use(t); })};
         expect_connect_throws(sndr, 9);
         expect_connect_throws(std::move(sndr), 9);
+        // NOLINTEND(bugprone-exception-escape)
     }
     {
+        // NOLINTBEGIN(bugprone-exception-escape)
         auto sndr{test_std::let_value(test_std::just(), [t = throw_on_copy{10}]() noexcept {
             test::use(t);
             return test_std::just();
         })};
+        // NOLINTEND(bugprone-exception-escape)
         expect_connect_throws(sndr, 10);
         expect_connect_throws(std::move(sndr), 10);
     }
@@ -470,51 +480,54 @@ auto test_connect_exception_propagation() -> void {
 } // namespace
 
 TEST(exec_connect) {
-    static_assert(std::same_as<const test_std::connect_t, decltype(test_std::connect)>);
+    BEMAN_EXECUTION_TRY {
+        static_assert(std::same_as<const test_std::connect_t, decltype(test_std::connect)>);
 
-    static_assert(test_std::operation_state<state<kind::plain, receiver>>);
-    static_assert(test_std::sender<sender>);
-    static_assert(test_std::sender<rvalue_sender>);
-    static_assert(test_std::receiver<receiver>);
+        static_assert(test_std::operation_state<state<kind::plain, receiver>>);
+        static_assert(test_std::sender<sender>);
+        static_assert(test_std::sender<rvalue_sender>);
+        static_assert(test_std::receiver<receiver>);
 
-    {
-        static_assert(
-            std::same_as<state<kind::plain, receiver>, decltype(test_std::connect(sender{43}, receiver(17)))>);
-        auto op{test_std::connect(sender{43}, receiver(17))};
-        ASSERT(op.value == 43);
-        ASSERT(op.receiver == receiver(17));
-    }
+        {
+            static_assert(
+                std::same_as<state<kind::plain, receiver>, decltype(test_std::connect(sender{43}, receiver(17)))>);
+            auto op{test_std::connect(sender{43}, receiver(17))};
+            ASSERT(op.value == 43);
+            ASSERT(op.receiver == receiver(17));
+        }
 
-    {
-        static_assert(
-            std::same_as<state<kind::plain, receiver>, decltype(test_std::connect(rvalue_sender(42), receiver(17)))>);
-        auto op{test_std::connect(rvalue_sender(42), receiver(17))};
-        ASSERT(op.value == 42);
-        ASSERT(op.receiver == receiver(17));
-    }
+        {
+            static_assert(std::same_as<state<kind::plain, receiver>,
+                                       decltype(test_std::connect(rvalue_sender(42), receiver(17)))>);
+            auto op{test_std::connect(rvalue_sender(42), receiver(17))};
+            ASSERT(op.value == 42);
+            ASSERT(op.receiver == receiver(17));
+        }
 
-    {
-        static_assert(std::same_as<domain, decltype(test_std::get_domain(domain_env()))>);
-        static_assert(std::same_as<domain_env, decltype(test_std::get_env(domain_receiver(17)))>);
-        static_assert(
-            std::same_as<domain_sender,
-                         decltype(domain().transform_sender(test_std::set_value, sender{42}, domain_env()))>);
-        static_assert(std::same_as<domain_sender, decltype(test_std::transform_sender(sender{42}, domain_env()))>);
+        {
+            static_assert(std::same_as<domain, decltype(test_std::get_domain(domain_env()))>);
+            static_assert(std::same_as<domain_env, decltype(test_std::get_env(domain_receiver(17)))>);
+            static_assert(
+                std::same_as<domain_sender,
+                             decltype(domain().transform_sender(test_std::set_value, sender{42}, domain_env()))>);
+            static_assert(std::same_as<domain_sender, decltype(test_std::transform_sender(sender{42}, domain_env()))>);
 
-        static_assert(std::same_as<state<kind::domain, domain_receiver>,
-                                   decltype(test_std::connect(sender{42}, domain_receiver(17)))>);
-        auto op{test_std::connect(sender{42}, domain_receiver(17))};
-        ASSERT(op.value == 42);
-        ASSERT(op.receiver == domain_receiver(17));
-    }
+            static_assert(std::same_as<state<kind::domain, domain_receiver>,
+                                       decltype(test_std::connect(sender{42}, domain_receiver(17)))>);
+            auto op{test_std::connect(sender{42}, domain_receiver(17))};
+            ASSERT(op.value == 42);
+            ASSERT(op.receiver == domain_receiver(17));
+        }
 
-    test_connect_awaitable_promise();
-    test_operation_state_task();
-    test_suspend_complete();
-    test_connect_awaitable();
-    test_connect_with_awaiter();
-    test_connect_noexcept();
+        test_connect_awaitable_promise();
+        test_operation_state_task();
+        test_suspend_complete();
+        test_connect_awaitable();
+        test_connect_with_awaiter();
+        test_connect_noexcept();
 #ifdef __cpp_exceptions
-    test_connect_exception_propagation();
+        test_connect_exception_propagation();
 #endif
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

@@ -40,10 +40,10 @@ struct non_copyable {
 struct arg {};
 struct throws {
     throws() noexcept(false) {}
-    throws(throws&&) noexcept(false) {}
+    throws(throws&&) noexcept(false) {} // NOLINT(bugprone-unsafe-to-allow-exceptions)
     throws(const throws&) noexcept(false) {}
     ~throws() {}
-    auto operator=(throws&&) noexcept(false) -> throws&      = default;
+    auto operator=(throws&&) noexcept(false) -> throws&      = default; // NOLINT(bugprone-unsafe-to-allow-exceptions)
     auto operator=(const throws&) noexcept(false) -> throws& = default;
 };
 

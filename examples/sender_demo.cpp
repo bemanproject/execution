@@ -21,6 +21,7 @@ import beman.execution.detail;
 
 namespace ex = beman::execution;
 
+namespace {
 template <typename Receiver>
 struct just_op_state {
     using operation_state_concept = ex::operation_state_tag;
@@ -62,6 +63,7 @@ struct just_sender {
 
 static_assert(ex::sender<just_sender<std::pmr::string>>);
 static_assert(ex::sender_in<just_sender<std::pmr::string>>);
+} // namespace
 
 int main() {
 #ifdef __cpp_exceptions

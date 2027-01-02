@@ -62,7 +62,7 @@ struct sender {
         std::optional<stop_cb_t> stop_cb;
 
         template <test_std::receiver R>
-        state(R&& r) : rcvr(r) {}
+        explicit state(R&& r) : rcvr(r) {}
 
         auto start() & noexcept {
             this->stop_cb.emplace(test_std::get_stop_token(test_std::get_env(this->rcvr)), cb_t{this->rcvr});
@@ -141,7 +141,7 @@ TEST(exec_stop_when) {
         ASSERT(comp == completion::stopped);
     }
     {
-        auto sndr{test_detail::stop_when(sender{}, test_std::never_stop_token{})};
+        [[maybe_unused]] auto sndr{test_detail::stop_when(sender{}, test_std::never_stop_token{})};
         static_assert(std::same_as<sender, decltype(sndr)>);
     }
     {

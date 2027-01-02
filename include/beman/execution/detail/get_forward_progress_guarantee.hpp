@@ -10,6 +10,7 @@
 import std;
 #else
 #include <concepts>
+#include <cstdint>
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.almost_scheduler;
@@ -21,7 +22,7 @@ import beman.execution.detail.almost_scheduler;
 
 namespace beman::execution {
 
-enum class forward_progress_guarantee { concurrent, parallel, weakly_parallel };
+enum class forward_progress_guarantee : ::std::uint8_t { concurrent, parallel, weakly_parallel };
 
 struct get_forward_progress_guarantee_t {
     template <beman::execution::detail::almost_scheduler Object>

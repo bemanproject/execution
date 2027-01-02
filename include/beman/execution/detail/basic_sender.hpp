@@ -68,9 +68,28 @@ concept check_types_constant = requires {
         (::beman::execution::detail::get_impls_for<Tag>::template check_types<Sndr, Env...>(), true)>;
 };
 
+template <typename Tag, bool = requires { Tag::impls_for::connect; }>
+struct basic_sender_connect_impl {
+    template <typename Sender, typename Receiver>
+    auto operator()(Sender&& sender, Receiver&& receiver) const
+        noexcept(noexcept(Tag::impls_for::connect(::std::forward<Sender>(sender),
+                                                  ::std::forward<Receiver>(receiver)))) {
+        return Tag::impls_for::connect(::std::forward<Sender>(sender), ::std::forward<Receiver>(receiver));
+    }
+};
+template <typename Tag>
+struct basic_sender_connect_impl<Tag, false> {
+    template <typename Sender, typename Receiver>
+    auto operator()(Sender&& sender, Receiver&& receiver) const
+        noexcept(noexcept(::beman::execution::detail::basic_operation<Sender, Receiver>{
+            ::std::forward<Sender>(sender), ::std::forward<Receiver>(receiver)})) {
+        return ::beman::execution::detail::basic_operation<Sender, Receiver>{::std::forward<Sender>(sender),
+                                                                             ::std::forward<Receiver>(receiver)};
+    }
+};
 template <typename Tag, typename Data, typename... Child>
 struct basic_sender : ::beman::execution::detail::product_type<Tag, Data, Child...> {
-    //-dk:TODO friend struct ::beman::execution::detail::connect_t;
+    friend ::beman::execution::connect_t;
     using sender_concept      = ::beman::execution::sender_tag;
     using is_basic_sender_tag = void; //-dk:TODO need a better way to detect this is a basic sender
     using indices_for         = ::std::index_sequence_for<Child...>;
@@ -82,41 +101,19 @@ struct basic_sender : ::beman::execution::detail::product_type<Tag, Data, Child.
             [&d](auto&&... c) { return ::beman::execution::detail::get_impls_for<Tag>::get_attrs()(d, c...); }, *this);
     }
 
+  private:
     template <typename Receiver>
         requires(!::beman::execution::receiver<Receiver>)
     auto connect(Receiver receiver) = BEMAN_EXECUTION_DELETE("the passed receiver doesn't model receiver");
 
-    //-dk:TODO private:
-#if __cpp_explicit_this_parameter < 302110L //-dk:TODO need to figure out how to use explicit this with forwarding
-    template <::beman::execution::receiver Receiver>
-    auto connect(Receiver receiver) & noexcept(
-        noexcept(::beman::execution::detail::basic_operation<basic_sender&, Receiver>{*this, ::std::move(receiver)}))
-        -> ::beman::execution::detail::basic_operation<basic_sender&, Receiver> {
-        return {*this, ::std::move(receiver)};
-    }
-    template <::beman::execution::receiver Receiver>
-    auto connect(Receiver receiver) const& noexcept(noexcept(
-        ::beman::execution::detail::basic_operation<const basic_sender&, Receiver>{*this, ::std::move(receiver)}))
-        -> ::beman::execution::detail::basic_operation<const basic_sender&, Receiver> {
-        return {*this, ::std::move(receiver)};
-    }
-    template <::beman::execution::receiver Receiver>
-    auto connect(Receiver receiver) && noexcept(
-        noexcept(::beman::execution::detail::basic_operation<basic_sender, Receiver>{::std::move(*this),
-                                                                                     ::std::move(receiver)}))
-        -> ::beman::execution::detail::basic_operation<basic_sender, Receiver> {
-        return {::std::move(*this), ::std::move(receiver)};
-    }
-#else
     template <::beman::execution::detail::decays_to<basic_sender> Self, ::beman::execution::receiver Receiver>
-    auto
-    connect(this Self&& self,
-            Receiver receiver) noexcept(noexcept(::beman::execution::detail::basic_operation<basic_sender, Receiver>{
-        ::std::forward<Self>(self), ::std::move(receiver)}))
-        -> ::beman::execution::detail::basic_operation<Self, Receiver> {
-        return {::std::forward<Self>(self), ::std::move(receiver)};
+    auto connect(this Self&& self,
+                 Receiver    receiver) noexcept(noexcept(basic_sender_connect_impl<Tag>{}(::std::forward<Self>(self),
+                                                                                       ::std::move(receiver)))) {
+        return basic_sender_connect_impl<Tag>{}(::std::forward<Self>(self), ::std::move(receiver));
     }
-#endif
+
+  public:
     template <::beman::execution::detail::decays_to<basic_sender> Self, typename... Env>
         requires((sizeof...(Env) == 1) || (... && !::beman::execution::dependent_sender<Child>)) &&
                 requires { ::beman::execution::detail::get_impls_for<Tag>::template check_types<Self, Env...>(); } &&

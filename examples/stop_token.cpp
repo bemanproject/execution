@@ -90,7 +90,7 @@ auto inactive(const Token& token) -> void {
 }
 #else
 template <typename Token>
-auto inactive(Token token) -> void {
+auto inactive(const Token& token) -> void {
     ::std::condition_variable cond;
     ::std::mutex              lock;
     stop_callback_for_t       cb(token, [&cond, &lock] {

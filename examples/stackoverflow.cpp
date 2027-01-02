@@ -19,6 +19,7 @@ import beman.execution;
 
 namespace ex = beman::execution;
 
+namespace {
 struct task {
     using sender_concept        = ex::sender_tag;
     using completion_signatures = ex::completion_signatures<ex::set_value_t()>;
@@ -63,7 +64,7 @@ struct task {
         std::remove_cvref_t<R>              r;
         std::coroutine_handle<promise_type> handle;
 
-        state(auto&& r, auto&& h) : r(std::forward<R>(r)), handle(std::move(h)) {}
+        state(auto&& r, auto&& h) : r(std::forward<R>(r)), handle(std::forward<decltype(h)>(h)) {}
         void start() & noexcept {
             this->handle.promise().data = this;
             this->handle.resume();
@@ -85,6 +86,7 @@ struct task {
         return state<R>(std::forward<R>(r), std::move(this->handle));
     }
 };
+} // namespace
 
 int main(int ac, char*[]) {
     std::cout << std::unitbuf;

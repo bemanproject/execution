@@ -160,19 +160,20 @@ auto test_sender_in() -> void {
     static_assert(test_std::sender_in<sender_in>);
     static_assert(test_std::sender_in<sender_in, queryable>);
 
-    test_std::run_loop loop;
-    test_std::prop     env_has_allocator{test_std::get_allocator, std::allocator<std::byte>{}};
-    test_std::prop     env_has_start_scheduler{test_std::get_start_scheduler, loop.get_scheduler()};
+    test_std::run_loop              loop;
+    test_std::prop                  env_has_allocator{test_std::get_allocator, std::allocator<std::byte>{}};
+    [[maybe_unused]] test_std::prop env_has_start_scheduler{test_std::get_start_scheduler, loop.get_scheduler()};
 
     auto sndr = test_std::just() |
                 test_std::let_value([] { return test_std::read_env(test_std::get_allocator) | test_std::affine; });
     static_assert(!test_std::sender_in<decltype(sndr), test_std::env<>>);
     static_assert(test_std::sender_in<decltype(sndr), decltype(env_has_allocator)>);
-    auto [al] = test_std::sync_wait(sndr | test_std::write_env(env_has_allocator)).value();
-    ASSERT(al == std::allocator<std::byte>{});
+    auto [al] = test_std::sync_wait(sndr | test_std::write_env(env_has_allocator))
+                    .value_or(std::tuple<std::allocator<std::byte>>{});
+    static_assert(std::same_as<decltype(al), std::allocator<std::byte>>);
 
-    auto sndr2 = test_std::when_all(test_std::read_env(test_std::get_allocator),
-                                    test_std::read_env(test_std::get_start_scheduler));
+    [[maybe_unused]] auto sndr2 = test_std::when_all(test_std::read_env(test_std::get_allocator),
+                                                     test_std::read_env(test_std::get_start_scheduler));
     static_assert(!test_std::sender_in<decltype(sndr2), test_std::env<>>);
     static_assert(!test_std::sender_in<decltype(test_std::starts_on(loop.get_scheduler(), sndr2)), test_std::env<>>);
     static_assert(!test_std::sender_in<decltype(sndr2), decltype(env_has_allocator)>);
@@ -182,16 +183,18 @@ auto test_sender_in() -> void {
     static_assert(test_std::sender_in<decltype(sndr2 | test_std::write_env(env_has_allocator)),
                                       decltype(env_has_start_scheduler)>);
 
-    auto sndr3 =
+    [[maybe_unused]] auto sndr3 =
         test_std::read_env(test_std::get_allocator) | test_std::bulk(test_std::par, 1, [](int, auto&) noexcept {});
     static_assert(!test_std::sender_in<decltype(sndr3), test_std::env<>>);
     static_assert(test_std::sender_in<decltype(sndr3), decltype(env_has_allocator)>);
 
-    auto sndr4 = test_std::read_env(test_std::get_allocator) | test_std::continues_on(loop.get_scheduler());
+    [[maybe_unused]] auto sndr4 =
+        test_std::read_env(test_std::get_allocator) | test_std::continues_on(loop.get_scheduler());
     static_assert(!test_std::sender_in<decltype(sndr4), test_std::env<>>);
     static_assert(test_std::sender_in<decltype(sndr4), decltype(env_has_allocator)>);
 
-    auto sndr5 = test_std::starts_on(loop.get_scheduler(), test_std::read_env(test_std::get_allocator));
+    [[maybe_unused]] auto sndr5 =
+        test_std::starts_on(loop.get_scheduler(), test_std::read_env(test_std::get_allocator));
     static_assert(!test_std::sender_in<decltype(sndr5), test_std::env<>>);
     static_assert(test_std::sender_in<decltype(sndr5), decltype(env_has_allocator)>);
 }
@@ -337,17 +340,20 @@ auto test_is_constant() -> void {
 } // namespace
 
 TEST(exec_snd_concepts) {
-    test_valid_completion_signatures();
-    test_is_sender();
-    test_enable_sender();
-    test_sender();
-    test_sender_in();
-    test_tag_of_t();
-    test_sender_for();
-    test_sender_to();
-    test_sender_in_of_impl();
-    test_sender_in_of();
-    test_sender_of();
-    test_is_dependent_sender_helper();
-    test_is_constant();
+    BEMAN_EXECUTION_TRY {
+        test_valid_completion_signatures();
+        test_is_sender();
+        test_enable_sender();
+        test_sender();
+        test_sender_in();
+        test_tag_of_t();
+        test_sender_for();
+        test_sender_to();
+        test_sender_in_of_impl();
+        test_sender_in_of();
+        test_sender_of();
+        test_is_dependent_sender_helper();
+        test_is_constant();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

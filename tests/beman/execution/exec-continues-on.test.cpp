@@ -120,7 +120,7 @@ auto test_continues_on_attributes() {
 
 auto test_continues_on_lifetime() {
     test::lifetime(test_std::continues_on(test_std::just(), scheduler{}));
-    test::lifetime([](auto sched) { return test_std::continues_on(test_std::just(), sched); });
+    test::lifetime([](const auto& sched) { return test_std::continues_on(test_std::just(), sched); });
 }
 } // namespace
 

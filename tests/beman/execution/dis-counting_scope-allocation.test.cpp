@@ -3,7 +3,7 @@
 
 #if 0
 #include <execution>
-namespace ex = std::execution;
+ namespace ex = std::execution;
 #elif 1
 #include <beman/execution.hpp>
 namespace ex = beman::execution;
@@ -35,9 +35,11 @@ import std;
 #endif
 #endif
 
+namespace {
 std::atomic<bool> new_disabled{false};
 
 void disable_new() { new_disabled = true; }
+} // namespace
 
 #ifndef BEMAN_TSAN_ENABLED
 void* operator new(std::size_t size) {
@@ -61,6 +63,7 @@ void operator delete[](void* ptr, std::size_t) noexcept { std::free(ptr); }
 namespace {
 inline std::pmr::memory_resource* malloc_resource() {
     struct resource_t : std::pmr::memory_resource {
+      private:
         void* do_allocate(std::size_t bytes, std::size_t) override { return std::malloc(bytes); }
         void  do_deallocate(void* p, std::size_t, std::size_t) override { std::free(p); }
         bool  do_is_equal(const std::pmr::memory_resource& other) const noexcept override { return this == &other; }
@@ -73,13 +76,13 @@ template <typename T>
 struct allocator {
     using value_type = T;
     std::pmr::memory_resource* resource{};
-    allocator(std::pmr::memory_resource* r) : resource(r) {}
+    explicit allocator(std::pmr::memory_resource* r) : resource(r) {}
     template <typename U>
-    allocator(const allocator<U>& other) : resource(other.resource) {}
-    T*   allocate(std::size_t n) { return static_cast<T*>(resource->allocate(n * sizeof(T))); }
-    void deallocate(T* p, std::size_t) noexcept { resource->deallocate(p, 0, alignof(T)); }
-    bool operator==(const allocator&) const noexcept = default;
-         operator std::pmr::memory_resource*() const noexcept { return resource; }
+    explicit allocator(const allocator<U>& other) : resource(other.resource) {}
+    T*       allocate(std::size_t n) { return static_cast<T*>(resource->allocate(n * sizeof(T))); }
+    void     deallocate(T* p, std::size_t) noexcept { resource->deallocate(p, 0, alignof(T)); }
+    bool     operator==(const allocator&) const noexcept = default;
+    explicit operator std::pmr::memory_resource*() const noexcept { return resource; }
 };
 
 struct allocator_env {

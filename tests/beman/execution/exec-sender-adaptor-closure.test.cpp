@@ -149,8 +149,8 @@ auto test_basic_closure_validity() -> void {
 }
 
 auto test_basic_pipe_syntax() -> void {
-    auto sndr    = test_std::just(1);
-    auto adapted = sndr | wrapping_closure{};
+    auto                  sndr    = test_std::just(1);
+    [[maybe_unused]] auto adapted = sndr | wrapping_closure{};
     static_assert(std::same_as<decltype(adapted), wrapping_sender<decltype(sndr)>>);
 }
 
@@ -163,8 +163,8 @@ auto test_composition_syntax() -> void {
     static_assert(test_detail::is_sender_adaptor_closure<decltype(composed)>);
 
     // snd | composed
-    auto sndr    = test_std::just(1);
-    auto adapted = sndr | composed;
+    auto                  sndr    = test_std::just(1);
+    [[maybe_unused]] auto adapted = sndr | composed;
 
     // should be wrapped twice: wrapper<wrapper<just>>
     using expected_t = wrapping_sender<wrapping_sender<decltype(sndr)>>;
@@ -177,16 +177,16 @@ auto test_associativity() -> void {
     auto clos1 = wrapping_closure{};
     auto clos2 = wrapping_closure{};
 
-    auto res1 = (sndr | clos1) | clos2;
-    auto res2 = sndr | (clos1 | clos2);
+    [[maybe_unused]] auto res1 = (sndr | clos1) | clos2;
+    [[maybe_unused]] auto res2 = sndr | (clos1 | clos2);
 
     static_assert(std::same_as<decltype(res1), decltype(res2)>);
 }
 
 auto test_pipe_equivalence() -> void {
-    auto sndr    = test_std::just(1);
-    using left_t = decltype(wrapping_closure{}(sndr));
-    using pipe_t = decltype(sndr | wrapping_closure{});
+    [[maybe_unused]] auto sndr = test_std::just(1);
+    using left_t               = decltype(wrapping_closure{}(sndr));
+    using pipe_t               = decltype(sndr | wrapping_closure{});
     static_assert(std::same_as<left_t, pipe_t>);
 }
 
@@ -194,15 +194,15 @@ auto test_partial_application() -> void {
     auto closure = adaptor_cpo{}(1995);
     static_assert(test_detail::is_sender_adaptor_closure<decltype(closure)>);
 
-    auto sndr   = test_std::just(1);
-    auto direct = closure(sndr);
-    auto piped  = sndr | closure;
+    auto                  sndr   = test_std::just(1);
+    [[maybe_unused]] auto direct = closure(sndr);
+    [[maybe_unused]] auto piped  = sndr | closure;
     static_assert(std::same_as<decltype(direct), decltype(piped)>);
     static_assert(test_std::sender<decltype(piped)>);
 }
 
 auto test_noexcept_propagation() -> void {
-    auto sndr = test_std::just(1);
+    [[maybe_unused]] auto sndr = test_std::just(1);
 
     // nothrow closure => pipe is noexcept
     static_assert(noexcept(sndr | nothrow_closure{}));
@@ -220,18 +220,18 @@ auto test_composed_call_pattern() -> void {
     auto sndr = test_std::just(1);
 
     // composed(sndr) should wrap twice: wrapping_sender<wrapping_sender<sndr>>
-    auto composed = wrapping_closure{} | wrapping_closure{};
-    auto result   = composed(sndr);
+    auto                  composed = wrapping_closure{} | wrapping_closure{};
+    [[maybe_unused]] auto result   = composed(sndr);
 
     using inner_t    = wrapping_sender<std::decay_t<decltype(sndr)>>;
     using expected_t = wrapping_sender<inner_t>;
     static_assert(std::same_as<decltype(result), expected_t>);
 
     // multi-level: c(b(a(arg)))
-    auto abc             = wrapping_closure{} | wrapping_closure{} | wrapping_closure{};
-    auto result_abc      = sndr | abc;
-    using middle_t       = wrapping_sender<inner_t>;
-    using expected_abc_t = wrapping_sender<middle_t>;
+    auto                  abc        = wrapping_closure{} | wrapping_closure{} | wrapping_closure{};
+    [[maybe_unused]] auto result_abc = sndr | abc;
+    using middle_t                   = wrapping_sender<inner_t>;
+    using expected_abc_t             = wrapping_sender<middle_t>;
     static_assert(std::same_as<decltype(result_abc), expected_abc_t>);
 }
 
@@ -260,7 +260,7 @@ auto test_move_only_closure() -> void {
 }
 
 auto test_ref_qualification_propagation() -> void {
-    auto sndr = test_std::just(1);
+    [[maybe_unused]] auto sndr = test_std::just(1);
 
     // direct application
     auto c1 = lvalue_rvalue_closure{};
@@ -270,6 +270,7 @@ auto test_ref_qualification_propagation() -> void {
     // pipe application
     auto c2 = lvalue_rvalue_closure{};
     static_assert(std::same_as<decltype(sndr | c2), decltype(test_std::just(1))>);
+    // NOLINTNEXTLINE(performance-move-const-arg)
     static_assert(std::same_as<decltype(sndr | std::move(c2)), decltype(test_std::just(2.0))>);
 
     // composition
@@ -277,6 +278,7 @@ auto test_ref_qualification_propagation() -> void {
     static_assert(std::same_as<decltype(composed_l(sndr)), decltype(test_std::just(1))>);
 
     auto composed_r = lvalue_rvalue_closure{} | identity_closure{};
+    // NOLINTNEXTLINE(performance-move-const-arg)
     static_assert(std::same_as<decltype(std::move(composed_r)(sndr)), decltype(test_std::just(2.0))>);
 }
 
@@ -291,6 +293,7 @@ auto test_multi_arg_adaptor() -> void {
 
     // Check movable arguments
     auto closure_moved = adaptor_cpo{}(42, 3.14);
+    // NOLINTNEXTLINE(performance-move-const-arg)
     (void)(sndr | std::move(closure_moved));
 }
 

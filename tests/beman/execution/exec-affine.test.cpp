@@ -117,7 +117,7 @@ auto test_order_of_connect() -> void {
     assert(data.started_ == 0);
     assert(inner_data.connected_ == 0);
     assert(inner_data.started_ == 0);
-    auto st{test_std::connect(std::move(sndr), receiver{sched})};
+    auto st{test_std::connect(sndr, receiver{sched})};
     assert(data.connected_ == 1);
     assert(data.started_ == 0);
     assert(inner_data.connected_ == 1);
@@ -200,67 +200,75 @@ auto test_affine_attributes() {
 } // namespace
 
 TEST(affine) {
-    static_assert(test_std::sender<decltype(test_std::affine(test_std::just(42)))>);
-    static_assert(test_std::sender<decltype(test_std::just(42) | test_std::affine)>);
+    BEMAN_EXECUTION_TRY {
+        static_assert(test_std::sender<decltype(test_std::affine(test_std::just(42)))>);
+        static_assert(test_std::sender<decltype(test_std::just(42) | test_std::affine)>);
 
-    static_assert(test_std::sender_in<decltype(test_std::affine(test_std::just(42))), test_std::env<>>);
+        static_assert(test_std::sender_in<decltype(test_std::affine(test_std::just(42))), test_std::env<>>);
 
-    test_std::run_loop loop;
-    auto               r{receiver(loop.get_scheduler())};
-    static_assert(test_std::receiver<decltype(r)>);
-    auto s{test_std::get_start_scheduler(test_std::get_env(r))};
-    assert(s == loop.get_scheduler());
-    auto st{test_std::transform_sender(test_std::affine(test_std::just(42)), test_std::get_env(r))};
-    test_std::connect(std::move(st), std::move(r));
-    [[maybe_unused]] auto s0{test_std::connect(test_std::affine(test_std::just(42)), receiver(loop.get_scheduler()))};
+        test_std::run_loop loop;
+        auto               r{receiver(loop.get_scheduler())};
+        static_assert(test_std::receiver<decltype(r)>);
+        auto s{test_std::get_start_scheduler(test_std::get_env(r))};
+        assert(s == loop.get_scheduler());
+        auto st{test_std::transform_sender(test_std::affine(test_std::just(42)), test_std::get_env(r))};
+        test_std::connect(st, r);
+        [[maybe_unused]] auto s0{
+            test_std::connect(test_std::affine(test_std::just(42)), receiver(loop.get_scheduler()))};
 
-    std::thread t{[&]() noexcept { loop.run(); }};
-    auto        r0 = test_std::sync_wait(test_std::affine(test_std::just(42)));
-    assert(r0);
-    auto [v0] = *r0;
-    assert(v0 == 42);
-    auto r1 = test_std::sync_wait(test_std::starts_on(loop.get_scheduler(), test_std::affine(test_std::just(42))));
-    assert(r1);
-    auto [v1] = *r1;
-    assert(v1 == 42);
+        std::thread t{[&]() noexcept { loop.run(); }};
+        auto        r0 = test_std::sync_wait(test_std::affine(test_std::just(42)));
+        assert(r0);
+        auto [v0] = *r0;
+        assert(v0 == 42);
+        auto r1 = test_std::sync_wait(test_std::starts_on(loop.get_scheduler(), test_std::affine(test_std::just(42))));
+        assert(r1);
+        auto [v1] = *r1;
+        assert(v1 == 42);
 
-    test_order_of_connect();
-    test_affine_completion_threads(loop.get_scheduler(), t.get_id());
-    test_affine_specializations(test_std::affine(test_std::starts_on(loop.get_scheduler(), test_std::just(42))), 1uz);
-    test_affine_specializations(test_std::just(42));
-    test_affine_specializations(test_std::just(42, true, 3.14));
-    test_affine_specializations(test_std::just(42) | test_std::into_variant);
-    test_affine_specializations(test_std::just_error(42));
-    test_affine_specializations(test_std::just_stopped());
-    test_affine_specializations(test_std::when_all(test_std::just(), test_std::just()));
-    test_affine_specializations(test_std::when_all(test_std::when_all(test_std::just(), test_std::just(1)),
-                                                   test_std::just() | test_std::bulk(test_std::par, 1, [](int) {})));
-    test_affine_specializations(test_std::just_stopped() | test_std::stopped_as_error(-1));
-    test_affine_specializations(test_std::read_env(test_std::get_stop_token));
-    test_affine_specializations(test_std::write_env(
-        test_std::just(42), test_std::env{test_std::prop{test_std::get_stop_token, test_std::never_stop_token{}}}));
-    test_affine_specializations(
-        test_std::write_env(test_std::starts_on(loop.get_scheduler(), test_std::just(42)),
-                            test_std::env{test_std::prop{test_std::get_stop_token, test_std::never_stop_token{}}}),
-        1u);
-    test_affine_specializations(test_std::then(test_std::just(42), [](int) {}));
-    test_affine_specializations(
-        test_std::then(test_std::starts_on(loop.get_scheduler(), test_std::just(42)), [](auto&&...) {}), 1u);
-    test_affine_specializations(test_std::upon_error(test_std::just_error(42), [](int) {}));
-    test_affine_specializations(
-        test_std::upon_error(test_std::starts_on(loop.get_scheduler(), test_std::just_error(42)), [](auto&&...) {}),
-        1u);
-    test_affine_specializations(test_std::upon_stopped(test_std::just_stopped(), [] {}));
-    test_affine_specializations(
-        test_std::upon_stopped(test_std::starts_on(loop.get_scheduler(), test_std::just_stopped()), [] {}), 1u);
+        test_order_of_connect();
+        test_affine_completion_threads(loop.get_scheduler(), t.get_id());
+        test_affine_specializations(test_std::affine(test_std::starts_on(loop.get_scheduler(), test_std::just(42))),
+                                    1uz);
+        test_affine_specializations(test_std::just(42));
+        test_affine_specializations(test_std::just(42, true, 3.14));
+        test_affine_specializations(test_std::just(42) | test_std::into_variant);
+        test_affine_specializations(test_std::just_error(42));
+        test_affine_specializations(test_std::just_stopped());
+        test_affine_specializations(test_std::when_all(test_std::just(), test_std::just()));
+        test_affine_specializations(
+            test_std::when_all(test_std::when_all(test_std::just(), test_std::just(1)),
+                               test_std::just() | test_std::bulk(test_std::par, 1, [](int) {})));
+        test_affine_specializations(test_std::just_stopped() | test_std::stopped_as_error(-1));
+        test_affine_specializations(test_std::read_env(test_std::get_stop_token));
+        test_affine_specializations(test_std::write_env(
+            test_std::just(42),
+            test_std::env{test_std::prop{test_std::get_stop_token, test_std::never_stop_token{}}}));
+        test_affine_specializations(
+            test_std::write_env(test_std::starts_on(loop.get_scheduler(), test_std::just(42)),
+                                test_std::env{test_std::prop{test_std::get_stop_token, test_std::never_stop_token{}}}),
+            1u);
+        test_affine_specializations(test_std::then(test_std::just(42), [](int) {}));
+        test_affine_specializations(
+            test_std::then(test_std::starts_on(loop.get_scheduler(), test_std::just(42)), [](auto&&...) {}), 1u);
+        test_affine_specializations(test_std::upon_error(test_std::just_error(42), [](int) {}));
+        test_affine_specializations(
+            test_std::upon_error(test_std::starts_on(loop.get_scheduler(), test_std::just_error(42)),
+                                 [](auto&&...) {}),
+            1u);
+        test_affine_specializations(test_std::upon_stopped(test_std::just_stopped(), [] {}));
+        test_affine_specializations(
+            test_std::upon_stopped(test_std::starts_on(loop.get_scheduler(), test_std::just_stopped()), [] {}), 1u);
 
-    loop.finish();
-    t.join();
+        loop.finish();
+        t.join();
 
-    test_affine_attributes();
+        test_affine_attributes();
 
-    test::lifetime(test_std::affine(test_std::just(42)));
-    test::lifetime([](auto sched) { return test_std::affine(test_std::schedule(sched)); });
+        test::lifetime(test_std::affine(test_std::just(42)));
+        test::lifetime([](const auto& sched) { return test_std::affine(test_std::schedule(sched)); });
+    }
+    BEMAN_EXECUTION_CATCH(...) { assert(nullptr == "unexpected exception"); }
 
     return 0;
 }

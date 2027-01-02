@@ -127,11 +127,13 @@ class thread_pool_backend_base
             ::std::size_t      ref_count;
         };
 
+        // NOLINTBEGIN(bugprone-easily-swappable-parameters)
         batched_bulk_task(cookie_type*                                                                  cookie,
                           ::beman::execution::parallel_scheduler_replacement::bulk_item_receiver_proxy& proxy,
                           ::std::size_t                                                                 i,
                           ::std::size_t                                                                 j) noexcept
             : cookie(cookie), proxy(proxy), i(i), j(j) {}
+        // NOLINTEND(bugprone-easily-swappable-parameters)
 
         auto exec(int ec) noexcept -> void override {
             if (ec) [[unlikely]] {

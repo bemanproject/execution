@@ -24,6 +24,7 @@ namespace ex = beman::execution;
 // ----------------------------------------------------------------------------
 
 #ifdef __cpp_rtti
+namespace {
 namespace meta {
 // The code in this namespace is a fairly basic way to print types. It can
 // almost certainly be done better, in particular using reflection. However,
@@ -136,6 +137,7 @@ inline std::ostream& operator<<(std::ostream& out, const type<T>& t) {
     return out << t.name();
 }
 } // namespace meta
+} // namespace
 
 // ----------------------------------------------------------------------------
 
@@ -150,12 +152,14 @@ struct logger_t {
         std::remove_cvref_t<Log> log;
         state(Sndr&& s, Rcvr&& r, Log&& l)
             : inner(ex::connect(std::forward<Sndr>(s), std::forward<Rcvr>(r))), log(std::forward<Log>(l)) {}
+        // NOLINTBEGIN(bugprone-exception-escape)
         auto start() & noexcept -> void {
             this->log(meta::type<
                       decltype(ex::get_completion_signatures<Sndr, decltype(ex::get_env(std::declval<Rcvr>()))>())>::
                           name());
             ex::start(this->inner);
         }
+        // NOLINTEND(bugprone-exception-escape)
     };
 
     template <ex::sender Sndr, typename Log>

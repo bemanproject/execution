@@ -11,6 +11,6 @@ import beman.execution;
 namespace ex = beman::execution;
 
 int main() {
-    auto [rc] = *ex::sync_wait(ex::just(0));
+    auto [rc] = ex::sync_wait(ex::just(0)).value_or(std::tuple<int>{1});
     return rc;
 }

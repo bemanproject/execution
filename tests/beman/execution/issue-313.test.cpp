@@ -15,9 +15,14 @@ import beman.execution;
 
 namespace ex = beman::execution;
 
+namespace {
 ex::task<void> func() {
     ex::simple_counting_scope scope;
     co_await scope.join();
 }
+} // namespace
 
-int main() { ex::sync_wait(func()); }
+int main() {
+    BEMAN_EXECUTION_TRY { ex::sync_wait(func()); }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
+}

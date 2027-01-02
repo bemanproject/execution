@@ -129,12 +129,11 @@ struct token {
 static_assert(test_std::scope_token<token<true>>);
 static_assert(not test_std::scope_token<token<false>>);
 
-struct exception {
-    int value;
-};
 struct throws {
     throws() = default;
-    throws(throws&&) noexcept(false) { BEMAN_EXECUTION_THROW(exception{42}); }
+    // NOLINTBEGIN(bugprone-exception-escape,bugprone-unsafe-to-allow-exceptions)
+    throws(throws&&) noexcept(false) { BEMAN_EXECUTION_THROW(test::exception{42}); }
+    // NOLINTEND(bugprone-exception-escape,bugprone-unsafe-to-allow-exceptions)
 };
 static_assert(!std::is_nothrow_constructible_v<std::decay_t<throws>, throws>);
 
@@ -269,11 +268,11 @@ auto test_receiver() {
         try {
             std::rethrow_exception(
                 std::get<1>(std::get<std::tuple<test_std::set_error_t, std::exception_ptr>>(state.result)));
-            ASSERT(nullptr == "not reached");
-        } catch (const exception& ex) {
-            ASSERT(ex.value == 42);
+            ASSERT_UNREACHABLE("not reached");
+        } catch (const test::exception<int>& ex) {
+            ASSERT(ex.val == 42);
         } catch (...) {
-            ASSERT(nullptr == "not reached");
+            ASSERT_UNREACHABLE("not reached");
         }
 #endif
     }
@@ -488,23 +487,26 @@ auto test_spawn_future_lifetime() {
 } // namespace
 
 TEST(exec_spawn_future) {
-    static_assert(std::same_as<const test_std::spawn_future_t, decltype(test_std::spawn_future)>);
-    test_spawn_future_interface<true>(sender{}, token<true>{});
-    test_spawn_future_interface<false>(non_sender{}, token<true>{});
-    test_spawn_future_interface<false>(sender{}, token<false>{});
+    BEMAN_EXECUTION_TRY {
+        static_assert(std::same_as<const test_std::spawn_future_t, decltype(test_std::spawn_future)>);
+        test_spawn_future_interface<true>(sender{}, token<true>{});
+        test_spawn_future_interface<false>(non_sender{}, token<true>{});
+        test_spawn_future_interface<false>(sender{}, token<false>{});
 
-    test_spawn_future_interface<false, non_env>(sender{}, token<true>{});
+        test_spawn_future_interface<false, non_env>(sender{}, token<true>{});
 
-    token<true> lvalue{};
-    test_spawn_future_interface<true>(sender{}, lvalue);
-    test_spawn_future_interface<true>(sender{}, std::as_const(lvalue));
+        token<true> lvalue{};
+        test_spawn_future_interface<true>(sender{}, lvalue);
+        test_spawn_future_interface<true>(sender{}, std::as_const(lvalue));
 
-    test_state_base();
-    test_receiver();
+        test_state_base();
+        test_receiver();
 
-    test_get_allocator();
+        test_get_allocator();
 
-    test_spawn_future();
-    test_spawn_future_attributes();
-    test_spawn_future_lifetime();
+        test_spawn_future();
+        test_spawn_future_attributes();
+        test_spawn_future_lifetime();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE("unexpected exception caught"); }
 }

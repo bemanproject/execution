@@ -147,7 +147,7 @@ struct variant_for_signatures<::beman::execution::completion_signatures<Sigs...>
                                 tag(::std::forward<Receiver>(receiver), ::std::forward<decltype(args)>(args)...);
                             },
                             // Make a copy, in case the tuple is destroyed by the completion call.
-                            tuple_type{::std::move(tuple_data)});
+                            tuple_type{::std::forward<decltype(tuple_data)>(tuple_data)});
                     }
                 }
                 BEMAN_EXECUTION_CATCH(...) {

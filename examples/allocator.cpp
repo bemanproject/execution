@@ -28,6 +28,7 @@ struct inline_resource : std::pmr::memory_resource {
     std::byte  buffer[Size]{};      // NOLINT(hicpp-avoid-c-arrays)
     std::byte* next{+this->buffer}; // NOLINT(hicpp-no-array-decay)
 
+  private:
     void* do_allocate(std::size_t size, std::size_t) override {
         std::cout << "allocating from=" << this->name << ", size=" << size << "\n";
         if (size <= std::size_t(std::distance(next, std::end(buffer)))) {
@@ -76,8 +77,12 @@ struct allocator_env {
 
 auto main() -> int {
     int  values[] = {1, 2, 3}; // NOLINT(hicpp-avoid-c-arrays)
-    auto s{ex::just(std::span(values)) | ex::let_value(allocator_aware_fun([](auto alloc, std::span<int> v) {
-               return ex::just(std::pmr::vector<int>(v.begin(), v.end(), alloc));
+    auto s{ex::just(std::span(values)) | ex::let_value(allocator_aware_fun([](auto alloc, std::span<int> v) noexcept {
+               BEMAN_EXECUTION_TRY { return ex::just(std::pmr::vector<int>(v.begin(), v.end(), alloc)); }
+               BEMAN_EXECUTION_CATCH(...) {
+                   std::cerr << "exception caught\n";
+                   std::terminate();
+               }
            })) |
            ex::then([](auto&& v) noexcept {
                for (auto x : v) {

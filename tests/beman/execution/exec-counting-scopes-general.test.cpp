@@ -53,7 +53,7 @@ auto test_scope_lifetime() -> void {
 auto test_association() -> void {
     struct scope : test_detail::counting_scope_base {
         struct token : test_detail::counting_scope_base::token_base {
-            token(test_detail::counting_scope_base& t) : test_detail::counting_scope_base::token_base(&t) {}
+            explicit token(test_detail::counting_scope_base& t) : test_detail::counting_scope_base::token_base(&t) {}
         };
         struct node : test_detail::counting_scope_base::node {
             auto complete() noexcept -> void override { flag = true; }
@@ -83,7 +83,7 @@ auto test_association() -> void {
         auto assoc2{assoc1.try_associate()};
         ASSERT(!static_cast<bool>(assoc2));
         auto assoc3{std::move(assoc2)};
-        ASSERT(!static_cast<bool>(assoc2));
+        ASSERT(!static_cast<bool>(assoc2)); // NOLINT(bugprone-use-after-move)
     }
 
     // Test that a scope hands out valid associations before it is joined.
@@ -99,7 +99,7 @@ auto test_association() -> void {
         auto assoc3{assoc2.try_associate()};
         ASSERT(static_cast<bool>(assoc3));
         auto assoc4{std::move(assoc3)};
-        ASSERT(!static_cast<bool>(assoc3));
+        ASSERT(!static_cast<bool>(assoc3)); // NOLINT(bugprone-use-after-move)
         ASSERT(static_cast<bool>(assoc4));
         scope.close();
     }

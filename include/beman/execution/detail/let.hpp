@@ -418,7 +418,11 @@ struct let_t {
         };
         static constexpr auto complete{complete_impl{}};
 
-        struct let_exception : ::std::exception {};
+        struct let_exception : ::std::exception {
+            const char* msg;
+            explicit let_exception(const char* msg) noexcept : msg(msg) {}
+            const char* what() const noexcept override { return this->msg; }
+        };
 
         template <typename Sender, typename... Env>
         static consteval auto check_types() -> void {
@@ -427,7 +431,7 @@ struct let_t {
                                                                     ::beman::execution::detail::fwd_env_t<Env>...>();
             auto fn = []<class... Ts>(Completion (*)(Ts...)) {
                 if constexpr (!::beman::execution::detail::let_valid_function<let_fn, Ts...>) {
-                    BEMAN_EXECUTION_THROW(let_exception{});
+                    BEMAN_EXECUTION_THROW(let_exception{"let_valid_function failed"});
                 } else if constexpr (0u < sizeof...(Env) &&
                                      !(::beman::execution::sender_in<
                                            ::std::invoke_result_t<let_fn, ::std::decay_t<Ts>&...>,
@@ -437,7 +441,7 @@ struct let_t {
                                                    ::std::declval<Env>()),
                                                ::beman::execution::detail::fwd_env(::std::declval<Env>())))> &&
                                        ...)) {
-                    BEMAN_EXECUTION_THROW(let_exception{});
+                    BEMAN_EXECUTION_THROW(let_exception{"sender_in check failed"});
                 }
             };
             cs.for_each(::beman::execution::detail::overload_set(fn, [](auto) {}));

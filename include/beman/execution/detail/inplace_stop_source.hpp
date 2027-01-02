@@ -102,9 +102,9 @@ class beman::execution::inplace_stop_callback final : public ::beman::execution:
     auto operator=(const inplace_stop_callback&) -> inplace_stop_callback& = delete;
     auto operator=(inplace_stop_callback&&) -> inplace_stop_callback&      = delete;
 
-  private:
     auto call() -> void override;
 
+  private:
     CallbackFun                              fun;
     ::beman::execution::inplace_stop_source* source;
 };

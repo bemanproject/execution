@@ -39,7 +39,7 @@ import beman.execution.detail.valid_specialization;
 
 namespace beman::execution::detail {
 /*!
- * \brief Class template use to factor out common operation state needs.
+ * \brief Class template used to factor out common operation state needs.
  * \headerfile beman/execution.hpp <beman/execution.hpp>
  * \internal
  */

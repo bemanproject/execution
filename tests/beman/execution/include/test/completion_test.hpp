@@ -58,7 +58,7 @@ struct completion_test_function<::beman::execution::set_value_t(T...)> : complet
 };
 template <typename E>
 struct completion_test_function<::beman::execution::set_error_t(E)> : completion_test_base {
-    auto set_error(E) const noexcept -> void { this->complete(); }
+    auto set_error(const E&) const noexcept -> void { this->complete(); }
 };
 template <>
 struct completion_test_function<::beman::execution::set_stopped_t()> : completion_test_base {
@@ -67,9 +67,11 @@ struct completion_test_function<::beman::execution::set_stopped_t()> : completio
 
 template <typename>
 struct completion_test_receiver;
+// NOLINTBEGIN(misc-multiple-inheritance)
 template <typename... Sigs>
 struct completion_test_receiver<::beman::execution::completion_signatures<Sigs...>>
     : completion_test_function<Sigs>... {};
+// NOLINTEND(misc-multiple-inheritance)
 
 template <::beman::execution::sender Sender>
 struct completion_test {
@@ -94,7 +96,7 @@ struct completion_test {
             auto complete() const noexcept -> void override {
                 ::beman::execution::set_value(std::move(this->st->receiver));
             }
-            inner_receiver(state* s) : st(s) {}
+            explicit inner_receiver(state* s) : st(s) {}
         };
         using inner_state_t =
             decltype(::beman::execution::connect(std::declval<Sender>(), std::declval<inner_receiver>()));

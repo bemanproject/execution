@@ -6,6 +6,7 @@ Checks:
     -cert-dcl58-cpp,
     -cert-err58-cpp,
     clang-analyzer-*,
+    -clang-analyzer-core.StackAddressEscape,
     concurrency-*,
     -concurrency-mt-unsafe,
     -cppcoreguidelines-*,

@@ -83,8 +83,8 @@ auto test_thread_pool_bulk_boundaries() -> void {
             end = next;
         }
         auto set_value() noexcept -> void override { completed = true; }
-        auto set_error(std::exception_ptr) noexcept -> void override { ASSERT(false); }
-        auto set_stopped() noexcept -> void override { ASSERT(false); }
+        auto set_error(std::exception_ptr) noexcept -> void override { ASSERT_UNREACHABLE(); }
+        auto set_stopped() noexcept -> void override { ASSERT_UNREACHABLE(); }
     };
 
     tracking_proxy single;
@@ -182,7 +182,7 @@ auto test_parallel_scheduler_schedule() -> void {
     {
         for (auto size : {1uz, 4uz, 8uz, 16uz, 32uz}) {
             std::vector<int> vec(size);
-            std::iota(vec.begin(), vec.end(), 0);
+            std::iota(vec.begin(), vec.end(), 0); // NOLINT(boost-use-ranges)
 
             test_std::sync_wait(
                 test_std::schedule(sch) |
@@ -201,7 +201,7 @@ auto test_parallel_scheduler_schedule() -> void {
 
         for (auto size : {1uz, 4uz, 8uz, 16uz, 32uz}) {
             std::vector<int> vec(size);
-            std::iota(vec.begin(), vec.end(), 0);
+            std::iota(vec.begin(), vec.end(), 0); // NOLINT(boost-use-ranges)
 
             test_std::sync_wait(test_std::schedule(sch) |
                                 test_std::bulk_unchunked(test_std::par, vec.size(), [&vec](std::size_t i) noexcept {
@@ -274,27 +274,28 @@ auto test_parallel_scheduler_schedule() -> void {
 auto test_parallel_scheduler_exception_propagation() -> void {
     auto sch = test_std::get_parallel_scheduler();
     try {
-        test_std::sync_wait(test_std::schedule(sch) | test_std::then([] { throw 114; }));
-    } catch (int n) {
-        ASSERT(n == 114);
+        test_std::sync_wait(test_std::schedule(sch) |
+                            test_std::then([] { BEMAN_EXECUTION_THROW(test::exception{114}); }));
+    } catch (const test::exception<int>& e) {
+        ASSERT(e == 114);
     }
     try {
         test_std::sync_wait(test_std::schedule(sch) | test_std::bulk(test_std::par, 4, [](int i) {
                                 if (i == 2) {
-                                    throw 514;
+                                    BEMAN_EXECUTION_THROW(test::exception{514});
                                 }
                             }));
-    } catch (int n) {
-        ASSERT(n == 514);
+    } catch (const test::exception<int>& e) {
+        ASSERT(e == 514);
     }
     try {
         test_std::sync_wait(test_std::schedule(sch) | test_std::bulk(test_std::seq, 3, [](int i) {
                                 if (i == 1) {
-                                    throw 114514;
+                                    BEMAN_EXECUTION_THROW(test::exception{114514});
                                 }
                             }));
-    } catch (int n) {
-        ASSERT(n == 114514);
+    } catch (const test::exception<int>& e) {
+        ASSERT(e == 114514);
     }
 }
 #endif // __cpp_exceptions
@@ -347,12 +348,15 @@ auto query_parallel_scheduler_backend() -> std::shared_ptr<parallel_scheduler_ba
 #endif // BEMAN_EXECUTION_WITH_DEFAULT_PARALLEL_SCHEDULER_BACKEND
 
 TEST(exec_parallel_scheduler) {
-    test_thread_pool_bulk_boundaries();
-    test_parallel_scheduler_synopsis();
-    test_replaceability_synopsis();
-    test_parallel_scheduler_schedule();
-    test_parallel_bulk_completion_attributes();
+    BEMAN_EXECUTION_TRY {
+        test_thread_pool_bulk_boundaries();
+        test_parallel_scheduler_synopsis();
+        test_replaceability_synopsis();
+        test_parallel_scheduler_schedule();
+        test_parallel_bulk_completion_attributes();
 #ifdef __cpp_exceptions
-    test_parallel_scheduler_exception_propagation();
+        test_parallel_scheduler_exception_propagation();
 #endif
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

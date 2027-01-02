@@ -9,6 +9,7 @@
 import std;
 #else
 #include <concepts>
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <string>
@@ -106,16 +107,20 @@ struct failing_entry_sender {
 struct record_receiver {
     using receiver_concept = ex::receiver_tag;
     std::string& log;
+    void         add_log(char c) noexcept {
+        BEMAN_EXECUTION_TRY { log += c; }
+        BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
+    }
     template <typename... Args>
     void set_value(Args&&...) && noexcept {
-        log += 'V';
+        add_log('V');
     }
     void set_error(int value) && noexcept {
         ASSERT(value == 42);
-        log += 'E';
+        add_log('E');
     }
-    void set_error(std::exception_ptr) && noexcept { ASSERT_UNREACHABLE(); }
-    void set_stopped() && noexcept { log += 'S'; }
+    void set_error(const std::exception_ptr&) && noexcept { ASSERT_UNREACHABLE(); }
+    void set_stopped() && noexcept { add_log('S'); }
 };
 
 /// Lets a test trigger one completion callback at a time.
@@ -184,7 +189,7 @@ struct reference_error_sender {
 
 #ifdef __cpp_exceptions
 /// Identifies the operation that failed while constructing an entry sender.
-enum class transfer_failure { copy, move };
+enum class transfer_failure : ::std::uint8_t { copy, move };
 
 /// A no-op scope that can fail on copy or move once the test enables failure.
 template <transfer_failure Failure>
@@ -192,21 +197,25 @@ struct throwing_scope_sender {
     using sender_concept = ex::sender_tag;
     bool& fail_;
 
+    // NOLINTBEGIN(bugprone-exception-escape)
     explicit throwing_scope_sender(bool& fail) noexcept : fail_(fail) {}
     throwing_scope_sender(const throwing_scope_sender& other) noexcept(Failure != transfer_failure::copy)
         : fail_(other.fail_) {
         if constexpr (Failure == transfer_failure::copy) {
             if (fail_)
-                throw Failure;
+                BEMAN_EXECUTION_THROW(test::exception{Failure});
         }
     }
+    // NOLINTEND(bugprone-exception-escape)
+    // NOLINTBEGIN(bugprone-exception-escape)
     throwing_scope_sender(throwing_scope_sender&& other) noexcept(Failure != transfer_failure::move)
         : fail_(other.fail_) {
         if constexpr (Failure == transfer_failure::move) {
             if (fail_)
-                throw Failure;
+                BEMAN_EXECUTION_THROW(test::exception{Failure});
         }
     }
+    // NOLINTEND(bugprone-exception-escape)
 
     template <typename, typename...>
     static consteval auto get_completion_signatures() {
@@ -229,7 +238,7 @@ struct throwing_entry {
     }
     template <typename Receiver>
     auto connect(Receiver receiver) && -> decltype(ex::connect(ex::just(ex::just()), std::move(receiver))) {
-        throw Error;
+        BEMAN_EXECUTION_THROW(test::exception{Error});
     }
 };
 
@@ -237,7 +246,9 @@ struct throwing_entry {
 struct throwing_error {
     throwing_error(const throwing_error&) = default;
     throwing_error()                      = default;
-    throwing_error(throwing_error&&) { throw 17; }
+    // NOLINTBEGIN(bugprone-unsafe-to-allow-exceptions)
+    throwing_error(throwing_error&&) noexcept(false) { BEMAN_EXECUTION_THROW(test::exception{17}); }
+    // NOLINTEND(bugprone-unsafe-to-allow-exceptions)
 };
 
 /// An enter scope sender that completes with `set_error(throwing_error{})`.

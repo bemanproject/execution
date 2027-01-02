@@ -238,7 +238,7 @@ build/$(SANITIZER)/compile_commands.json: $(SANITIZER)
 
 clang-tidy: $(BUILD)/compile_commands.json
 	ln -fs $< .
-	run-clang-tidy -p $(BUILD) tests examples
+	run-clang-tidy -quiet -p $(BUILD) -source-filter='^(?!.*/share/libc\+\+/).*'
 
 codespell:
 	pre-commit run $@

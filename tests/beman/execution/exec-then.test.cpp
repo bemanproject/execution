@@ -218,7 +218,9 @@ struct memory_receiver {
 };
 struct counting_resource : std::pmr::memory_resource {
     std::size_t count{};
-    auto        do_allocate(std::size_t size, std::size_t) -> void* override {
+
+  private:
+    auto do_allocate(std::size_t size, std::size_t) -> void* override {
         ++this->count;
         return operator new(size);
     }
@@ -337,6 +339,7 @@ auto test_remapped_completion_attributes() -> void {
     auto throwing    = child | test_std::then([](int i) { return i; });
     auto optional    = child | test_std::stopped_as_optional;
     auto empty_env   = test_std::env{};
+    test::use(mixed_value, mixed_error, unchanged, throwing, optional);
     static_assert(!has_completion_scheduler<test_std::set_value_t, decltype(mixed_value), decltype(empty_env)>);
     static_assert(!has_completion_scheduler<test_std::set_error_t, decltype(mixed_error), decltype(empty_env)>);
     static_assert(std::same_as<decltype(test_std::get_completion_domain<test_std::set_value_t>(
@@ -389,8 +392,8 @@ auto test_optional_construction_error_origin() -> void {
     auto               copy_child =
         attribute_sender<const potentially_throwing_copy&>{value_scheduler, error_scheduler, value_scheduler};
     auto move_child = attribute_sender<potentially_throwing_copy>{value_scheduler, error_scheduler, value_scheduler};
-    auto copy       = copy_child | test_std::stopped_as_optional;
-    auto move       = move_child | test_std::stopped_as_optional;
+    [[maybe_unused]] auto copy = copy_child | test_std::stopped_as_optional;
+    auto                  move = move_child | test_std::stopped_as_optional;
 
     static_assert(!has_completion_scheduler<test_std::set_error_t, decltype(copy), decltype(env)>);
     static_assert(
@@ -444,27 +447,30 @@ auto test_scheduler_origin_through_nested_adaptors() -> void {
 } // namespace
 
 TEST(exec_then) {
-    static_assert(std::same_as<const test_std::then_t, decltype(test_std::then)>);
-    static_assert(std::same_as<const test_std::upon_error_t, decltype(test_std::upon_error)>);
-    static_assert(std::same_as<const test_std::upon_stopped_t, decltype(test_std::upon_stopped)>);
+    BEMAN_EXECUTION_TRY {
+        static_assert(std::same_as<const test_std::then_t, decltype(test_std::then)>);
+        static_assert(std::same_as<const test_std::upon_error_t, decltype(test_std::upon_error)>);
+        static_assert(std::same_as<const test_std::upon_stopped_t, decltype(test_std::upon_stopped)>);
 
-    test_has<false>(test_std::then, non_sender{}, [] {});
-    test_has<true>(test_std::then, test_std::just(), [] {});
-    test_has<true>(test_std::then, test_std::just_error(error{3}), [] {});
-    test_has<true>(test_std::then, test_std::just_stopped(), [] {});
+        test_has<false>(test_std::then, non_sender{}, [] {});
+        test_has<true>(test_std::then, test_std::just(), [] {});
+        test_has<true>(test_std::then, test_std::just_error(error{3}), [] {});
+        test_has<true>(test_std::then, test_std::just_stopped(), [] {});
 
-    test_then_type();
-    test_then_multi_type();
-    test_then_value();
-    test_then_reference_result();
-    test_then_allocator();
+        test_then_type();
+        test_then_multi_type();
+        test_then_value();
+        test_then_reference_result();
+        test_then_allocator();
 
-    test_then_env();
-    test_then_completions();
-    test_then_attributes();
-    test_remapped_completion_attributes();
-    test_equal_schedulers_from_independent_sources();
-    test_optional_construction_error_origin();
-    test_variant_construction_error_origin();
-    test_scheduler_origin_through_nested_adaptors();
+        test_then_env();
+        test_then_completions();
+        test_then_attributes();
+        test_remapped_completion_attributes();
+        test_equal_schedulers_from_independent_sources();
+        test_optional_construction_error_origin();
+        test_variant_construction_error_origin();
+        test_scheduler_origin_through_nested_adaptors();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

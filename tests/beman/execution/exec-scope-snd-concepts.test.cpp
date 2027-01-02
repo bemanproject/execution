@@ -50,7 +50,7 @@ struct throwing_connect : sender<test_std::set_value_t()> {
 };
 
 struct throwing_move : sender<test_std::set_value_t()> {
-    throwing_move(throwing_move&&) noexcept(false) {}
+    throwing_move(throwing_move&&) noexcept(false) {} // NOLINT(bugprone-unsafe-to-allow-exceptions)
 
     template <typename Receiver>
     auto connect(Receiver receiver) && noexcept {

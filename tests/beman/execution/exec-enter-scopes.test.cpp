@@ -38,9 +38,14 @@ import beman.execution;
 #include <beman/execution/detail/env.hpp>
 #endif
 
-namespace {
 namespace ex = test_std;
 using namespace test::scopes;
+
+namespace {
+void add_to_log(std::string& log, char id) {
+    BEMAN_EXECUTION_TRY { log += id; }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE("unexpected exception"); }
+}
 
 /// With no arguments, `enter_scopes` returns a no-op scope of the same type as `just(just())`.
 void test_empty_scope() {
@@ -48,7 +53,7 @@ void test_empty_scope() {
     auto empty = ex::enter_scopes();
 
     // Act
-    auto result = ex::sync_wait(ex::within(std::move(empty), ex::just()));
+    auto result = ex::sync_wait(ex::within(empty, ex::just()));
 
     // Assert
     static_assert(std::same_as<decltype(ex::enter_scopes()), decltype(ex::just(ex::just()))>);
@@ -58,7 +63,7 @@ void test_empty_scope() {
 /// A single scope is returned by value. Copying this sender can throw, but moving it cannot.
 void test_single_scope_decay_copy() {
     // Arrange
-    auto one = ex::just(std::string{}) | ex::then([](std::string) noexcept { return ex::just(); });
+    auto one = ex::just(std::string{}) | ex::then([](const std::string&) noexcept { return ex::just(); });
 
     // Act
     using lvalue = decltype(ex::enter_scopes(std::as_const(one)));
@@ -109,8 +114,9 @@ void test_nothrow_entry_signatures() {
 /// Returns an enter scope sender that appends `id` to `log` on entry and the corresponding lowercase letter on exit.
 auto scope(std::string& log, char id) {
     return ex::just() | ex::then([&log, id]() noexcept {
-               log += id;
-               return ex::just() | ex::then([&log, id]() noexcept { log += std::tolower(id); });
+               add_to_log(log, id);
+               return ex::just() |
+                      ex::then([&log, id]() noexcept { add_to_log(log, static_cast<char>(std::tolower(id))); });
            });
 }
 
@@ -123,7 +129,7 @@ void test_separate_exit() {
     // Act
     auto result = ex::sync_wait(combined);
     ASSERT(result && log == "AB");
-    ex::sync_wait(std::move(std::get<0>(*result)));
+    ex::sync_wait(std::get<0>(*result));
 
     // Assert
     ASSERT(log == "ABba");
@@ -144,14 +150,14 @@ void test_exit_connect_noexcept() {
     exit_receiver rvalue{second_completed};
 
     // Act
-    auto op1 = ex::connect(std::move(a), lvalue);
-    auto op2 = ex::connect(std::move(b), std::move(rvalue));
+    auto op1 = ex::connect(a, lvalue);
+    auto op2 = ex::connect(b, std::move(rvalue));
     ex::start(op1);
     ex::start(op2);
 
     // Assert
-    static_assert(!noexcept(ex::connect(std::move(a), lvalue)));
-    static_assert(noexcept(ex::connect(std::move(b), std::move(rvalue))));
+    static_assert(!noexcept(ex::connect(a, lvalue)));
+    static_assert(noexcept(ex::connect(b, std::move(rvalue))));
     ASSERT(first_completed && second_completed);
 }
 
@@ -161,12 +167,12 @@ void test_within_combined_scopes() {
     std::string log;
     auto        combined = ex::nest_scopes(scope(log, 'A'), ex::enter_scopes(scope(log, 'B'), scope(log, 'C')));
     auto        work     = ex::just() | ex::then([&log]() noexcept {
-                    log += '*';
+                    add_to_log(log, '*');
                     return 42;
                            });
 
     // Act
-    auto result = ex::sync_wait(ex::within(std::move(combined), std::move(work)));
+    auto result = ex::sync_wait(ex::within(combined, work));
 
     // Assert
     ASSERT(result && std::get<0>(*result) == 42);
@@ -213,13 +219,13 @@ void test_rollback() {
 void test_exit_by_reference() {
     // Arrange
     std::string log;
-    auto        exit  = ex::just() | ex::then([&]() noexcept { log += 'a'; });
+    auto        exit  = ex::just() | ex::then([&]() noexcept { add_to_log(log, 'a'); });
     auto        first = ex::just() | ex::then([exit]() noexcept -> const auto& { return exit; });
 
     // Act
-    auto result = ex::sync_wait(ex::enter_scopes(std::move(first), scope(log, 'B')));
+    auto result = ex::sync_wait(ex::enter_scopes(first, scope(log, 'B')));
     ASSERT(result);
-    ex::sync_wait(std::move(std::get<0>(*result)));
+    ex::sync_wait(std::get<0>(*result));
 
     // Assert
     ASSERT(log == "Bba");
@@ -229,7 +235,8 @@ void test_exit_by_reference() {
 void test_move_only_exit() {
     // Arrange
     std::string log;
-    auto second = ex::just(ex::just(std::make_unique<char>('b')) | ex::then([&](auto id) noexcept { log += *id; }));
+    auto        second =
+        ex::just(ex::just(std::make_unique<char>('b')) | ex::then([&](auto id) noexcept { add_to_log(log, *id); }));
 
     // Act
     auto result = ex::sync_wait(ex::enter_scopes(scope(log, 'A'), std::move(second)));
@@ -250,8 +257,8 @@ void test_concurrent_scopes() {
                ex::then([&exit]() noexcept { return manual_completion_sender{exit}; });
     };
     auto entries = ex::enter_scopes(delayed(a, x), delayed(b, y));
-    auto body    = ex::just() | ex::then([&]() noexcept { log += '*'; });
-    auto op      = ex::connect(ex::within(std::move(entries), std::move(body)), record_receiver{log});
+    auto body    = ex::just() | ex::then([&]() noexcept { add_to_log(log, '*'); });
+    auto op      = ex::connect(ex::within(entries, body), record_receiver{log});
 
     // Act
     ex::start(op);
@@ -274,9 +281,8 @@ void test_concurrent_rollback(bool stop) {
     std::string             log;
     manual_completion_event late, x, y;
     auto delayed = manual_completion_sender{late} | ex::then([&]() noexcept { return manual_completion_sender{y}; });
-    auto entries =
-        ex::enter_scopes(ex::just(manual_completion_sender{x}), failing_entry_sender{stop}, std::move(delayed));
-    auto op = ex::connect(std::move(entries), record_receiver{log});
+    auto entries = ex::enter_scopes(ex::just(manual_completion_sender{x}), failing_entry_sender{stop}, delayed);
+    auto op      = ex::connect(entries, record_receiver{log});
 
     // Act
     ex::start(op);
@@ -302,11 +308,12 @@ void test_failure_with_multiple_pending_entries() {
     std::string             log;
     manual_completion_event first, second, failure;
     auto                    delayed = [&](manual_completion_event& event, char id) {
-        return manual_completion_sender{event} |
-               ex::then([&log, id]() noexcept { return ex::just() | ex::then([&log, id]() noexcept { log += id; }); });
+        return manual_completion_sender{event} | ex::then([&log, id]() noexcept {
+                   return ex::just() | ex::then([&log, id]() noexcept { add_to_log(log, id); });
+               });
     };
     auto entries = ex::enter_scopes(delayed(first, 'a'), delayed_failure(failure, false), delayed(second, 'b'));
-    auto op      = ex::connect(std::move(entries), record_receiver{log});
+    auto op      = ex::connect(entries, record_receiver{log});
 
     // Act
     ex::start(op);
@@ -328,7 +335,7 @@ void test_entry_error_takes_precedence_over_stopped(bool stop_first) {
     manual_completion_event error, stopped, exit;
     auto                    entries = ex::enter_scopes(
         delayed_failure(error, false), delayed_failure(stopped, true), ex::just(manual_completion_sender{exit}));
-    auto op = ex::connect(std::move(entries), record_receiver{log});
+    auto op = ex::connect(entries, record_receiver{log});
 
     // Act
     ex::start(op);
@@ -351,11 +358,11 @@ void test_entry_failure_requests_stop_for_entries_only() {
                      ASSERT(token.stop_requested());
                      return ex::read_env(ex::get_stop_token) | ex::then([&](auto exit_token) noexcept {
                                 ASSERT(exit_token.stop_possible() && !exit_token.stop_requested());
-                                log += 'x';
+                                add_to_log(log, 'x');
                             });
                           });
-    auto        entries = ex::enter_scopes(failing_entry_sender{false}, std::move(entry));
-    auto        op      = ex::connect(std::move(entries), record_receiver{log});
+    auto        entries = ex::enter_scopes(failing_entry_sender{false}, entry);
+    auto        op      = ex::connect(entries, record_receiver{log});
 
     // Act
     ex::start(op);
@@ -374,6 +381,7 @@ void test_entry_selects_exit_in_child_environment() {
                      else
                          return ex::just();
                  });
+    test::use(entry);
 
     // Act
     using direct_exit   = ex::exit_scope_sender_of_t<decltype(entry), env>;
@@ -434,6 +442,7 @@ void test_noncopyable_error_reference() {
     // Arrange
     std::unique_ptr<int> error;
     auto                 entry = test::scopes::reference_error_sender{error};
+    test::use(entry);
 
     // Act
     using sender = decltype(ex::enter_scopes(ex::just(ex::just()), entry));
@@ -448,6 +457,7 @@ void test_noncopyable_error_reference() {
 void test_invalid_scopes() {
     // Arrange
     auto valid = ex::just(ex::just());
+    test::use(valid);
 
     // Act
     using conditional = decltype(ex::enter_scopes(valid, ex::just(conditional_exit{})));
@@ -470,12 +480,13 @@ void test_reference_error() {
     auto entries = ex::enter_scopes(ex::just(manual_completion_sender{event}), reference_error_sender{error});
     using exit   = ex::exit_scope_sender_of_t<decltype(entries), ex::env<>>;
     using sigs   = ex::completion_signatures_of_t<decltype(entries), ex::env<>>;
-    auto op      = ex::connect(std::move(entries), record_receiver{log});
+    auto op      = ex::connect(entries, record_receiver{log});
 
     // Act
     ex::start(op);
     ASSERT(log.empty());
     error = 0;
+    test::use(error);
     event.complete();
 
     // Assert
@@ -491,12 +502,13 @@ void test_throwing_scope_move() {
     std::string log;
     auto        entries = ex::enter_scopes(scope(log, 'A'), throwing_scope_sender<transfer_failure::move>{fail});
     fail                = true;
+    test::use(fail);
 
     // Act
     try {
         static_cast<void>(ex::connect(std::move(entries), record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (transfer_failure error) {
+    } catch (const test::exception<transfer_failure>& error) {
         ASSERT(error == transfer_failure::move);
     }
 
@@ -512,12 +524,13 @@ void test_throwing_scope_copy() {
     std::string log;
     auto        entries = ex::enter_scopes(scope(log, 'A'), throwing_scope_sender<transfer_failure::copy>{fail});
     fail                = true;
+    test::use(fail);
 
     // Act
     try {
         static_cast<void>(ex::connect(entries, record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (transfer_failure error) {
+    } catch (const test::exception<transfer_failure>& error) {
         ASSERT(error == transfer_failure::copy);
     }
 
@@ -533,6 +546,7 @@ void test_connect_signatures() {
     std::string log;
     auto        first = ex::enter_scopes(throwing_entry<17>{}, ex::just(ex::just()));
     auto        later = ex::enter_scopes(ex::just(ex::just()), throwing_entry<17>{});
+    test::use(first, later);
 
     // Act
     using env  = ex::env<>;
@@ -540,8 +554,8 @@ void test_connect_signatures() {
     using sigs = ex::completion_signatures_of_t<decltype(later), env>;
 
     // Assert
-    static_assert(!noexcept(ex::connect(std::move(first), record_receiver{log})));
-    static_assert(!noexcept(ex::connect(std::move(later), record_receiver{log})));
+    static_assert(!noexcept(ex::connect(first, record_receiver{log})));
+    static_assert(!noexcept(ex::connect(later, record_receiver{log})));
     static_assert(std::same_as<sigs, ex::completion_signatures<ex::set_value_t(exit)>>);
     static_assert(std::same_as<sigs, ex::completion_signatures_of_t<decltype(first), env>>);
 }
@@ -555,7 +569,7 @@ void test_connect_failure() {
         try {
             static_cast<void>(ex::connect(std::move(entries), record_receiver{log}));
             ASSERT_UNREACHABLE();
-        } catch (int error) {
+        } catch (const test::exception<int>& error) {
             ASSERT(error == 17);
         }
 
@@ -575,9 +589,9 @@ void test_exception_rollback() {
 
     // Act
     try {
-        ex::sync_wait(std::move(sender));
+        ex::sync_wait(sender);
         ASSERT_UNREACHABLE();
-    } catch (int error) {
+    } catch (const test::exception<int>& error) {
         ASSERT(error == 17);
     }
 
@@ -588,34 +602,37 @@ void test_exception_rollback() {
 } // namespace
 
 TEST(exec_enter_scopes) {
-    test_empty_scope();
-    test_single_scope_decay_copy();
-    test_single_scope_lifetime();
-    test_nothrow_entry_signatures();
-    test_separate_exit();
-    test_exit_connect_noexcept();
-    test_within_combined_scopes();
-    test_failure_signatures();
-    test_rollback();
-    test_exit_by_reference();
-    test_move_only_exit();
-    test_concurrent_scopes();
-    test_concurrent_rollback(false);
-    test_concurrent_rollback(true);
-    test_failure_with_multiple_pending_entries();
-    test_entry_error_takes_precedence_over_stopped(false);
-    test_entry_error_takes_precedence_over_stopped(true);
-    test_entry_failure_requests_stop_for_entries_only();
-    test_entry_selects_exit_in_child_environment();
-    test_exit_requires_nothrow_connection_in_child_environment();
-    test_noncopyable_error_reference();
-    test_invalid_scopes();
-    test_reference_error();
+    BEMAN_EXECUTION_TRY {
+        test_empty_scope();
+        test_single_scope_decay_copy();
+        test_single_scope_lifetime();
+        test_nothrow_entry_signatures();
+        test_separate_exit();
+        test_exit_connect_noexcept();
+        test_within_combined_scopes();
+        test_failure_signatures();
+        test_rollback();
+        test_exit_by_reference();
+        test_move_only_exit();
+        test_concurrent_scopes();
+        test_concurrent_rollback(false);
+        test_concurrent_rollback(true);
+        test_failure_with_multiple_pending_entries();
+        test_entry_error_takes_precedence_over_stopped(false);
+        test_entry_error_takes_precedence_over_stopped(true);
+        test_entry_failure_requests_stop_for_entries_only();
+        test_entry_selects_exit_in_child_environment();
+        test_exit_requires_nothrow_connection_in_child_environment();
+        test_noncopyable_error_reference();
+        test_invalid_scopes();
+        test_reference_error();
 #ifdef __cpp_exceptions
-    test_throwing_scope_move();
-    test_throwing_scope_copy();
-    test_connect_signatures();
-    test_connect_failure();
-    test_exception_rollback();
+        test_throwing_scope_move();
+        test_throwing_scope_copy();
+        test_connect_signatures();
+        test_connect_failure();
+        test_exception_rollback();
 #endif
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

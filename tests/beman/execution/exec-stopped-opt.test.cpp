@@ -41,14 +41,14 @@ auto test_stopped_as_optional() -> void {
     using sigs_of_sndr1         = test_std::completion_signatures_of_t<decltype(sndr1), test_detail::sync_wait_env>;
     static_assert(
         std::same_as<sigs_of_sndr1, test_std::completion_signatures<test_std::set_value_t(std::optional<int>)>>);
-    auto [i] = test_std::sync_wait(std::move(sndr1)).value();
+    auto [i] = test_std::sync_wait(sndr1).value_or(std::tuple<std::optional<int>>{});
     ASSERT(i == 42);
 
     test_std::sender auto sndr2 = test_std::stopped_as_optional(test::optional_sender<int>{});
     using sigs_of_sndr2 = test_std::completion_signatures_of_t<decltype(sndr2), test_std::detail::sync_wait_env>;
     static_assert(
         std::same_as<sigs_of_sndr2, test_std::completion_signatures<test_std::set_value_t(std::optional<int>)>>);
-    auto [opt] = test_std::sync_wait(std::move(sndr2)).value();
+    auto [opt] = test_std::sync_wait(sndr2).value_or(std::tuple<std::optional<int>>{std::optional<int>{0}});
     ASSERT(!opt.has_value());
 }
 
@@ -71,7 +71,7 @@ struct optional_receiver {
     std::optional<std::optional<int>>* result;
 
     auto get_env() const noexcept { return env; }
-    auto set_value(std::optional<int> value) && noexcept -> void { result->emplace(std::move(value)); }
+    auto set_value(std::optional<int> value) && noexcept -> void { result->emplace(value); }
     auto set_error(auto&&) && noexcept -> void { ASSERT_UNREACHABLE(); }
     auto set_stopped() && noexcept -> void { ASSERT_UNREACHABLE(); }
 };
@@ -101,7 +101,7 @@ auto test_stopped_as_optional_on_run_loop() -> void {
 
     std::optional<std::optional<int>> active_result, stopped_result;
     auto active_op  = test_std::connect(sndr, optional_receiver{{active.get_token()}, &active_result});
-    auto stopped_op = test_std::connect(std::move(sndr), optional_receiver{{stopped.get_token()}, &stopped_result});
+    auto stopped_op = test_std::connect(sndr, optional_receiver{{stopped.get_token()}, &stopped_result});
     test_std::start(active_op);
     test_std::start(stopped_op);
     ASSERT(!active_result && !stopped_result);
@@ -116,7 +116,10 @@ auto test_stopped_as_optional_on_run_loop() -> void {
 // ----------------------------------------------------------------------------
 
 TEST(exec_stopped_as_optional) {
-    test_stopped_as_optional();
-    test_stopped_as_optional_attributes();
-    test_stopped_as_optional_on_run_loop();
+    BEMAN_EXECUTION_TRY {
+        test_stopped_as_optional();
+        test_stopped_as_optional_attributes();
+        test_stopped_as_optional_on_run_loop();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

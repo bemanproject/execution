@@ -84,6 +84,7 @@ struct counting_memory_resource final : std::pmr::memory_resource {
     std::size_t allocations{};
     std::size_t deallocations{};
 
+  private:
     auto do_allocate(std::size_t bytes, std::size_t alignment) -> void* override {
         ++allocations;
         return ::operator new(bytes, std::align_val_t{alignment});
@@ -140,8 +141,8 @@ struct stop_token_receiver {
     bool*                        result;
 
     auto set_value(bool value) && noexcept -> void { *result = value; }
-    auto set_error(auto&&) && noexcept -> void { ASSERT(nullptr == "task completed with an unexpected error"); }
-    auto set_stopped() && noexcept -> void { ASSERT(nullptr == "task completed unexpectedly stopped"); }
+    auto set_error(auto&&) && noexcept -> void { ASSERT_UNREACHABLE("task completed with an unexpected error"); }
+    auto set_stopped() && noexcept -> void { ASSERT_UNREACHABLE("task completed unexpectedly stopped"); }
     auto get_env() const noexcept -> stop_token_env { return {token}; }
 };
 
@@ -389,7 +390,7 @@ auto test_task_starts_on_own_scheduler(std::thread::id pool_thread) -> void {
     };
 
     // connected to a receiver
-    auto [connected] = test_std::sync_wait(child()).value();
+    auto [connected] = test_std::sync_wait(child()).value_or(std::tuple<bool>{false});
     ASSERT(connected);
 
     // awaited by a task with another scheduler
@@ -399,12 +400,12 @@ auto test_task_starts_on_own_scheduler(std::thread::id pool_thread) -> void {
         ASSERT(std::this_thread::get_id() == id); // back on the parent's scheduler
         co_return result;
     };
-    auto [awaited_by_sender] = test_std::sync_wait(parent()).value();
+    auto [awaited_by_sender] = test_std::sync_wait(parent()).value_or(std::tuple<bool>{false});
     ASSERT(awaited_by_sender);
 
     // awaited directly, i.e. without affine
     auto inline_parent        = []() -> test_std::task<bool, no_affinity> { co_return co_await child(); };
-    auto [awaited_by_awaiter] = test_std::sync_wait(inline_parent()).value();
+    auto [awaited_by_awaiter] = test_std::sync_wait(inline_parent()).value_or(std::tuple<bool>{false});
     ASSERT(awaited_by_awaiter);
 }
 
@@ -415,7 +416,7 @@ auto test_task_start_scheduling() -> void {
 
     auto [pool_thread] = test_std::sync_wait(test_std::schedule(pool.get_scheduler()) |
                                              test_std::then([] { return std::this_thread::get_id(); }))
-                             .value();
+                             .value_or(std::tuple<std::thread::id>{});
     ASSERT(pool_thread != std::this_thread::get_id());
 
     test_task_starts_on_own_scheduler<false>(pool_thread);
@@ -532,11 +533,11 @@ auto test_task_propagates_stop_token() -> void {
         auto [value] =
             test_std::sync_wait(stop_token_task() |
                                 test_std::write_env(test_std::prop{test_std::get_stop_token, source.get_token()}))
-                .value();
+                .value_or(std::tuple<bool>{});
         ASSERT(value);
     }
     {
-        auto [value] = test_std::sync_wait(stop_token_task()).value();
+        auto [value] = test_std::sync_wait(stop_token_task()).value_or(std::tuple<bool>{});
         ASSERT(!value);
     }
 }
@@ -584,7 +585,8 @@ struct test_env {
 
 auto test_task_env() -> void {
     static auto tsk = []() -> test_std::task<int, test_env> { co_return co_await test_std::read_env(test_query); };
-    auto [result]   = test_std::sync_wait(tsk() | test_std::write_env(test_std::prop{test_query, 67})).value();
+    auto [result] =
+        test_std::sync_wait(tsk() | test_std::write_env(test_std::prop{test_query, 67})).value_or(std::tuple<int>{});
     ASSERT(result == 67);
 }
 
@@ -602,23 +604,25 @@ auto test_error_convertible() -> void {
 
 auto test_lvalue_reference() -> void {
     {
+        static int  dummy_int  = 0;
         static int  lvalue_int = 67;
         static auto tsk        = []() -> test_std::task<int&> { co_return lvalue_int; };
         auto [rw]              = test_std::sync_wait(tsk() | test_std::then([](int& i) noexcept {
                                             return std::ref(i); // Avoid decay-copying
                                                      }))
-                                     .value();
+                                     .value_or(std::tuple<int&>{dummy_int});
         static_assert(std::same_as<decltype(rw), std::reference_wrapper<int>>);
         ASSERT(rw == 67);
         ASSERT(&rw.get() == &lvalue_int);
     }
     {
+        static auto dummy_uptr  = std::make_unique<int>(0);
         static auto lvalue_uptr = std::make_unique<int>(42);
         static auto tsk         = []() -> test_std::task<std::unique_ptr<int>&> { co_return lvalue_uptr; };
         auto [rw]               = test_std::sync_wait(tsk() | test_std::then([](std::unique_ptr<int>& p) noexcept {
                                             return std::ref(p); // Avoid decay-copying
                                                       }))
-                                      .value();
+                                      .value_or(std::tuple<std::unique_ptr<int>&>{dummy_uptr});
         static_assert(std::same_as<decltype(rw), std::reference_wrapper<std::unique_ptr<int>>>);
         ASSERT(rw.get() == lvalue_uptr);
         ASSERT(&rw.get() == &lvalue_uptr);
@@ -627,21 +631,24 @@ auto test_lvalue_reference() -> void {
 } // namespace
 
 TEST(exec_task) {
-    test_task_interface();
-    test_task_is_lazy_and_completes_with_values();
-    test_task_awaits_senders_and_tasks();
-    test_task_scheduler_affinity();
-    test_task_start_scheduling();
-    test_task_stopped_completion();
+    BEMAN_EXECUTION_TRY {
+        test_task_interface();
+        test_task_is_lazy_and_completes_with_values();
+        test_task_awaits_senders_and_tasks();
+        test_task_scheduler_affinity();
+        test_task_start_scheduling();
+        test_task_stopped_completion();
 #ifdef __cpp_exceptions
-    test_task_errors();
-    test_task_connect_failed();
+        test_task_errors();
+        test_task_connect_failed();
 #endif
-    test_task_uses_pmr_allocator_arg();
-    test_task_allocator_arg_unrelated_to_allocator_type();
-    test_task_propagates_stop_token();
-    test_task_env();
-    test_error_convertible();
-    test_lifetimes();
-    test_lvalue_reference();
+        test_task_uses_pmr_allocator_arg();
+        test_task_allocator_arg_unrelated_to_allocator_type();
+        test_task_propagates_stop_token();
+        test_task_env();
+        test_error_convertible();
+        test_lifetimes();
+        test_lvalue_reference();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

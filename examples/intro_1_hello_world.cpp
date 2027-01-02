@@ -24,7 +24,8 @@ using namespace std::string_literals;
 // Please see the explanation in docs/intro_examples.md for an explanation.
 
 int main() {
-    // clang-format off
+    BEMAN_EXECUTION_TRY {
+        // clang-format off
     auto [result] =
     ex::sync_wait(
         ex::when_all(
@@ -33,7 +34,9 @@ int main() {
         ) | ex::then([](auto const& s1, auto const& s2) { return s1 + s2; })
         ).value_or(std::tuple(""s))
         ;
-    // clang-format on
+        // clang-format on
 
-    // std::cout << std::get<0>(v) << '\n';
+        std::cout << "result: " << result << '\n';
+    }
+    BEMAN_EXECUTION_CATCH(...) { std::cerr << "Unknown exception caught\n"; }
 }

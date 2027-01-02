@@ -83,7 +83,7 @@ struct token {
 
 struct test_association_default {};
 struct test_association_non_default {
-    test_association_non_default(int) {}
+    explicit test_association_non_default(int) {}
 };
 template <bool Ctor, bool Assign, bool Conversion, bool Try, typename AssociateBase = test_association_default>
 struct test_association : AssociateBase {

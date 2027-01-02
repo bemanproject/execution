@@ -133,9 +133,12 @@ auto spawn() -> void {
 } // namespace
 
 TEST(exec_scope_simple_counting) {
-    general();
-    ctor();
-    mem();
-    token();
-    spawn();
+    BEMAN_EXECUTION_TRY {
+        general();
+        ctor();
+        mem();
+        token();
+        spawn();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

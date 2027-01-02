@@ -20,7 +20,7 @@ struct with_error {
     type error;
 };
 template <typename E>
-with_error(E&&) -> with_error<E>;
+with_error(E) -> with_error<E>;
 
 } // namespace beman::execution
 

@@ -217,8 +217,8 @@ add_value(Sender) -> add_value<Sender>;
 
 template <typename Result, test_std::sender... Sender>
 auto test_when_all_results(Result&& res, Sender&&... sender) -> void {
-    auto [result]{
-        test_std::sync_wait(test_sender(test_std::when_all(std::forward<Sender>(sender)...), res)).value_or(false)};
+    auto [result]{test_std::sync_wait(test_sender(test_std::when_all(std::forward<Sender>(sender)...), res))
+                      .value_or(std::tuple<bool>{false})};
     ASSERT(result);
 }
 
@@ -277,7 +277,8 @@ auto test_when_all() -> void {
 }
 
 auto test_when_all_attrs() -> void {
-    auto s = test_std::when_all(completion_domain_sender<domain<0>>{}, completion_domain_sender<domain<0>>{});
+    [[maybe_unused]] auto s =
+        test_std::when_all(completion_domain_sender<domain<0>>{}, completion_domain_sender<domain<0>>{});
     static_assert(std::same_as<decltype(test_std::get_completion_domain<test_std::set_value_t>(test_std::get_env(s))),
                                domain<0>>);
 }
@@ -340,42 +341,43 @@ struct stopped_only_receiver {
 
 auto test_when_all_no_value_completions() -> void {
     {
-        auto s = test_std::when_all(test_std::just_error(42));
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just_error(42));
         static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
         test::check_type<test_std::completion_signatures<test_std::set_error_t(int)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(test_std::just_stopped());
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just_stopped());
         static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
         test::check_type<test_std::completion_signatures<test_std::set_stopped_t()>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(test_std::just(42), test_std::just_error(17));
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just(42), test_std::just_error(17));
         static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
         test::check_type<test_std::completion_signatures<test_std::set_error_t(int)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(test_std::just(42), test_std::just_stopped());
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just(42), test_std::just_stopped());
         static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
         test::check_type<test_std::completion_signatures<test_std::set_stopped_t()>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(multi_sender<>{});
+        [[maybe_unused]] auto s = test_std::when_all(multi_sender<>{});
         static_assert(test_std::sender_in<decltype(s), test_std::env<>>);
         test::check_type<test_std::completion_signatures<>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s_zero = test_std::when_all(dependent_multi_sender<test_std::set_error_t(int)>{});
+        [[maybe_unused]] auto s_zero = test_std::when_all(dependent_multi_sender<test_std::set_error_t(int)>{});
         static_assert(test_std::sender_in<decltype(s_zero), test_std::env<>>);
         test::check_type<test_std::completion_signatures<test_std::set_error_t(int)>>(
             test_std::get_completion_signatures<decltype(s_zero), test_std::env<>>());
 
-        auto s_two = test_std::when_all(dependent_multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>{});
+        [[maybe_unused]] auto s_two =
+            test_std::when_all(dependent_multi_sender<test_std::set_value_t(), test_std::set_value_t(int)>{});
         static_assert(!test_std::sender_in<decltype(s_two), test_std::env<>>);
     }
 
@@ -404,7 +406,7 @@ auto test_when_all_no_value_completions() -> void {
 
 struct throwing_move_x {
     throwing_move_x() = default;
-    throwing_move_x(throwing_move_x&&) noexcept(false) {}
+    throwing_move_x(throwing_move_x&&) noexcept(false) {} // NOLINT(bugprone-unsafe-to-allow-exceptions)
 };
 
 struct copy_throws {
@@ -462,38 +464,38 @@ struct eptr_capture_receiver {
 
 auto test_when_all_exception_signatures() -> void {
     {
-        auto s = test_std::when_all(test_std::just(throwing_move_x{}));
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just(throwing_move_x{}));
         test::check_type<test_std::completion_signatures<test_std::set_value_t(throwing_move_x),
                                                          test_std::set_error_t(std::exception_ptr)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(test_std::just(42), test_std::just(throwing_move_x{}));
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just(42), test_std::just(throwing_move_x{}));
         test::check_type<test_std::completion_signatures<test_std::set_value_t(int, throwing_move_x),
                                                          test_std::set_error_t(std::exception_ptr)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(test_std::just_error(throwing_move_x{}));
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just_error(throwing_move_x{}));
         test::check_type<test_std::completion_signatures<test_std::set_error_t(throwing_move_x),
                                                          test_std::set_error_t(std::exception_ptr)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(
+        [[maybe_unused]] auto s = test_std::when_all(
             multi_sender<test_std::set_value_t(throwing_move_x), test_std::set_error_t(std::exception_ptr)>{});
         test::check_type<test_std::completion_signatures<test_std::set_value_t(throwing_move_x),
                                                          test_std::set_error_t(std::exception_ptr)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(multi_sender<test_std::set_value_t(const copy_throws&)>{});
+        [[maybe_unused]] auto s = test_std::when_all(multi_sender<test_std::set_value_t(const copy_throws&)>{});
         test::check_type<test_std::completion_signatures<test_std::set_value_t(copy_throws),
                                                          test_std::set_error_t(std::exception_ptr)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
     {
-        auto s = test_std::when_all(test_std::just(42));
+        [[maybe_unused]] auto s = test_std::when_all(test_std::just(42));
         test::check_type<test_std::completion_signatures<test_std::set_value_t(int)>>(
             test_std::get_completion_signatures<decltype(s), test_std::env<>>());
     }
@@ -723,25 +725,23 @@ auto test_when_all_env_forwarding() -> void {
 // ----------------------------------------------------------------------------
 
 TEST(exec_when_all) {
-    static_assert(std::same_as<const test_std::when_all_t, decltype(test_std::when_all)>);
-    static_assert(std::same_as<const test_std::when_all_with_variant_t, decltype(test_std::when_all_with_variant)>);
-
     BEMAN_EXECUTION_TRY {
+        static_assert(std::same_as<const test_std::when_all_t, decltype(test_std::when_all)>);
+        static_assert(
+            std::same_as<const test_std::when_all_with_variant_t, decltype(test_std::when_all_with_variant)>);
+
         test_when_all();
         test_when_all_attrs();
         test_when_all_with_variant();
         test_when_all_no_value_completions();
         test_when_all_exception_signatures();
         test_when_all_env_forwarding();
-    }
-    BEMAN_EXECUTION_CATCH(...) {
-        // NOLINTNEXTLINE(cert-dcl03-c,hicpp-static-assert,misc-static-assert)
-        ASSERT(nullptr == "the when_all tests shouldn't throw");
-    }
 
-    test_when_all_attributes();
+        test_when_all_attributes();
 
-    test::lifetime(test_std::when_all(test_std::just(42),
-                                      std::invoke([]() -> test_std::task<> { co_await test_std::just_stopped(); })));
-    test::lifetime([](auto sched) { return test_std::when_all(test_std::schedule(sched)); });
+        test::lifetime(test_std::when_all(
+            test_std::just(42), std::invoke([]() -> test_std::task<> { co_await test_std::just_stopped(); })));
+        test::lifetime([](const auto& sched) { return test_std::when_all(test_std::schedule(sched)); });
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

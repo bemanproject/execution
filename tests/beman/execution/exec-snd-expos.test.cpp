@@ -1302,13 +1302,12 @@ auto test_overload_set() -> void {
     static_assert(requires { test_detail::overload_set([](auto) {}, [](int) {}); });
     static_assert(requires { test_detail::overload_set([](auto) {}, [](int) {})(0); });
     static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0); });
-    static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0l); });
-    static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0l) == 1);
+    static_assert(requires { test_detail::overload_set{[](auto) {}, [](int) {}}(0L); });
+    static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0L) == 1);
     static_assert(test_detail::overload_set{[](auto) { return 1; }, [](int) { return 2; }}(0) == 2);
 }
 
 auto test_not_a_sender() -> void {
-    static_assert(0 < sizeof(beman::execution::detail::not_a_sender));
     static_assert(test_std::sender<beman::execution::detail::not_a_sender>);
     static_assert(!test_std::sender_in<beman::execution::detail::not_a_sender, test_std::env<>>);
 #ifdef BEMAN_EXECUTION_HAS_CONSTEXPR_EXCEPTIONS
@@ -1317,8 +1316,12 @@ auto test_not_a_sender() -> void {
 }
 
 auto test_not_a_scheduler() -> void {
-    static_assert(0 < sizeof(beman::execution::detail::not_a_scheduler));
     static_assert(test_std::scheduler<beman::execution::detail::not_a_scheduler>);
+    static_assert(
+        test_std::sender<decltype(::beman::execution::schedule(beman::execution::detail::not_a_scheduler()))>);
+    static_assert(
+        !test_std::sender_in<decltype(::beman::execution::schedule(beman::execution::detail::not_a_scheduler())),
+                             test_std::env<>>);
 }
 
 auto test_call_with_default() -> void {
@@ -1393,10 +1396,11 @@ auto test_emplace_from() -> void {
     static_assert(!noexcept(int(test_detail::emplace_from{[]() { return 0; }})));
     static_assert(noexcept(int(test_detail::emplace_from{[]() noexcept { return 0; }})));
 
-    ASSERT(42 == test_detail::emplace_from{[]() { return 42; }}());
-    ASSERT(42 == test_detail::emplace_from{[]() noexcept { return 42; }}());
-    ASSERT(42 == test_detail::emplace_from{[]() { return 42; }});
-    ASSERT(42 == test_detail::emplace_from{[]() noexcept { return 42; }});
+    int value{42};
+    ASSERT(value == test_detail::emplace_from{[value]() { return value; }}());
+    ASSERT(value == test_detail::emplace_from{[value]() noexcept { return value; }}());
+    ASSERT(value == static_cast<int>(test_detail::emplace_from{[value]() { return value; }}));
+    ASSERT(value == static_cast<int>(test_detail::emplace_from{[value]() noexcept { return value; }}));
 }
 
 auto test_on_stop_request() -> void {
@@ -1450,7 +1454,7 @@ auto test_allocator_aware_forward() -> void {
             std::same_as<aaf_aware&, decltype(test_detail::allocator_aware_forward(obj, aaf_no_alloc_context{}))>);
         static_assert(
             std::same_as<aaf_aware&&,
-                         decltype(test_detail::allocator_aware_forward(std::move(obj), aaf_no_alloc_context{}))>);
+                         decltype(test_detail::allocator_aware_forward(aaf_aware{}, aaf_no_alloc_context{}))>);
         static_assert(
             std::same_as<const aaf_aware&,
                          decltype(test_detail::allocator_aware_forward(std::as_const(obj), aaf_no_alloc_context{}))>);
@@ -1467,7 +1471,9 @@ auto test_allocator_aware_forward() -> void {
             std::same_as<aaf_aware, decltype(test_detail::allocator_aware_forward(obj, aaf_alloc_context{}))>);
         auto copied{test_detail::allocator_aware_forward(obj, aaf_alloc_context{})};
         assert(copied.alloc_id == 17 && !copied.moved);
+        // NOLINTBEGIN(performance-move-const-arg)
         auto moved{test_detail::allocator_aware_forward(std::move(obj), aaf_alloc_context{})};
+        // NOLINTEND(performance-move-const-arg)
         assert(moved.alloc_id == 17 && moved.moved);
     }
     // product types pass the allocator to their elements
@@ -1481,10 +1487,50 @@ auto test_allocator_aware_forward() -> void {
         assert(copied.template get<0>().alloc_id == 17 && !copied.template get<0>().moved);
         assert(copied.template get<1>() == 5);
         assert(copied.template get<2>().alloc_id == 17);
+        // NOLINTBEGIN(performance-move-const-arg)
         auto moved{test_detail::allocator_aware_forward(std::move(p), aaf_alloc_context{})};
+        // NOLINTEND(performance-move-const-arg)
         assert(moved.template get<0>().alloc_id == 17 && moved.template get<0>().moved);
         assert(moved.template get<2>().moved);
     }
+}
+
+struct connect_with_receiver {
+    using receiver_concept = test_std::receiver_tag;
+};
+
+template <typename Tag, bool Expect>
+auto test_basic_sender_connect_with() -> void {
+    using sender = test_detail::basic_sender<Tag, int>;
+    using type   = typename connect_with_receiver::receiver_concept;
+    static_assert(std::same_as<type, test_std::receiver_tag>);
+    static_assert(test_std::sender<sender>);
+    static_assert(test_std::receiver<connect_with_receiver>);
+
+    static_assert(Expect == requires {
+        { Tag::impls_for::connect };
+    });
+
+    [[maybe_unused]] auto state{test_std::connect(sender{}, connect_with_receiver{})};
+    static_assert(Expect == std::same_as<decltype(state), typename Tag::state>);
+}
+
+struct basic_sender_connect_default_tag {
+    struct state {};
+};
+struct basic_sender_connect_custom_tag {
+    struct state {
+        using operation_state_concept = test_std::operation_state_tag;
+        auto start() noexcept -> void {}
+    };
+    struct impls_for {
+        static constexpr auto connect{[](auto&&, auto&&) -> state { return {}; }};
+    };
+};
+
+auto test_basic_sender_connect() -> void {
+    test_basic_sender_connect_with<basic_sender_connect_default_tag, false>();
+    test_basic_sender_connect_with<basic_sender_connect_custom_tag, true>();
 }
 } // namespace
 
@@ -1526,4 +1572,5 @@ TEST(exec_snd_expos) {
     test_emplace_from();
     test_on_stop_request();
     test_allocator_aware_forward();
+    test_basic_sender_connect();
 }

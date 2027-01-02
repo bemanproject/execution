@@ -27,7 +27,7 @@ auto sleep_sort(std::span<const int> input) -> ex::task<std::vector<int>> {
     ex::simple_counting_scope scope;
     for (auto i : input) {
         ex::spawn(timer.resume_after(std::chrono::milliseconds(i)) |
-                      ex::then([i, &result]() noexcept { result.push_back(i); }),
+                      ex::then([i, &result]() noexcept { result.push_back(i); }), // NOLINT(bugprone-exception-escape)
                   scope.get_token());
     }
     auto sch = co_await ex::read_env(ex::get_start_scheduler);
@@ -37,9 +37,13 @@ auto sleep_sort(std::span<const int> input) -> ex::task<std::vector<int>> {
 } // namespace
 
 auto main() -> int {
-    auto        tick = std::chrono::steady_clock::now();
-    std::vector input{5, 10, 1, 3, 4, 2, 9, 11, 8, 6, 7, 3, 4};
-    auto [result] = ex::sync_wait(sleep_sort(input)).value();
-    auto tock     = std::chrono::steady_clock::now();
-    std::println("result = {}, take {}", result, std::chrono::duration_cast<std::chrono::milliseconds>(tock - tick));
+    BEMAN_EXECUTION_TRY {
+        auto        tick = std::chrono::steady_clock::now();
+        std::vector input{5, 10, 1, 3, 4, 2, 9, 11, 8, 6, 7, 3, 4};
+        auto [result] = ex::sync_wait(sleep_sort(input)).value_or(std::tuple<std::vector<int>>{});
+        auto tock     = std::chrono::steady_clock::now();
+        std::println(
+            "result = {}, take {}", result, std::chrono::duration_cast<std::chrono::milliseconds>(tock - tick));
+    }
+    BEMAN_EXECUTION_CATCH(...) {}
 }

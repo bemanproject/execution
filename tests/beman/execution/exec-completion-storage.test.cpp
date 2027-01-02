@@ -19,15 +19,21 @@ import beman.execution.detail.completion_storage;
 
 // ----------------------------------------------------------------------------
 
+namespace {
 /// Receiver that invokes a function when any of the receiver's completion signals are called.
 template <typename Func>
 struct func_receiver {
     using receiver_concept = test_std::receiver_tag;
 
+    explicit func_receiver(Func f) noexcept : func(std::move(f)) {}
+    func_receiver(const func_receiver&) = delete;
+    func_receiver(func_receiver&&)      = default;
     template <typename... Args>
+    // NOLINTBEGIN(bugprone-exception-escape)
     void set_value(Args&&... args) noexcept {
         std::move(func)(test_std::set_value_t{}, ::std::forward<Args>(args)...);
     }
+    // NOLINTEND(bugprone-exception-escape)
 
     template <typename E>
     void set_error(E&& e) noexcept {
@@ -117,7 +123,8 @@ auto test_store_with_complex_signatures() -> void {
     using storage_t = test_detail::completion_storage<sigs_t>;
     storage_t sut;
     bool      executed{false};
-    auto      recv = func_receiver{[&](auto tag, auto... args) noexcept {
+    // NOLINTBEGIN(performance-unnecessary-value-param)
+    auto recv = func_receiver{[&](auto tag, auto... args) noexcept {
         ASSERT((std::same_as<decltype(tag), test_std::set_value_t>));
         if constexpr (std::is_same_v<std::tuple<decltype(args)...>, std::tuple<double, double, double>>) {
             auto [x, y, z] = std::forward_as_tuple(args...);
@@ -125,10 +132,11 @@ auto test_store_with_complex_signatures() -> void {
             ASSERT(y == 2.71);
             ASSERT(z == 1.61);
         } else {
-            ASSERT(false);
+            ASSERT_UNREACHABLE("unexpected result type");
         }
         executed = true;
     }};
+    // NOLINTEND(performance-unnecessary-value-param)
 
     // Act
     sut.store(test_std::set_value_t{}, 3.14, 2.71, 1.61);
@@ -148,12 +156,16 @@ struct throw_on_move {
     int x;
     int iteration{1};
 
-    throw_on_move(int xx, int i = 1) : x(xx), iteration(i) {}
+    // NOLINTBEGIN(bugprone-easily-swappable-parameters)
+    explicit throw_on_move(int xx, int i = 1) : x(xx), iteration(i) {}
+    // NOLINTEND(bugprone-easily-swappable-parameters)
+    // NOLINTBEGIN(bugprone-exception-escape,performance-noexcept-move-constructor)
     throw_on_move(throw_on_move&& other) : x(other.x), iteration(other.iteration) {
         if (--iteration <= 0) {
             BEMAN_EXECUTION_THROW(std::runtime_error("throw_on_move"));
         }
     }
+    // NOLINTEND(bugprone-exception-escape,performance-noexcept-move-constructor)
     throw_on_move(const throw_on_move&) = delete;
 };
 
@@ -167,20 +179,22 @@ auto test_throw_on_move_when_storing() -> void {
     using storage_t = test_detail::completion_storage<sigs_t>;
     storage_t sut;
     bool      executed{false};
-    auto      recv = func_receiver{[&](auto tag, auto data) noexcept {
+    // NOLINTBEGIN(performance-unnecessary-value-param)
+    auto recv = func_receiver{[&](auto tag, auto data) noexcept {
         ASSERT((std::same_as<decltype(tag), test_std::set_error_t>));
         if constexpr (std::is_same_v<std::remove_cvref_t<decltype(data)>, std::exception_ptr>) {
             try {
                 std::rethrow_exception(data);
-                ASSERT(false);
+                ASSERT_UNREACHABLE("expected exception to be thrown");
             } catch (const std::runtime_error& e) {
                 ASSERT(std::string(e.what()) == "throw_on_move");
             }
         } else {
-            ASSERT(false);
+            ASSERT_UNREACHABLE("unexpected result type");
         }
         executed = true;
     }};
+    // NOLINTEND(performance-unnecessary-value-param)
 
     // Act
     sut.store(test_std::set_value_t{}, throw_on_move{42});
@@ -198,20 +212,22 @@ auto test_throw_on_move_when_completing() -> void {
     using storage_t = test_detail::completion_storage<sigs_t>;
     storage_t sut;
     bool      executed{false};
-    auto      recv = func_receiver{[&](auto tag, auto data) noexcept {
+    // NOLINTBEGIN(performance-unnecessary-value-param)
+    auto recv = func_receiver{[&](auto tag, auto data) noexcept {
         ASSERT((std::same_as<decltype(tag), test_std::set_error_t>));
         if constexpr (std::is_same_v<std::remove_cvref_t<decltype(data)>, std::exception_ptr>) {
             try {
                 std::rethrow_exception(data);
-                ASSERT(false);
+                ASSERT_UNREACHABLE("expected exception to be thrown");
             } catch (const std::runtime_error& e) {
                 ASSERT(std::string(e.what()) == "throw_on_move");
             }
         } else {
-            ASSERT(false);
+            ASSERT_UNREACHABLE("unexpected result type");
         }
         executed = true;
     }};
+    // NOLINTEND(performance-unnecessary-value-param)
 
     // Act
     sut.store(test_std::set_value_t{}, throw_on_move{42, 2}); // will throw on the second move
@@ -232,6 +248,7 @@ auto test_throw_on_move_signatures() -> void {
     static_assert(std::same_as<test_detail::completion_storage<expected>::completion_signatures, expected>);
     static_assert(std::is_nothrow_move_constructible_v<storage>);
 }
+} // namespace
 
 TEST(exec_completion_storage) {
     test_store_trivial_set_value();

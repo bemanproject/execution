@@ -56,7 +56,7 @@ struct lifetime_scheduler {
         bool*          alive;
         scheduler_type sched;
         env(bool* alive, scheduler_type sched) : alive(alive), sched(sched) {}
-        env(env&& other) : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
+        env(env&& other) noexcept : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
         ~env() { ASSERT(!this->alive || *this->alive || this->completing); }
         bool completing{false};
         auto query(test_std::get_completion_scheduler_t<test_std::set_value_t>) const noexcept -> lifetime_scheduler {
@@ -82,7 +82,7 @@ struct lifetime_scheduler {
         }
         auto get_env() const noexcept -> env { return {this->alive, this->sched}; }
         sender(bool* alive, scheduler_type sched) : alive(alive), sched(sched) {}
-        sender(sender&& other) : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
+        sender(sender&& other) noexcept : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
         ~sender() { ASSERT(!this->alive || *this->alive || this->completing); }
         template <test_std::receiver Receiver>
         auto connect(Receiver&& r) && noexcept {
@@ -100,13 +100,17 @@ struct lifetime_scheduler {
         : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
     ~lifetime_scheduler() { ASSERT(!this->alive || *this->alive || this->completing); }
     lifetime_scheduler& operator=(const lifetime_scheduler& other) noexcept {
-        this->alive = other.alive;
-        this->sched = other.sched;
+        if (this != &other) {
+            this->alive = other.alive;
+            this->sched = other.sched;
+        }
         return *this;
     }
     lifetime_scheduler& operator=(lifetime_scheduler&& other) noexcept {
-        this->alive = std::exchange(other.alive, nullptr);
-        this->sched = other.sched;
+        if (this != &other) {
+            this->alive = std::exchange(other.alive, nullptr);
+            this->sched = other.sched;
+        }
         return *this;
     }
 
@@ -129,17 +133,21 @@ struct lifetime_allocator {
 
     bool* alive;
     bool  completing{false};
-    lifetime_allocator(bool* alive) : alive(alive) {}
+    explicit lifetime_allocator(bool* alive) : alive(alive) {}
     template <typename U>
-    lifetime_allocator(const lifetime_allocator<U>& other) noexcept : alive(other.alive) {}
+    explicit lifetime_allocator(const lifetime_allocator<U>& other) noexcept : alive(other.alive) {}
     lifetime_allocator(const lifetime_allocator& other) noexcept : alive(other.alive) {}
     lifetime_allocator(lifetime_allocator&& other) noexcept : alive(std::exchange(other.alive, nullptr)) {}
     lifetime_allocator& operator=(const lifetime_allocator& other) noexcept {
-        this->alive = other.alive;
+        if (this != &other) {
+            this->alive = other.alive;
+        }
         return *this;
     }
     lifetime_allocator& operator=(lifetime_allocator&& other) noexcept {
-        this->alive = std::exchange(other.alive, nullptr);
+        if (this != &other) {
+            this->alive = std::exchange(other.alive, nullptr);
+        }
         return *this;
     }
     ~lifetime_allocator() { ASSERT(!this->alive || *this->alive || this->completing); }
@@ -161,24 +169,28 @@ struct lifetime_stop_token {
         Callback callback;
         bool*    alive;
         bool     completing{false};
-        callback_type(lifetime_stop_token token, Callback c) : callback(::std::move(c)), alive(token.alive) {}
+        callback_type(const lifetime_stop_token& token, Callback c) : callback(::std::move(c)), alive(token.alive) {}
         ~callback_type() { ASSERT(*this->alive || this->completing); }
         auto set_completing() noexcept -> void { this->completing = true; }
     };
     bool* alive;
     bool  completing{false};
-    lifetime_stop_token(bool* alive) noexcept : alive(alive) {}
+    explicit lifetime_stop_token(bool* alive) noexcept : alive(alive) {}
     lifetime_stop_token(const lifetime_stop_token& other) noexcept = default;
     lifetime_stop_token(lifetime_stop_token&& other) noexcept
         : alive(std::exchange(other.alive, nullptr)), completing(other.completing) {}
     ~lifetime_stop_token() { ASSERT(!this->alive || *this->alive || this->completing); }
     lifetime_stop_token& operator=(const lifetime_stop_token& other) noexcept {
-        this->alive = other.alive;
+        if (this != &other) {
+            this->alive = other.alive;
+        }
         return *this;
     }
     lifetime_stop_token& operator=(lifetime_stop_token&& other) noexcept {
-        this->alive      = std::exchange(other.alive, nullptr);
-        this->completing = other.completing;
+        if (this != &other) {
+            this->alive      = std::exchange(other.alive, nullptr);
+            this->completing = other.completing;
+        }
         return *this;
     }
     auto stop_requested() const noexcept -> bool { return false; }
@@ -197,7 +209,9 @@ struct lifetime_receiver_env {
     lifetime_receiver_env(lifetime_receiver_env&& other) noexcept
         : alive(std::exchange(other.alive, nullptr)), loop(other.loop) {}
     ~lifetime_receiver_env() { ASSERT(!this->alive || *this->alive); }
-    auto query(test_std::get_stop_token_t) const noexcept -> lifetime_stop_token { return {this->alive}; }
+    auto query(test_std::get_stop_token_t) const noexcept -> lifetime_stop_token {
+        return lifetime_stop_token{this->alive};
+    }
     auto query(test_std::get_scheduler_t) const noexcept -> lifetime_scheduler {
         return {this->alive, this->loop.get_scheduler()};
     }
@@ -207,9 +221,11 @@ struct lifetime_receiver_env {
     auto query(test_std::get_start_scheduler_t) const noexcept -> lifetime_scheduler {
         return {this->alive, this->loop.get_scheduler()};
     }
-    auto query(test_std::get_allocator_t) const noexcept -> lifetime_allocator<std::byte> { return {this->alive}; }
+    auto query(test_std::get_allocator_t) const noexcept -> lifetime_allocator<std::byte> {
+        return lifetime_allocator<std::byte>{this->alive};
+    }
     auto query(test_std::get_scheduler_allocator_t) const noexcept -> lifetime_allocator<std::byte> {
-        return {this->alive};
+        return lifetime_allocator<std::byte>{this->alive};
     }
 };
 
@@ -255,7 +271,7 @@ auto lifetime(Fun&& fun) -> void {
 
 template <test_std::sender Sender>
 auto lifetime(Sender&& sender) -> void {
-    test::lifetime([&](test::lifetime_scheduler) { return ::std::forward<Sender>(sender); });
+    test::lifetime([&](const test::lifetime_scheduler&) { return ::std::forward<Sender>(sender); });
 }
 
 } // namespace test

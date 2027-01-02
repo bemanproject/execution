@@ -91,8 +91,8 @@ struct stopped_receiver {
     test_std::inplace_stop_token token;
     bool*                        stopped;
 
-    auto set_value() && noexcept -> void { ASSERT(nullptr == "scheduler completed with an unexpected value"); }
-    auto set_error(auto&&) && noexcept -> void { ASSERT(nullptr == "scheduler completed with an unexpected error"); }
+    auto set_value() && noexcept -> void { ASSERT_UNREACHABLE("scheduler completed with an unexpected value"); }
+    auto set_error(auto&&) && noexcept -> void { ASSERT_UNREACHABLE("scheduler completed with an unexpected error"); }
     auto set_stopped() && noexcept -> void { *stopped = true; }
     auto get_env() const noexcept -> stopped_receiver_env { return {token}; }
 };
@@ -108,9 +108,8 @@ auto test_task_scheduler_interface() -> void {
     static_assert(::std::copy_constructible<test_std::task_scheduler>);
     static_assert(test_std::scheduler<test_std::task_scheduler>);
     static_assert(::std::uses_allocator_v<test_std::task_scheduler, ::std::allocator<int>>);
-    static_assert(requires(schedule_sender sender, stopped_receiver receiver) {
-        std::move(sender).connect(std::move(receiver));
-    });
+    static_assert(
+        requires(schedule_sender sender, stopped_receiver receiver) { std::move(sender).connect(receiver); });
     static_assert(!connectable_as_lvalue<schedule_sender>);
 
     const test_std::inline_scheduler base{};
@@ -138,7 +137,7 @@ auto test_task_scheduler_schedule_and_bulk() -> void {
     ASSERT(value == 42);
 
     std::vector<int> values(8uz);
-    std::iota(values.begin(), values.end(), 0);
+    std::iota(values.begin(), values.end(), 0); // NOLINT(boost-use-ranges)
     test_std::sync_wait(test_std::schedule(scheduler) |
                         test_std::bulk(test_std::par, values.size(), [&values](std::size_t i) { values[i] *= 2; }));
     for (std::size_t i = 0; i != values.size(); ++i) {
@@ -166,6 +165,7 @@ struct tracking_memory_resource : std::pmr::memory_resource {
     std::size_t dealloc_count{};
     std::size_t fail_after{static_cast<std::size_t>(-1)};
 
+  private:
     void* do_allocate(std::size_t bytes, std::size_t alignment) override {
 #ifdef __cpp_exceptions
         if (alloc_count >= fail_after) {
@@ -237,7 +237,7 @@ struct test_scheduler {
         auto connect(const auto&) const -> state {
 #ifdef __cpp_exceptions
             if constexpr (Errc != 0) {
-                throw Errc;
+                BEMAN_EXECUTION_THROW(test::exception(Errc));
             }
 #endif
             return state{alive};
@@ -339,11 +339,8 @@ auto test_task_scheduler_schedule_sender_connect_failed() -> void {
         test_std::task_scheduler sch{test_scheduler<67, 1uz>{&alive}};
         auto                     sndr = sch.schedule();
         int                      i    = 0;
-        try {
-            auto _ = test_std::connect(std::move(sndr), noop_receiver{});
-        } catch (int e) {
-            i = e;
-        }
+        BEMAN_EXECUTION_TRY { auto _ = test_std::connect(std::move(sndr), noop_receiver{}); }
+        BEMAN_EXECUTION_CATCH(const test::exception<int>& e) { i = e.val; }
         ASSERT(i == 67);
         ASSERT(alive == 0);
     }
@@ -357,11 +354,8 @@ auto test_task_scheduler_schedule_sender_connect_failed() -> void {
             const auto               base_allocs = mr.alloc_count;
             auto                     sndr        = sch.schedule();
             int                      i           = 0;
-            try {
-                auto _ = test_std::connect(std::move(sndr), noop_receiver{});
-            } catch (int e) {
-                i = e;
-            }
+            BEMAN_EXECUTION_TRY { auto _ = test_std::connect(std::move(sndr), noop_receiver{}); }
+            BEMAN_EXECUTION_CATCH(const test::exception<int>& e) { i = e.val; }
             ASSERT(i == 67);
             ASSERT(alive == 0);
             ASSERT(mr.alloc_count == base_allocs + 1uz);
@@ -383,11 +377,8 @@ auto test_task_scheduler_schedule_op_state_allocation_failed() -> void {
         mr.fail_after                        = base_allocs;
         auto sndr                            = sch.schedule();
         bool failed                          = false;
-        try {
-            auto _ = test_std::connect(std::move(sndr), noop_receiver{});
-        } catch (const std::bad_alloc&) {
-            failed = true;
-        }
+        BEMAN_EXECUTION_TRY { auto _ = test_std::connect(std::move(sndr), noop_receiver{}); }
+        BEMAN_EXECUTION_CATCH(const std::bad_alloc&) { failed = true; }
         ASSERT(failed);
         ASSERT(alive == 0);
         ASSERT(mr.alloc_count == base_allocs);
@@ -399,12 +390,15 @@ auto test_task_scheduler_schedule_op_state_allocation_failed() -> void {
 } // namespace
 
 TEST(exec_task_scheduler) {
-    test_task_scheduler_interface();
-    test_task_scheduler_schedule_and_bulk();
-    test_task_scheduler_stops_before_scheduling();
-    test_task_scheduler_destroy_without_start();
+    BEMAN_EXECUTION_TRY {
+        test_task_scheduler_interface();
+        test_task_scheduler_schedule_and_bulk();
+        test_task_scheduler_stops_before_scheduling();
+        test_task_scheduler_destroy_without_start();
 #ifdef __cpp_exceptions
-    test_task_scheduler_schedule_sender_connect_failed();
-    test_task_scheduler_schedule_op_state_allocation_failed();
+        test_task_scheduler_schedule_sender_connect_failed();
+        test_task_scheduler_schedule_op_state_allocation_failed();
 #endif
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

@@ -172,9 +172,9 @@ struct co_memory {
         return ceiling_division(n, m) * m;
     }
 
-    static auto align_address(void* ptr, ::std::size_t alignment, ::std::size_t least_offset) noexcept -> void* {
+    static auto align_address(::std::size_t alignment, void* ptr, ::std::size_t least_offset) noexcept -> void* {
         auto least = reinterpret_cast<::std::uintptr_t>(static_cast<::std::byte*>(ptr) + least_offset);
-        return reinterpret_cast<void*>(ceiling_align(least, alignment));
+        return reinterpret_cast<void*>(ceiling_align(least, alignment)); // NOLINT(performance-no-int-to-ptr)
     };
 
     using dealloc_fn_t = void (*)(default_align_t*, ::std::size_t) noexcept;
@@ -202,7 +202,9 @@ struct co_memory {
                 alloc_t alloc_(Alloc{});
                 alloc_traits::deallocate(alloc_, ptr, ceiling_division(length, alignof(default_align_t)));
             };
-            ::std::memcpy(static_cast<::std::byte*>(result) + offset_of_dealloc_fn, &dealloc_fn, sizeof(dealloc_fn_t));
+            ::std::memcpy(static_cast<::std::byte*>(result) + offset_of_dealloc_fn,
+                          static_cast<const void*>(&dealloc_fn),
+                          sizeof(dealloc_fn_t));
             return result;
         } else {
             /*
@@ -220,14 +222,16 @@ struct co_memory {
                 allocator_, (n + sizeof(alloc_t) + max_alignment - 1) / alignof(default_align_t));
             dealloc_fn_t dealloc_fn = +[](default_align_t* ptr, ::std::size_t co_state_size) noexcept {
                 auto length     = co_state_size + sizeof(dealloc_fn_t);
-                auto alloc_ptr_ = ::std::launder(static_cast<alloc_t*>(align_address(ptr, alignof(alloc_t), length)));
+                auto alloc_ptr_ = ::std::launder(static_cast<alloc_t*>(align_address(alignof(alloc_t), ptr, length)));
                 alloc_t alloc_  = ::std::move(*alloc_ptr_);
                 ::std::destroy_at(alloc_ptr_);
                 alloc_traits::deallocate(
                     alloc_, ptr, (length + sizeof(alloc_t) + max_alignment - 1) / alignof(default_align_t));
             };
-            ::std::memcpy(static_cast<::std::byte*>(result) + offset_of_dealloc_fn, &dealloc_fn, sizeof(dealloc_fn_t));
-            void(::std::construct_at(static_cast<alloc_t*>(align_address(result, alignof(alloc_t), n)),
+            ::std::memcpy(static_cast<::std::byte*>(result) + offset_of_dealloc_fn,
+                          static_cast<const void*>(&dealloc_fn),
+                          sizeof(dealloc_fn_t));
+            void(::std::construct_at(static_cast<alloc_t*>(align_address(alignof(alloc_t), result, n)),
                                      ::std::move(allocator_)));
             return result;
         }
@@ -235,7 +239,7 @@ struct co_memory {
 
     static auto deallocate(void* ptr, ::std::size_t n) noexcept -> void {
         dealloc_fn_t dealloc_fn = nullptr;
-        ::std::memcpy(&dealloc_fn, static_cast<::std::byte*>(ptr) + n, sizeof(dealloc_fn_t));
+        ::std::memcpy(static_cast<void*>(&dealloc_fn), static_cast<::std::byte*>(ptr) + n, sizeof(dealloc_fn_t));
         dealloc_fn(static_cast<default_align_t*>(ptr), n);
     }
 };
@@ -765,6 +769,7 @@ class promise_base {
   public:
     auto set_state(state_base<Value, Environment>* s) noexcept -> void { this->state_ = s; }
 
+    // NOLINTNEXTLINE(clang-analyzer-core.uninitialized.UndefReturn)
     auto get_state() const noexcept -> state_base<Value, Environment>* { return this->state_; }
 
   private:
@@ -779,7 +784,9 @@ class promise_base<void, Environment> {
   public:
     auto set_state(state_base<void, Environment>* s) noexcept -> void { this->state_ = s; }
 
+    // NOLINTBEGIN(clang-analyzer-core.uninitialized.UndefReturn)
     auto get_state() const noexcept -> state_base<void, Environment>* { return this->state_; }
+    // NOLINTEND(clang-analyzer-core.uninitialized.UndefReturn)
 
   private:
     state_base<void, Environment>* state_{};
