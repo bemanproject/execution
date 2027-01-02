@@ -38,6 +38,5 @@ int main() {
 
         std::cout << "result: " << result << '\n';
     }
-    BEMAN_EXECUTION_CATCH(const std::exception& e) { std::cerr << "Exception: " << e.what() << '\n'; }
     BEMAN_EXECUTION_CATCH(...) { std::cerr << "Unknown exception caught\n"; }
 }
