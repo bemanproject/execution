@@ -82,7 +82,7 @@ struct lifetime_scheduler {
         }
         auto get_env() const noexcept -> env { return {this->alive, this->sched}; }
         sender(bool* alive, scheduler_type sched) : alive(alive), sched(sched) {}
-        sender(sender&& other) : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
+        sender(sender&& other) noexcept : alive(std::exchange(other.alive, nullptr)), sched(other.sched) {}
         ~sender() { ASSERT(!this->alive || *this->alive || this->completing); }
         template <test_std::receiver Receiver>
         auto connect(Receiver&& r) && noexcept {

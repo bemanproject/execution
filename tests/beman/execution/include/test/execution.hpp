@@ -18,6 +18,7 @@ import std;
 #else
 #include <concepts>
 #include <cstddef>
+#include <exception>
 #ifndef _MSC_VER
 #include <iostream>
 #endif
@@ -25,7 +26,7 @@ import std;
 #endif
 
 #define ASSERT(condition) assert(condition)
-#define ASSERT_UNREACHABLE() assert(::test::unreachable_helper())
+#define ASSERT_UNREACHABLE(...) assert(::test::unreachable_helper())
 #define TEST(name) auto main() -> int
 
 namespace beman::execution::detail {}
@@ -34,6 +35,14 @@ namespace test_std    = ::beman::execution;
 namespace test_detail = ::beman::execution::detail;
 
 namespace test {
+
+template <typename T>
+struct exception : ::std::exception {
+    T val;
+    explicit exception(T v) : val(v) {}
+    constexpr bool operator==(T other) const noexcept { return val == other; }
+};
+
 #if 201907L <= __cpp_lib_source_location
 using source_location = ::std::source_location;
 #else

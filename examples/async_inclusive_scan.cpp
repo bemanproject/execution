@@ -26,8 +26,8 @@ template <ex::scheduler                                      Scheduler,
           std::forward_iterator                              ForwardIt,
           std::sentinel_for<ForwardIt>                       Sentinel,
           std::output_iterator<std::iter_value_t<ForwardIt>> OutputIt>
-ex::sender auto
-async_inclusive_scan(Scheduler scheduler, std::size_t tile_count, ForwardIt first, Sentinel last, OutputIt dest) {
+ex::sender auto async_inclusive_scan(
+    const Scheduler& scheduler, std::size_t tile_count, ForwardIt first, Sentinel last, OutputIt dest) {
     const std::size_t n         = std::ranges::distance(first, last);
     const std::size_t tile_size = (n + tile_count - 1) / tile_count;
     return ex::just(std::vector<int>(tile_count + 1)) | ex::let_value([=](std::vector<int>& partials) {
@@ -59,11 +59,15 @@ async_inclusive_scan(Scheduler scheduler, std::size_t tile_count, ForwardIt firs
 } // namespace
 
 auto main() -> int {
-    constexpr std::size_t  n         = 32uz;
-    ex::parallel_scheduler scheduler = ex::get_parallel_scheduler();
-    std::vector<int>       input(n);
-    std::vector<int>       output(input.size());
-    std::iota(input.begin(), input.end(), 1); // NOLINT
-    auto _ = ex::sync_wait(async_inclusive_scan(scheduler, 4, input.begin(), input.end(), output.begin())).value();
-    std::println("{}", output);
+    BEMAN_EXECUTION_TRY {
+        constexpr std::size_t  n         = 32uz;
+        ex::parallel_scheduler scheduler = ex::get_parallel_scheduler();
+        std::vector<int>       input(n);
+        std::vector<int>       output(input.size());
+        std::iota(input.begin(), input.end(), 1); // NOLINT
+        [[maybe_unused]] auto _ =
+            ex::sync_wait(async_inclusive_scan(scheduler, 4, input.begin(), input.end(), output.begin())).value_or({});
+        std::println("{}", output);
+    }
+    BEMAN_EXECUTION_CATCH(...) {}
 }

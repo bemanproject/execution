@@ -175,10 +175,11 @@ auto test_just_attrs() -> void {
         test::thread_pool::scheduler sch;
     };
     test_env env{pool.get_scheduler()};
-    auto domain1 = test_std::get_completion_domain<test_std::set_value_t>(test_std::get_env(test_std::just()), env);
-    auto domain2 =
+    [[maybe_unused]] auto domain1 =
+        test_std::get_completion_domain<test_std::set_value_t>(test_std::get_env(test_std::just()), env);
+    [[maybe_unused]] auto domain2 =
         test_std::get_completion_domain<test_std::set_error_t>(test_std::get_env(test_std::just_error(0)), env);
-    auto domain3 =
+    [[maybe_unused]] auto domain3 =
         test_std::get_completion_domain<test_std::set_stopped_t>(test_std::get_env(test_std::just_stopped()), env);
     static_assert(std::same_as<decltype(domain1), test_domain>);
     static_assert(std::same_as<decltype(domain2), test_domain>);
@@ -207,6 +208,8 @@ struct memory_receiver {
 };
 struct counting_resource : std::pmr::memory_resource {
     std::size_t count{};
+
+  private:
     auto        do_allocate(std::size_t size, std::size_t) -> void* override {
         ++this->count;
         return operator new(size);

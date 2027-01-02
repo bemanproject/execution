@@ -25,11 +25,16 @@ auto test_unstoppable() -> void {
                       return test_std::unstoppable_token<decltype(stop_token)>;
                   });
     test_std::inplace_stop_source source;
-    auto [result1] = *test_std::sync_wait(
-        test_std::write_env(sender, test_std::env{test_std::prop{test_std::get_stop_token, source.get_token()}}));
+    auto [result1] =
+        test_std::sync_wait(
+            test_std::write_env(sender, test_std::env{test_std::prop{test_std::get_stop_token, source.get_token()}}))
+            .value_or({});
     ASSERT(result1 == false);
-    auto [result2] = *test_std::sync_wait(test_std::write_env(
-        test_std::unstoppable(sender), test_std::env{test_std::prop{test_std::get_stop_token, source.get_token()}}));
+    auto [result2] =
+        test_std::sync_wait(
+            test_std::write_env(test_std::unstoppable(sender),
+                                test_std::env{test_std::prop{test_std::get_stop_token, source.get_token()}}))
+            .value_or({});
     ASSERT(result2 == true);
 }
 
@@ -46,5 +51,5 @@ TEST(exec_unstoppable) {
     test_unstoppable();
     test_unstoppable_attributes();
     test::lifetime(test_std::unstoppable(test_std::just()));
-    test::lifetime([](auto sched) { return test_std::unstoppable(test_std::schedule(sched)); });
+    test::lifetime([](const auto& sched) { return test_std::unstoppable(test_std::schedule(sched)); });
 }

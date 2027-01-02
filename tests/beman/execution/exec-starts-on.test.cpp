@@ -111,7 +111,7 @@ auto test_starts_on_completions() {
 auto test_starts_on_start_scheduler() {
     auto [sched] =
         test_std::sync_wait(test_std::starts_on(scheduler{}, test_std::read_env(test_std::get_start_scheduler)))
-            .value();
+            .value_or({});
     static_assert(std::same_as<decltype(sched), scheduler>);
 }
 
@@ -126,21 +126,24 @@ auto test_starts_on_attributes() {
 } // namespace
 
 TEST(exec_starts_on) {
-    static_assert(std::same_as<const test_std::starts_on_t, decltype(test_std::starts_on)>);
-    static_assert(not test_std::scheduler<non_scheduler>);
-    static_assert(test_std::scheduler<scheduler>);
-    static_assert(not test_std::sender<non_sender>);
-    static_assert(test_std::sender<sender>);
+    BEMAN_EXECUTION_TRY {
+        static_assert(std::same_as<const test_std::starts_on_t, decltype(test_std::starts_on)>);
+        static_assert(not test_std::scheduler<non_scheduler>);
+        static_assert(test_std::scheduler<scheduler>);
+        static_assert(not test_std::sender<non_sender>);
+        static_assert(test_std::sender<sender>);
 
-    test_constraints<false>(non_scheduler{}, non_sender{});
-    test_constraints<false>(non_scheduler{}, sender{});
-    test_constraints<false>(scheduler{}, non_sender{});
-    test_constraints<true>(scheduler{}, sender{});
+        test_constraints<false>(non_scheduler{}, non_sender{});
+        test_constraints<false>(non_scheduler{}, sender{});
+        test_constraints<false>(scheduler{}, non_sender{});
+        test_constraints<true>(scheduler{}, sender{});
 
-    test_use(scheduler{}, sender{});
-    test_starts_on_completions();
-    test_starts_on_start_scheduler();
-    test_starts_on_attributes();
-    test::lifetime(test_std::starts_on(test_std::inline_scheduler(), test_std::just()));
-    test::lifetime([](auto sched) { return test_std::starts_on(sched, test_std::just()); });
+        test_use(scheduler{}, sender{});
+        test_starts_on_completions();
+        test_starts_on_start_scheduler();
+        test_starts_on_attributes();
+        test::lifetime(test_std::starts_on(test_std::inline_scheduler(), test_std::just()));
+        test::lifetime([](const auto& sched) { return test_std::starts_on(sched, test_std::just()); });
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

@@ -37,7 +37,7 @@ auto test_bulk() {
     auto b0 = test_std::bulk(test_std::just(), test_std::seq, 1, [](int) {});
 
     static_assert(test_std::sender<decltype(b0)>);
-    auto b0_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b0_env         = test_std::get_env(b0);
     auto b0_completions = test_std::get_completion_signatures<decltype(b0), decltype(b0_env)>();
     static_assert(
         std::is_same_v<
@@ -50,7 +50,7 @@ auto test_bulk() {
     auto b1 = test_std::bulk(test_std::just(), test_std::seq, 5, [&](int i) { counter += i; });
 
     static_assert(test_std::sender<decltype(b1)>);
-    auto b1_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b1_env         = test_std::get_env(b0);
     auto b1_completions = test_std::get_completion_signatures<decltype(b1), decltype(b1_env)>();
     static_assert(
         std::is_same_v<
@@ -70,7 +70,7 @@ auto test_bulk() {
             results[index] = vec[index] * b[index];
         });
     static_assert(test_std::sender<decltype(b2)>);
-    auto b2_env         = test_std::get_env(b2);
+    [[maybe_unused]] auto b2_env         = test_std::get_env(b2);
     auto b2_completions = test_std::get_completion_signatures<decltype(b2), decltype(b2_env)>();
     static_assert(std::is_same_v<decltype(b2_completions),
                                  test_std::completion_signatures<test_std::set_value_t(std::vector<int>),
@@ -92,7 +92,7 @@ auto test_bulk_predecessor_result() {
                         ASSERT(ptr && *ptr == 114);
                         ASSERT(i == 0);
                      });
-        auto [ptr] = test_std::sync_wait(std::move(sndr)).value();
+        auto [ptr] = test_std::sync_wait(std::move(sndr)).value_or({});
         ASSERT(ptr && *ptr == 114);
     }
     {
@@ -101,7 +101,7 @@ auto test_bulk_predecessor_result() {
                         ASSERT(ptr && *ptr == 514);
                         ASSERT(i == 0 && j == 1);
                      });
-        auto [ptr] = test_std::sync_wait(std::move(sndr)).value();
+        auto [ptr] = test_std::sync_wait(std::move(sndr)).value_or({});
         ASSERT(ptr && *ptr == 514);
     }
     {
@@ -110,7 +110,7 @@ auto test_bulk_predecessor_result() {
                         ASSERT(ptr && *ptr == 114);
                         ASSERT(i == 0);
                      });
-        auto [ptr] = test_std::sync_wait(std::move(sndr)).value();
+        auto [ptr] = test_std::sync_wait(std::move(sndr)).value_or({});
         ASSERT(ptr && *ptr == 114);
     }
     {
@@ -118,14 +118,14 @@ auto test_bulk_predecessor_result() {
             test_std::sync_wait(
                 test_std::just(std::vector{1, 2, 3, 4}) |
                 test_std::bulk(test_std::par, 4uz, [](std::size_t i, std::vector<int>& vec) noexcept { vec[i] *= 2; }))
-                .value();
+                .value_or({});
         ASSERT((vec == std::vector{2, 4, 6, 8}));
     }
 }
 
 auto test_bulk_noexcept() {
     auto b0             = test_std::bulk(test_std::just(), test_std::seq, 1, [](int) noexcept {});
-    auto b0_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b0_env         = test_std::get_env(b0);
     auto b0_completions = test_std::get_completion_signatures<decltype(b0), decltype(b0_env)>();
     static_assert(std::is_same_v<decltype(b0_completions), test_std::completion_signatures<test_std::set_value_t()>>,
                   "Completion signatures do not match!");
@@ -136,7 +136,7 @@ auto test_bulk_noexcept() {
     auto b1 = test_std::bulk(test_std::just(), test_std::seq, 5, [&](int i) noexcept { counter += i; });
 
     static_assert(test_std::sender<decltype(b1)>);
-    auto b1_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b1_env         = test_std::get_env(b0);
     auto b1_completions = test_std::get_completion_signatures<decltype(b1), decltype(b1_env)>();
     static_assert(std::is_same_v<decltype(b1_completions), test_std::completion_signatures<test_std::set_value_t()>>,
                   "Completion signatures do not match!");
@@ -148,7 +148,7 @@ auto test_bulk_pipeable() {
     auto b0 = test_std::just() | test_std::bulk(test_std::seq, 1, [](int) {});
 
     static_assert(test_std::sender<decltype(b0)>);
-    auto b0_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b0_env         = test_std::get_env(b0);
     auto b0_completions = test_std::get_completion_signatures<decltype(b0), decltype(b0_env)>();
     static_assert(
         std::is_same_v<
@@ -161,7 +161,7 @@ auto test_bulk_pipeable() {
     auto b1 = test_std::just() | test_std::bulk(test_std::seq, 5, [&](int i) { counter += i; });
 
     static_assert(test_std::sender<decltype(b1)>);
-    auto b1_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b1_env         = test_std::get_env(b0);
     auto b1_completions = test_std::get_completion_signatures<decltype(b1), decltype(b1_env)>();
     static_assert(
         std::is_same_v<
@@ -182,7 +182,7 @@ auto test_bulk_pipeable() {
               });
 
     static_assert(test_std::sender<decltype(b2)>);
-    auto b2_env         = test_std::get_env(b2);
+    [[maybe_unused]] auto b2_env         = test_std::get_env(b2);
     auto b2_completions = test_std::get_completion_signatures<decltype(b2), decltype(b2_env)>();
     static_assert(std::is_same_v<decltype(b2_completions),
                                  test_std::completion_signatures<test_std::set_value_t(std::vector<int>),
@@ -361,7 +361,7 @@ auto test_bulk_unchunked_exception_handling() {
 
 auto test_bulk_chunked_noexcept() {
     auto b0             = test_std::bulk_chunked(test_std::just(), test_std::seq, 1, [](int, int) noexcept {});
-    auto b0_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b0_env         = test_std::get_env(b0);
     auto b0_completions = test_std::get_completion_signatures<decltype(b0), decltype(b0_env)>();
     static_assert(std::is_same_v<decltype(b0_completions), test_std::completion_signatures<test_std::set_value_t()>>,
                   "Chunked noexcept completion signatures do not match!");
@@ -369,7 +369,7 @@ auto test_bulk_chunked_noexcept() {
 
 auto test_bulk_unchunked_noexcept() {
     auto b0             = test_std::bulk_unchunked(test_std::just(), test_std::seq, 1, [](int) noexcept {});
-    auto b0_env         = test_std::get_env(b0);
+    [[maybe_unused]] auto b0_env         = test_std::get_env(b0);
     auto b0_completions = test_std::get_completion_signatures<decltype(b0), decltype(b0_env)>();
     static_assert(std::is_same_v<decltype(b0_completions), test_std::completion_signatures<test_std::set_value_t()>>,
                   "Unchunked noexcept completion signatures do not match!");
@@ -420,6 +420,7 @@ auto test_bulk_multiple_values() {
     int sum_a = 0;
     int sum_b = 0;
 
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     test_std::sync_wait(test_std::bulk(test_std::just(10, 20), test_std::seq, 3, [&](int i, int a, int b) {
         sum_a += a;
         sum_b += b + i;
@@ -675,10 +676,10 @@ TEST(exec_bulk) {
 #if defined(__cpp_lib_parallel_algorithm) && defined(__cpp_exceptions)
         test_bulk_customization();
 #endif
-    }
-    BEMAN_EXECUTION_CATCH(...) { ASSERT(nullptr == +"the bulk tests shouldn't throw"); }
 
     test_bulk_attributes();
     test_bulk_completion_attributes();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE("unexpected exception caught"); }
     return 0;
 }

@@ -24,12 +24,12 @@ import beman.execution.detail;
 namespace ex = ::beman::execution;
 using namespace std::string_literals;
 
-namespace tst {
+namespace {
 template <typename T, typename E>
 struct expected {
     std::variant<std::monostate, T, E> value_or_error{};
-    expected(T&& value) noexcept : value_or_error(std::in_place_index<1>, std::forward<T>(value)) {}
-    expected(E&& error) noexcept : value_or_error(std::in_place_index<2>, std::forward<E>(error)) {}
+    explicit expected(T&& value) noexcept : value_or_error(std::in_place_index<1>, std::forward<T>(value)) {}
+    explicit expected(E&& error) noexcept : value_or_error(std::in_place_index<2>, std::forward<E>(error)) {}
     explicit operator bool() const noexcept { return this->value_or_error.index() == 1; }
     auto     value_or(T&& default_value) && noexcept -> T {
         if (this->value_or_error.index() == 1) {
@@ -38,6 +38,7 @@ struct expected {
             return std::forward<T>(default_value);
         }
     }
+    // NOLINTBEGIN(bugprone-exception-escape)
     auto value_or(T&& default_value) & noexcept -> T {
         if (this->value_or_error.index() == 1) {
             return std::get<1>(this->value_or_error);
@@ -58,9 +59,9 @@ struct expected {
         } else {
             return std::forward<E>(default_error);
         }
-    }
+        // NOLINTEND(bugprone-exception-escape)
+    };
 };
-} // namespace tst
 
 enum class success : std::uint8_t { one };
 enum class failure : std::uint8_t { fail_one };
@@ -71,7 +72,7 @@ struct expected_to_channel_t {
         using receiver_concept = ex::receiver_tag;
         Receiver* receiver;
         template <typename Value, typename Error>
-        auto set_value(tst::expected<Value, Error>&& exp) noexcept -> void {
+        auto set_value(expected<Value, Error>&& exp) noexcept -> void {
             if (exp) {
                 std::cout << "received an expected with value from child/upstream\n" << std::flush;
                 ex::set_value(std::move(*receiver), exp.value_or(Value{}));
@@ -140,9 +141,10 @@ struct expected_to_channel_t {
     auto operator()() const { return ex::detail::make_sender_adaptor(*this); }
 };
 inline constexpr expected_to_channel_t expected_to_channel{};
+} // namespace
 
 int main() {
-    ex::sync_wait(ex::just(tst::expected<success, failure>(success::one)) | expected_to_channel() |
+    ex::sync_wait(ex::just(expected<success, failure>(success::one)) | expected_to_channel() |
                   ex::then([](success) noexcept { std::cout << "success\n"; }) |
                   ex::upon_error([](failure) noexcept { std::cout << "fail\n"; }));
 }

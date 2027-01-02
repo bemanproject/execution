@@ -195,7 +195,7 @@ struct continues_on_t {
         using base = ::beman::execution::detail::hide_completion_queries<ChildAttrs>;
 
         attrs(Scheduler sch, ChildAttrs child_attrs) noexcept
-            : base(::std::move(child_attrs)), sch(::std::move(sch)) {}
+            : base{::std::move(child_attrs)}, sch(::std::move(sch)) {}
 
         template <typename Tag, typename Env>
         auto wrap_env(const Env& env) const noexcept {

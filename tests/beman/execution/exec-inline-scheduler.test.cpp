@@ -110,7 +110,7 @@ auto test_scheduler_concept() {
 }
 
 auto test_schedule_returns_sender() {
-    auto sndr = test_std::schedule(test_std::inline_scheduler{});
+    [[maybe_unused]] auto sndr = test_std::schedule(test_std::inline_scheduler{});
     static_assert(test_std::sender<decltype(sndr)>);
 
     // Completion signatures: set_value_t()
@@ -147,10 +147,11 @@ auto test_connect_and_start() {
 
 auto test_sender_env_is_inline_attrs() {
     auto sndr  = test_std::schedule(test_std::inline_scheduler{});
-    auto attrs = test_std::get_env(sndr);
+    [[maybe_unused]] auto attrs = test_std::get_env(sndr);
     static_assert(std::same_as<decltype(attrs), test_detail::inline_attrs<test_std::set_value_t>>);
 
-    auto sched = test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), sndr);
+    [[maybe_unused]] auto sched =
+        test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), sndr);
     static_assert(std::same_as<decltype(sched), test_std::inline_scheduler>);
 }
 
@@ -214,8 +215,9 @@ auto test_get_completion_domain_with_env() {
         auto query(test_std::get_domain_t) const noexcept { return custom_domain{}; }
     };
 
-    auto dom  = test_std::get_completion_domain<test_std::set_value_t>(attrs, test_env{});
-    auto dom1 = test_std::get_completion_domain<test_std::set_value_t>(test_std::inline_scheduler{}, test_env{});
+    [[maybe_unused]] auto dom = test_std::get_completion_domain<test_std::set_value_t>(attrs, test_env{});
+    [[maybe_unused]] auto dom1 =
+        test_std::get_completion_domain<test_std::set_value_t>(test_std::inline_scheduler{}, test_env{});
     static_assert(std::same_as<decltype(dom), custom_domain>);
     static_assert(std::same_as<decltype(dom), decltype(dom1)>);
 }

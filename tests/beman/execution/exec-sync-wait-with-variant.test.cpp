@@ -38,9 +38,12 @@ struct just_variant {
     struct state {
         using operation_state_concept = test_std::operation_state_tag;
 
+        // NOLINTBEGIN(bugprone-exception-escape)
         auto start() & noexcept -> void {
-            std::visit([this](auto v) { test_std::set_value(std::move(receiver), std::move(v)); }, std::move(var));
+            std::visit([this](auto v) noexcept { test_std::set_value(std::move(receiver), std::move(v)); },
+                       std::move(var));
         }
+        // NOLINTEND(bugprone-exception-escape)
 
         std::variant<Values...> var;
         Receiver                receiver;
@@ -79,6 +82,9 @@ auto test_sync_wait_with_variant_single_value() -> void {
 } // namespace
 
 TEST(exec_sync_wait_with_variant) {
-    test_sync_wait_with_variant_multi_value();
-    test_sync_wait_with_variant_single_value();
+    BEMAN_EXECUTION_TRY {
+        test_sync_wait_with_variant_multi_value();
+        test_sync_wait_with_variant_single_value();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

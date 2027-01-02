@@ -21,10 +21,12 @@ template <int>
 struct arg {};
 struct throws {
     throws() = default;
-    throws(throws&&) noexcept(false) {}
+    throws(throws&&) noexcept(false) {} // NOLINT(bugprone-unsafe-to-allow-exceptions)
     throws(const throws&) noexcept(false) {}
     ~throws() = default;
-    auto operator=(throws&&) noexcept(false) -> throws& { return *this; }
+    auto operator=(throws&&) noexcept(false) -> throws& { // NOLINT(bugprone-unsafe-to-allow-exceptions)
+        return *this;
+    }
     auto operator=(const throws&) noexcept(false) -> throws& { return *this; } // NOLINT(cert-oop54-cpp)
 };
 struct receiver {

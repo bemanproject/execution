@@ -62,9 +62,7 @@ struct sender {
 
     template <typename S, typename... E>
     static consteval auto get_completion_signatures() noexcept {
-        if constexpr (sizeof...(E) == 0)
-            return empty_signatures();
-        else if constexpr ((std::same_as<test_std::env<>, E> && ... && true))
+        if constexpr (sizeof...(E) == 0 || (std::same_as<test_std::env<>, E> && ... && true))
             return empty_signatures();
         else if constexpr ((std::same_as<env, E> && ... && true))
             return env_signatures();

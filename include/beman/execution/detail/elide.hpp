@@ -27,11 +27,13 @@ struct elide {
     using result_t = std::invoke_result_t<F>;
 
     /// Constructs the elision wrapper from callable `f`.
-    elide(F&& f) noexcept(noexcept(F(::std::forward<F>(f)))) : f_(::std::forward<F>(f)) {}
+    explicit elide(F&& f) noexcept(noexcept(F(::std::forward<F>(f)))) : f_(::std::forward<F>(f)) {}
 
     /// Evaluates the callable given at construction and returns the result, eliding the move construction of the
     /// result.
-    operator result_t() && noexcept(::std::is_nothrow_invocable_v<F>) { return ::std::invoke(::std::forward<F>(f_)); }
+    explicit operator result_t() && noexcept(::std::is_nothrow_invocable_v<F>) {
+        return ::std::invoke(::std::forward<F>(f_));
+    }
 
   private:
     /// The callable to evaluate when the elision is converted to the result type.

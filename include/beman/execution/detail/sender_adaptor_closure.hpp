@@ -46,13 +46,16 @@ struct closure_t {};
 } // namespace beman::execution::detail::pipeable
 
 namespace beman::execution {
+// NOLINTBEGIN(bugprone-crtp-constructor-accessibility)
 /*!
  * \brief CRTP base class for pipeable sender adaptor closure objects.
  * \headerfile beman/execution.hpp <beman/execution.hpp>
  */
 template <detail::class_type D>
-struct sender_adaptor_closure : detail::pipeable::closure_t {};
-
+struct sender_adaptor_closure : detail::pipeable::closure_t {
+    sender_adaptor_closure() = default;
+};
+// NOLINTEND(bugprone-crtp-constructor-accessibility)
 } // namespace beman::execution
 
 namespace beman::execution::detail {

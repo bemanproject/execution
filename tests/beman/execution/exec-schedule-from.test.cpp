@@ -20,7 +20,7 @@ import beman.execution;
 namespace {
 
 auto test_schedule_from() {
-    auto [a, b] = *test_std::sync_wait(test_std::schedule_from(test_std::just(42, true)));
+    auto [a, b] = test_std::sync_wait(test_std::schedule_from(test_std::just(42, true))).value_or({0, false});
     ASSERT(a == 42);
     ASSERT(b);
 }

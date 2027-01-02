@@ -8,6 +8,7 @@
 #ifdef BEMAN_HAS_IMPORT_STD
 import std;
 #else
+#include <cstdint>
 #include <exception>
 #include <memory>
 #include <stdexcept>
@@ -32,6 +33,8 @@ import beman.execution;
 
 // ----------------------------------------------------------------------------
 
+namespace {
+
 /// Returns a scope that does nothing and completes immediately.
 auto empty_scope() -> test_std::sender auto {
     auto r = test_std::just(test_std::just());
@@ -40,6 +43,7 @@ auto empty_scope() -> test_std::sender auto {
 }
 
 /// Returns a scope that sets `enter_executed` to true when entered and sets `exit_executed` to true when exited.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 auto tracing_scope(bool& enter_executed, bool& exit_executed) -> test_std::sender auto {
     test_std::sender auto exit_sender =
         test_std::just() | test_std::then([&exit_executed]() noexcept { exit_executed = true; });
@@ -60,7 +64,7 @@ auto test_trivial_invocation() -> void {
     test_std::sender auto work  = test_std::just() | test_std::then([&executed]() noexcept { executed = true; });
 
     // Act
-    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
+    test_std::sync_wait(test_std::within(scope, work));
 
     // Assert
     ASSERT(executed);
@@ -89,7 +93,7 @@ auto test_scope_use() -> void {
     test_std::sender auto work  = test_std::just() | test_std::then([&executed]() noexcept { executed = true; });
 
     // Act
-    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
+    test_std::sync_wait(test_std::within(scope, work));
 
     // Assert
     ASSERT(executed);
@@ -107,7 +111,7 @@ auto test_work_completes_with_value() -> void {
     test_std::sender auto work  = test_std::just(13, 17, 19);
 
     // Act
-    auto r = test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
+    auto r = test_std::sync_wait(test_std::within(scope, work));
 
     // Assert
     ASSERT(enter_executed);
@@ -138,19 +142,20 @@ struct sender_with_multiple_completions {
 /// Receiver that accepts all completions, but fails if the wrong completion is called.
 struct int_int_receiver {
     using receiver_concept = test_std::receiver_tag;
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     auto set_value(int x, int y) && noexcept -> void {
         ASSERT(x == 13);
         ASSERT(y == 17);
     }
     template <typename... Args>
     auto set_value(Args&&...) && noexcept -> void {
-        ASSERT(!"generic set_value should not be called");
+        ASSERT_UNREACHABLE(!"generic set_value should not be called");
     }
     template <typename E>
     auto set_error(E&&) && noexcept -> void {
-        ASSERT(!"set_error should not be called");
+        ASSERT_UNREACHABLE("set_error should not be called");
     }
-    auto set_stopped() && noexcept -> void { ASSERT(!"set_stopped should not be called"); }
+    auto set_stopped() && noexcept -> void { ASSERT_UNREACHABLE("set_stopped should not be called"); }
 };
 
 /// If the work has multiple value completion alternatives, check that the completion selection works appropriately.
@@ -163,8 +168,8 @@ auto test_work_with_multiple_values_alternatives() -> void {
     test_std::sender auto work  = sender_with_multiple_completions{};
 
     // Act & assert
-    test_std::sender auto s  = test_std::within(std::move(scope), std::move(work));
-    auto                  op = test_std::connect(std::move(s), int_int_receiver{});
+    test_std::sender auto s  = test_std::within(scope, work);
+    auto                  op = test_std::connect(s, int_int_receiver{});
     test_std::start(op);
 
     // Assert
@@ -183,7 +188,7 @@ auto test_work_completes_with_error() -> void {
     test_std::sender auto work  = test_std::just_error(19);
 
     // Act
-    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)) |
+    test_std::sync_wait(test_std::within(scope, work) |
                         test_std::upon_error([&result](int x) noexcept { result = x; }));
 
     // Assert
@@ -203,7 +208,7 @@ auto test_work_completes_with_stopped() -> void {
     test_std::sender auto work  = test_std::just_stopped();
 
     // Act
-    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)) |
+    test_std::sync_wait(test_std::within(scope, work) |
                         test_std::upon_stopped([&work_stopped]() noexcept { work_stopped = true; }));
 
     // Assert
@@ -225,7 +230,7 @@ auto test_scope_enter_completes_with_error() -> void {
     test_std::sender auto scope =
         test_std::just() | test_std::then([&enter_executed, exit_sender]() -> decltype(exit_sender) {
             enter_executed = true;
-            BEMAN_EXECUTION_THROW(test::scopes::exception<int>(13)); // simulate error in enter scope
+            BEMAN_EXECUTION_THROW(test::exception<int>(13)); // simulate error in enter scope
             return exit_sender;
         });
     test_std::sender auto work =
@@ -233,9 +238,9 @@ auto test_scope_enter_completes_with_error() -> void {
 
     // Act & assert
     try {
-        test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
-        ASSERT(!"Expected exception to be thrown");
-    } catch (test::scopes::exception<int> e) {
+        test_std::sync_wait(test_std::within(scope, work));
+        ASSERT_UNREACHABLE("Expected exception to be thrown");
+    } catch (const test::exception<int>& e) {
         ASSERT(e == 13);
     }
 
@@ -277,7 +282,7 @@ auto test_scope_enter_completes_with_stopped() -> void {
         test_std::just() | test_std::then([&work_executed]() noexcept { work_executed = true; });
 
     // Act
-    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)) |
+    test_std::sync_wait(test_std::within(scope, work) |
                         test_std::upon_stopped([&work_stopped]() noexcept { work_stopped = true; }));
 
     // Assert
@@ -286,10 +291,9 @@ auto test_scope_enter_completes_with_stopped() -> void {
     ASSERT(work_stopped);
 }
 
-namespace {
 #ifdef __cpp_exceptions
 /// The step that fails while preparing to run the work sender after scope entry.
-enum class setup_failure { move, connect };
+enum class setup_failure : ::std::uint8_t { move, connect };
 
 /// A work sender that throws at the selected step when the failure flag is set.
 template <setup_failure Failure>
@@ -299,12 +303,14 @@ struct failing_work {
 
     explicit failing_work(bool& flag) noexcept : fail(flag) {}
     failing_work(const failing_work&) noexcept = default;
+    // NOLINTBEGIN(bugprone-exception-escape)
     failing_work(failing_work&& other) noexcept(Failure != setup_failure::move) : fail(other.fail) {
         if constexpr (Failure == setup_failure::move) {
             if (fail)
-                BEMAN_EXECUTION_THROW(test::scopes::exception<setup_failure>(setup_failure::move));
+                BEMAN_EXECUTION_THROW(test::exception<setup_failure>(setup_failure::move));
         }
     }
+    // NOLINTEND(bugprone-exception-escape)
 
     template <typename, typename...>
     static consteval auto get_completion_signatures() {
@@ -315,7 +321,7 @@ struct failing_work {
     auto connect(Receiver receiver) && noexcept(Failure != setup_failure::connect) {
         if constexpr (Failure == setup_failure::connect) {
             if (fail)
-                BEMAN_EXECUTION_THROW(test::scopes::exception<setup_failure>(setup_failure::connect));
+                BEMAN_EXECUTION_THROW(test::exception<setup_failure>(setup_failure::connect));
         }
         return test_std::connect(test_std::just(), std::move(receiver));
     }
@@ -326,6 +332,7 @@ auto test_within_construction_failure() -> void {
     // Arrange
     auto                              scope  = empty_scope();
     auto                              simple = test_std::just();
+    test::use(simple);
     bool                              fail   = true;
     failing_work<setup_failure::move> work{fail};
 
@@ -334,8 +341,8 @@ auto test_within_construction_failure() -> void {
     static_assert(!noexcept(test_std::within(scope, work)));
     try {
         (void)test_std::within(scope, work);
-        ASSERT(!"Expected sender construction to throw");
-    } catch (test::scopes::exception<setup_failure> failure) {
+        ASSERT_UNREACHABLE("Expected sender construction to throw");
+    } catch (const test::exception<setup_failure>& failure) {
         ASSERT(failure == setup_failure::move);
     }
 }
@@ -346,7 +353,7 @@ struct setup_error_receiver {
     int&                exits;
     std::exception_ptr& error;
 
-    void set_value() && noexcept { ASSERT(!"Expected a setup error"); }
+    void set_value() && noexcept { ASSERT_UNREACHABLE("Expected a setup error"); }
     void set_error(std::exception_ptr e) && noexcept {
         ASSERT(exits == 1);
         ASSERT(!error);
@@ -365,12 +372,13 @@ auto test_initial_connect_noexcept() -> void {
     auto               scope_failure = test_std::within(failing_scope{}, test_std::just());
     auto               move_failure  = test_std::within(empty_scope(), failing_work<setup_failure::move>{fail});
     auto               later_failure = test_std::within(empty_scope(), failing_work<setup_failure::connect>{fail});
+    test::use(simple, scope_failure, move_failure, later_failure);
     int                exits         = 0;
     std::exception_ptr error;
 
     // Act & assert
-    static_assert(noexcept(test_std::connect(std::move(simple), setup_error_receiver{exits, error})));
-    static_assert(!noexcept(test_std::connect(std::move(scope_failure), setup_error_receiver{exits, error})));
+    static_assert(noexcept(test_std::connect(simple, setup_error_receiver{exits, error})));
+    static_assert(!noexcept(test_std::connect(scope_failure, setup_error_receiver{exits, error})));
     static_assert(!noexcept(test_std::connect(std::move(move_failure), setup_error_receiver{exits, error})));
     static_assert(noexcept(test_std::connect(std::move(later_failure), setup_error_receiver{exits, error})));
 }
@@ -387,13 +395,14 @@ auto test_initial_connect_failure() -> void {
     std::exception_ptr error;
 
     // Act
-    fail       = true;
+    fail = true;
+    test::use(fail);
     auto check = [&](auto& sender, setup_failure expected) {
         try {
             // Bypass transform_sender so the work sender first moves when within constructs its state.
             (void)test_std::connect(std::move(sender), setup_error_receiver{exits, error});
-            ASSERT(!"Expected connect to throw");
-        } catch (test::scopes::exception<setup_failure> failure) {
+            ASSERT_UNREACHABLE("Expected connect to throw");
+        } catch (const test::exception<setup_failure>& failure) {
             ASSERT(failure == expected);
         }
     };
@@ -439,7 +448,7 @@ auto test_work_setup_failure() -> void {
     ASSERT(error);
     try {
         std::rethrow_exception(error);
-    } catch (test::scopes::exception<setup_failure> failure) {
+    } catch (const test::exception<setup_failure>& failure) {
         ASSERT(failure == Failure);
     }
 }
@@ -454,6 +463,7 @@ auto test_noncopyable_error_reference() -> void {
     // Arrange
     std::unique_ptr<int> error;
     auto                 entry = test::scopes::reference_error_sender{error};
+    test::use(entry);
 
     // Act
     using sender = decltype(test_std::within(entry, test_std::just()));
@@ -512,7 +522,7 @@ auto test_exit_by_reference() -> void {
 
     // Act
     using result = test_std::exit_scope_sender_of_t<decltype(scope)>;
-    test_std::sync_wait(test_std::within(std::move(scope), std::move(work)));
+    test_std::sync_wait(test_std::within(scope, work));
 
     // Assert
     static_assert(std::same_as<result, const decltype(exit)&>);
@@ -556,10 +566,9 @@ auto test_work_by_reference() -> void {
     auto              work = test_std::just() | test_std::then([&]() noexcept -> immovable_result& { return result; });
 
     // Act
-    auto sender      = test_std::within(empty_scope(), std::move(work));
+    auto sender      = test_std::within(empty_scope(), work);
     using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
-    test_std::sync_wait(std::move(sender) |
-                        test_std::then([&](immovable_result& value) noexcept { received = &value; }));
+    test_std::sync_wait(sender | test_std::then([&](immovable_result& value) noexcept { received = &value; }));
 
     // Assert
     static_assert(std::same_as<signatures, test_std::completion_signatures<test_std::set_value_t(immovable_result&)>>);
@@ -567,19 +576,21 @@ auto test_work_by_reference() -> void {
 }
 
 #ifdef __cpp_exceptions
-enum class storage_failure { store_result, move_into_exit_state };
+enum class storage_failure : ::std::uint8_t { store_result, move_into_exit_state };
 
 /// The first move stores the result. The second moves the stored completion into the exit state.
 template <storage_failure Failure>
 struct throwing_result {
     bool stored{false};
     throwing_result() noexcept = default;
+    // NOLINTBEGIN(bugprone-exception-escape,performance-noexcept-move-constructor)
     throwing_result(throwing_result&& other) : stored(true) {
         const auto step = other.stored ? storage_failure::move_into_exit_state : storage_failure::store_result;
         if (step == Failure)
-            BEMAN_EXECUTION_THROW(test::scopes::exception<storage_failure>(step));
+            BEMAN_EXECUTION_THROW(test::exception<storage_failure>(step));
     }
 };
+// NOLINTEND(bugprone-exception-escape,performance-noexcept-move-constructor)
 
 /// Checks that `within` exits the scope before reporting the exception thrown at the step selected by `Failure`.
 template <storage_failure Failure>
@@ -595,7 +606,7 @@ auto test_work_storage_failure() -> void {
     using signatures = test_std::completion_signatures_of_t<decltype(sender), test_std::env<>>;
     try {
         test_std::sync_wait(std::move(sender));
-    } catch (test::scopes::exception<storage_failure> failure) {
+    } catch (const test::exception<storage_failure>& failure) {
         caught_expected_failure = failure == Failure;
     }
 
@@ -610,20 +621,21 @@ auto test_work_storage_failure() -> void {
 } // namespace
 
 TEST(exec_within) {
-    test_work_storage_constraints();
-    test_work_by_reference();
-    test_noncopyable_error_reference();
-    test_exit_validation();
-    test_exit_by_reference();
-    static_assert(std::same_as<const test_std::within_t, decltype(test_std::within)>);
+    BEMAN_EXECUTION_TRY {
+        test_work_storage_constraints();
+        test_work_by_reference();
+        test_noncopyable_error_reference();
+        test_exit_validation();
+        test_exit_by_reference();
+        static_assert(std::same_as<const test_std::within_t, decltype(test_std::within)>);
 
-    test_trivial_invocation();
-    test_nothrow_work_setup_signatures();
-    test_scope_use();
-    test_work_completes_with_value();
-    test_work_with_multiple_values_alternatives();
-    test_work_completes_with_error();
-    test_work_completes_with_stopped();
+        test_trivial_invocation();
+        test_nothrow_work_setup_signatures();
+        test_scope_use();
+        test_work_completes_with_value();
+        test_work_with_multiple_values_alternatives();
+        test_work_completes_with_error();
+        test_work_completes_with_stopped();
 #ifdef __cpp_exceptions
     test_work_storage_failure<storage_failure::store_result>();
     test_work_storage_failure<storage_failure::move_into_exit_state>();
@@ -635,4 +647,6 @@ TEST(exec_within) {
     test_work_setup_failure<setup_failure::connect>();
 #endif
     test_scope_enter_completes_with_stopped();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

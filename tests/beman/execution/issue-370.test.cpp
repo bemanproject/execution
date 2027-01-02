@@ -16,6 +16,7 @@ import beman.execution;
 #include <beman/execution.hpp>
 #endif
 
+namespace {
 struct noop {
     explicit noop(const auto&...) noexcept {}
     auto operator()() const noexcept -> void {}
@@ -80,10 +81,14 @@ struct no_affinity {
 };
 
 auto nested() -> test_std::task<void, no_affinity> { co_await test_dangling_stop_token(); }
+} // namespace
 
-int main() {
-    auto result = test_std::sync_wait(test_dangling_stop_token());
-    ASSERT(!result.has_value());
-    result = test_std::sync_wait(nested());
-    ASSERT(!result.has_value());
+TEST(issue_370) {
+    BEMAN_EXECUTION_TRY {
+        auto result = test_std::sync_wait(test_dangling_stop_token());
+        ASSERT(!result.has_value());
+        result = test_std::sync_wait(nested());
+        ASSERT(!result.has_value());
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

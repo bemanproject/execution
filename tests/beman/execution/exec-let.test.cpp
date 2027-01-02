@@ -104,7 +104,7 @@ auto test_let_value() {
                                          }
                                          return test_std::just(std::move(v));
                                      }))
-                     .value();
+                     .value_or({});
     ASSERT((vec == std::vector{2, 4, 6}));
 }
 
@@ -113,6 +113,7 @@ struct inline_resource : std::pmr::memory_resource {
     std::array<std::byte, Size> buffer;
     std::byte*                  next{+this->buffer};
 
+  private:
     void* do_allocate(std::size_t size, std::size_t) override {
         if (size <= std::size_t(std::distance(next, std::end(buffer)))) {
             std::byte* rc{this->next};
@@ -131,9 +132,11 @@ struct fun {
     std::pmr::polymorphic_allocator<> allocator{};
     fun() {}
     explicit fun(std::pmr::polymorphic_allocator<> alloc) : allocator(alloc) {}
+    // NOLINTBEGIN(bugprone-exception-escape)
     auto operator()(std::span<int> s) noexcept {
         return ex::just(std::pmr::vector<int>(s.begin(), s.end(), this->allocator));
     }
+    // NOLINTEND(bugprone-exception-escape)
 };
 
 auto test_let_value_allocator() -> void {
@@ -204,7 +207,7 @@ auto test_let_lifetime() {
     test::lifetime(test_std::let_value(test_std::just_stopped(), [] { return test_std::just(); }));
 #ifdef __cpp_exceptions
     test::lifetime(test_std::let_value(test_std::just(), [] {
-        throw 0;
+        throw test::exception(0);
         return test_std::just();
     }));
 #endif
@@ -215,7 +218,7 @@ auto test_let_lifetime() {
     test::lifetime(test_std::let_error(test_std::just_stopped(), [](auto) { return test_std::just(); }));
 #ifdef __cpp_exceptions
     test::lifetime(test_std::let_error(test_std::just_error(0), [](auto) {
-        throw 0;
+        throw test::exception(0);
         return test_std::just();
     }));
 #endif
@@ -226,7 +229,7 @@ auto test_let_lifetime() {
         test_std::let_stopped(test_std::just_stopped(), [] { return test_std::read_env(test_std::get_stop_token); }));
 #ifdef __cpp_exceptions
     test::lifetime(test_std::let_stopped(test_std::just_stopped(), [] {
-        throw 0;
+        throw test::exception(0);
         return test_std::just();
     }));
 #endif

@@ -29,10 +29,13 @@ namespace {
 // println should be thread-safe but it seems TSAN doesn't understand that
 // in all cases.
 template <typename... Args>
-auto trace(std::format_string<Args...> fmt, Args&&... args) -> void {
-    auto line(std::format(fmt, std::forward<Args>(args)...));
-    line += '\n';
-    std::cout.write(line.data(), std::streamsize(line.size())).flush();
+auto trace(std::format_string<Args...> fmt, Args&&... args) noexcept -> void {
+    BEMAN_EXECUTION_TRY {
+        auto line(std::format(fmt, std::forward<Args>(args)...));
+        line += '\n';
+        std::cout.write(line.data(), std::streamsize(line.size())).flush();
+    }
+    BEMAN_EXECUTION_CATCH(...) { std::unreachable(); }
 }
 
 class backend final : public ex::parallel_scheduler_replacement::parallel_scheduler_backend {
@@ -72,7 +75,8 @@ class backend final : public ex::parallel_scheduler_replacement::parallel_schedu
     }
 
   private:
-    auto submit(receiver_proxy& rcvr, auto work) -> void {
+    // NOLINTBEGIN(bugprone-exception-escape)
+    auto submit(receiver_proxy& rcvr, auto work) noexcept -> void {
         ex::spawn(ex::starts_on(this->loop.get_scheduler(),
                                 ex::just() | ex::then([&rcvr, work = std::move(work)]() noexcept {
                                     work();
@@ -81,6 +85,7 @@ class backend final : public ex::parallel_scheduler_replacement::parallel_schedu
                       ex::upon_stopped([&rcvr]() noexcept { rcvr.set_stopped(); }),
                   scope.get_token());
     }
+    // NOLINTEND(bugprone-exception-escape)
     void               run() { loop.run(); }
     ex::counting_scope scope;
     ex::run_loop       loop;
@@ -98,22 +103,25 @@ auto query_parallel_scheduler_backend() -> std::shared_ptr<parallel_scheduler_ba
 // ----------------------------------------------------------------------------
 
 int main() {
-    auto print{[](auto&&... values) {
-        trace("bulk-fun index={} algo={} arg={} thread={}", values..., std::this_thread::get_id());
-    }};
-    auto print_chunked{[](auto&&... values) {
-        trace("chunked-fun begin={} end={} algo={} arg={} thread={}", values..., std::this_thread::get_id());
-    }};
-    auto done{
-        [](auto&&... values) { trace("done algo={} value={} thread={}", values..., std::this_thread::get_id()); }};
+    BEMAN_EXECUTION_TRY {
+        auto print{[](auto&&... values) {
+            trace("bulk-fun index={} algo={} arg={} thread={}", values..., std::this_thread::get_id());
+        }};
+        auto print_chunked{[](auto&&... values) {
+            trace("chunked-fun begin={} end={} algo={} arg={} thread={}", values..., std::this_thread::get_id());
+        }};
+        auto done{
+            [](auto&&... values) { trace("done algo={} value={} thread={}", values..., std::this_thread::get_id()); }};
 
-    ex::sync_wait(ex::just("main"sv, 0) | ex::then(done));
-    ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("on backend"sv, 1) | ex::then(done)));
+        ex::sync_wait(ex::just("main"sv, 0) | ex::then(done));
+        ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("on backend"sv, 1) | ex::then(done)));
 
-    ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("bulk"sv, 2)) | ex::bulk(ex::par, 10, print) |
-                  ex::then(done));
-    ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("bulk_chunked"sv, 3)) |
-                  ex::bulk_chunked(ex::par, 10, print_chunked) | ex::then(done));
-    ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("bulk_unchunked"sv, 4)) |
-                  ex::bulk_unchunked(ex::par, 10, print) | ex::then(done));
+        ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("bulk"sv, 2)) |
+                      ex::bulk(ex::par, 10, print) | ex::then(done));
+        ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("bulk_chunked"sv, 3)) |
+                      ex::bulk_chunked(ex::par, 10, print_chunked) | ex::then(done));
+        ex::sync_wait(ex::starts_on(ex::get_parallel_scheduler(), ex::just("bulk_unchunked"sv, 4)) |
+                      ex::bulk_unchunked(ex::par, 10, print) | ex::then(done));
+    }
+    BEMAN_EXECUTION_CATCH(...) {}
 }

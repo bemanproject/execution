@@ -32,17 +32,21 @@ import beman.execution;
 #include <beman/execution/detail/env.hpp>
 #endif
 
-namespace {
 namespace ex = test_std;
 using namespace test::scopes;
 
+namespace {
+void add_to_log(std::string& log, char id) {
+    BEMAN_EXECUTION_TRY { log += id; }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE("unexpected exception"); }
+}
 /// With no arguments, `nest_scopes` returns a no-op scope of the same type as `just(just())`.
 void test_empty_scope() {
     // Arrange
     auto empty = ex::nest_scopes();
 
     // Act
-    auto result = ex::sync_wait(ex::within(std::move(empty), ex::just()));
+    auto result = ex::sync_wait(ex::within(empty, ex::just()));
 
     // Assert
     static_assert(std::same_as<decltype(ex::nest_scopes()), decltype(ex::just(ex::just()))>);
@@ -52,7 +56,7 @@ void test_empty_scope() {
 /// A single scope is returned by value. Copying this sender can throw, but moving it cannot.
 void test_single_scope_decay_copy() {
     // Arrange
-    auto one = ex::just(std::string{}) | ex::then([](std::string) noexcept { return ex::just(); });
+    auto one = ex::just(std::string{}) | ex::then([](const std::string&) noexcept { return ex::just(); });
 
     // Act
     using lvalue = decltype(ex::nest_scopes(std::as_const(one)));
@@ -103,8 +107,9 @@ void test_nothrow_entry_signatures() {
 /// Returns an enter scope sender that appends `id` to `log` on entry and the corresponding lowercase letter on exit.
 auto scope(std::string& log, char id) {
     return ex::just() | ex::then([&log, id]() noexcept {
-               log += id;
-               return ex::just() | ex::then([&log, id]() noexcept { log += std::tolower(id); });
+               add_to_log(log, id);
+               return ex::just() |
+                      ex::then([&log, id]() noexcept { add_to_log(log, static_cast<char>(std::tolower(id))); });
            });
 }
 
@@ -155,12 +160,12 @@ void test_within_nested_scopes() {
     std::string log;
     auto        nested = ex::nest_scopes(scope(log, 'A'), scope(log, 'B'), scope(log, 'C'));
     auto        work   = ex::just() | ex::then([&log]() noexcept {
-                    log += '*';
+                    add_to_log(log, '*');
                     return 42;
                          });
 
     // Act
-    auto result = ex::sync_wait(ex::within(std::move(nested), std::move(work)));
+    auto result = ex::sync_wait(ex::within(nested, work));
 
     // Assert
     ASSERT(result && std::get<0>(*result) == 42);
@@ -209,11 +214,11 @@ void test_deferred_rollback() {
     manual_completion_event event;
     auto                    delayed = manual_completion_sender{event} //
                                       | ex::then([&]() noexcept {
-                         log += 'B';
-                         return manual_completion_sender{event} | ex::then([&]() noexcept { log += 'b'; });
+                         add_to_log(log, 'B');
+                         return manual_completion_sender{event} | ex::then([&]() noexcept { add_to_log(log, 'b'); });
                                         });
-    auto sender = ex::nest_scopes(scope(log, 'A'), std::move(delayed), scope(log, 'C'), failing_entry_sender{false});
-    auto op     = ex::connect(std::move(sender), record_receiver{log});
+    auto sender = ex::nest_scopes(scope(log, 'A'), delayed, scope(log, 'C'), failing_entry_sender{false});
+    auto op     = ex::connect(sender, record_receiver{log});
 
     // Act
     ex::start(op);
@@ -232,7 +237,7 @@ void test_deferred_exit() {
     std::string             log;
     manual_completion_event event;
     auto                    sender = ex::nest_scopes(scope(log, 'A'), ex::just(manual_completion_sender{event}));
-    auto                    op     = ex::connect(ex::within(std::move(sender), ex::just()), record_receiver{log});
+    auto                    op     = ex::connect(ex::within(sender, ex::just()), record_receiver{log});
 
     // Act
     ex::start(op);
@@ -257,9 +262,9 @@ void test_error_by_reference() {
         int*& received_;
         void  set_value(exit) && noexcept { ASSERT_UNREACHABLE(); }
         void  set_error(int& error) && noexcept { received_ = &error; }
-        void  set_error(std::exception_ptr) && noexcept { ASSERT_UNREACHABLE(); }
+        void  set_error(const std::exception_ptr&) && noexcept { ASSERT_UNREACHABLE(); }
     };
-    auto op = ex::connect(std::move(nested), error_receiver{received});
+    auto op = ex::connect(nested, error_receiver{received});
 
     // Act
     ex::start(op);
@@ -275,11 +280,11 @@ void test_error_by_reference() {
 void test_exit_by_reference() {
     // Arrange
     std::string log;
-    auto        exit  = ex::just() | ex::then([&]() noexcept { log += 'a'; });
+    auto        exit  = ex::just() | ex::then([&]() noexcept { add_to_log(log, 'a'); });
     auto        first = ex::just() | ex::then([exit]() noexcept -> const auto& { return exit; });
 
     // Act
-    auto result = ex::sync_wait(ex::nest_scopes(std::move(first), scope(log, 'B')));
+    auto result = ex::sync_wait(ex::nest_scopes(first, scope(log, 'B')));
     ASSERT(result);
     ex::sync_wait(std::move(std::get<0>(*result)));
 
@@ -291,7 +296,8 @@ void test_exit_by_reference() {
 void test_move_only_exit() {
     // Arrange
     std::string log;
-    auto second = ex::just(ex::just(std::make_unique<char>('b')) | ex::then([&](auto id) noexcept { log += *id; }));
+    auto        second =
+        ex::just(ex::just(std::make_unique<char>('b')) | ex::then([&](auto id) noexcept { add_to_log(log, *id); }));
 
     // Act
     auto result = ex::sync_wait(ex::nest_scopes(scope(log, 'A'), std::move(second)));
@@ -340,6 +346,7 @@ void test_noncopyable_error_reference() {
     // Arrange
     std::unique_ptr<int> error;
     auto                 entry = test::scopes::reference_error_sender{error};
+    test::use(entry);
 
     // Act
     using sender = decltype(ex::nest_scopes(ex::just(ex::just()), entry));
@@ -379,12 +386,13 @@ void test_throwing_scope_move() {
     std::string log;
     auto        nested = ex::nest_scopes(scope(log, 'A'), throwing_scope_sender<transfer_failure::move>{fail});
     fail               = true;
+    test::use(fail);
 
     // Act
     try {
         static_cast<void>(ex::connect(std::move(nested), record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (test::scopes::exception<transfer_failure> error) {
+    } catch (const test::exception<transfer_failure>& error) {
         ASSERT(error == transfer_failure::move);
     }
 
@@ -400,12 +408,13 @@ void test_throwing_scope_copy() {
     std::string log;
     auto        nested = ex::nest_scopes(scope(log, 'A'), throwing_scope_sender<transfer_failure::copy>{fail});
     fail               = true;
+    test::use(fail);
 
     // Act
     try {
         static_cast<void>(ex::connect(nested, record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (test::scopes::exception<transfer_failure> error) {
+    } catch (const test::exception<transfer_failure>& error) {
         ASSERT(error == transfer_failure::copy);
     }
 
@@ -421,6 +430,7 @@ void test_connect_signatures() {
     std::string log;
     auto        first = ex::nest_scopes(throwing_entry<17>{}, ex::just(ex::just()));
     auto        later = ex::nest_scopes(ex::just(ex::just()), throwing_entry<17>{});
+    test::use(first, later);
 
     // Act
     using env  = ex::env<>;
@@ -428,8 +438,8 @@ void test_connect_signatures() {
     using sigs = ex::completion_signatures_of_t<decltype(later), env>;
 
     // Assert
-    static_assert(!noexcept(ex::connect(std::move(first), record_receiver{log})));
-    static_assert(noexcept(ex::connect(std::move(later), record_receiver{log})));
+    static_assert(!noexcept(ex::connect(first, record_receiver{log})));
+    static_assert(noexcept(ex::connect(later, record_receiver{log})));
     static_assert(
         std::same_as<sigs, ex::completion_signatures<ex::set_value_t(exit), ex::set_error_t(std::exception_ptr)>>);
 }
@@ -442,9 +452,9 @@ void test_initial_connect_failure() {
 
     // Act
     try {
-        static_cast<void>(ex::connect(std::move(nested), record_receiver{log}));
+        static_cast<void>(ex::connect(nested, record_receiver{log}));
         ASSERT_UNREACHABLE();
-    } catch (test::scopes::exception<int> error) {
+    } catch (const test::exception<int>& error) {
         ASSERT(error == 17);
     }
 
@@ -463,7 +473,7 @@ void test_exception_rollback() {
     try {
         ex::sync_wait(std::move(sender));
         ASSERT_UNREACHABLE();
-    } catch (test::scopes::exception<int> error) {
+    } catch (const test::exception<int>& error) {
         ASSERT(error == 17);
     }
 
@@ -474,23 +484,24 @@ void test_exception_rollback() {
 } // namespace
 
 TEST(exec_nest_scopes) {
-    test_empty_scope();
-    test_single_scope_decay_copy();
-    test_single_scope_lifetime();
-    test_nothrow_entry_signatures();
-    test_separate_exit();
-    test_exit_connect_noexcept();
-    test_within_nested_scopes();
-    test_failure_signatures();
-    test_rollback();
-    test_deferred_rollback();
-    test_deferred_exit();
-    test_error_by_reference();
-    test_exit_by_reference();
-    test_move_only_exit();
-    test_environment_free_signatures();
-    test_noncopyable_error_reference();
-    test_environment();
+    BEMAN_EXECUTION_TRY {
+        test_empty_scope();
+        test_single_scope_decay_copy();
+        test_single_scope_lifetime();
+        test_nothrow_entry_signatures();
+        test_separate_exit();
+        test_exit_connect_noexcept();
+        test_within_nested_scopes();
+        test_failure_signatures();
+        test_rollback();
+        test_deferred_rollback();
+        test_deferred_exit();
+        test_error_by_reference();
+        test_exit_by_reference();
+        test_move_only_exit();
+        test_environment_free_signatures();
+        test_noncopyable_error_reference();
+        test_environment();
 #ifdef __cpp_exceptions
     test_throwing_scope_move();
     test_throwing_scope_copy();
@@ -499,4 +510,6 @@ TEST(exec_nest_scopes) {
     test_exception_rollback<throwing_entry<17>>();
     test_exception_rollback<storage_failure>();
 #endif
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

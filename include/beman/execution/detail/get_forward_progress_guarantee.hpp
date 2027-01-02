@@ -10,7 +10,7 @@
 import std;
 #else
 #include <concepts>
-#include <cstddef>
+#include <cstdint>
 #endif
 #ifdef BEMAN_HAS_MODULES
 import beman.execution.detail.almost_scheduler;

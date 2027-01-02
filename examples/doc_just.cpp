@@ -17,7 +17,10 @@ namespace ex = beman::execution;
 using namespace std::string_literals;
 
 int main() {
-    auto result = ex::sync_wait(ex::just(17, "hello"s, true));
-    assert(result);
-    assert(*result == std::tuple(17, "hello"s, true));
+    BEMAN_EXECUTION_TRY {
+        auto result = ex::sync_wait(ex::just(17, "hello"s, true));
+        assert(result);
+        assert(*result == std::tuple(17, "hello"s, true));
+    }
+    BEMAN_EXECUTION_CATCH(...) {}
 }

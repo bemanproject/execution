@@ -303,7 +303,7 @@ auto test_inlinable_receiver() -> void {
     using nested_inlinable_state = test_std::connect_result_t<decltype(nested_sndr), inlinable_receiver>;
     static_assert(sizeof(normal_state) == sizeof(nested_normal_state));
     static_assert(sizeof(inlinable_state) == sizeof(nested_inlinable_state));
-    auto [result] = test_std::sync_wait(nested_sndr).value();
+    auto [result] = test_std::sync_wait(nested_sndr).value_or({0});
     ASSERT(result == 42);
 
     auto nested_4_sndr = test_std::just(67) | test_adaptor{} | test_adaptor{} | test_adaptor{} | test_adaptor{};
@@ -311,14 +311,17 @@ auto test_inlinable_receiver() -> void {
     using nested_4_inlinable_state = test_std::connect_result_t<decltype(nested_4_sndr), inlinable_receiver>;
     static_assert(sizeof(normal_state) == sizeof(nested_4_normal_state));
     static_assert(sizeof(inlinable_state) == sizeof(nested_4_inlinable_state));
-    auto [result1] = test_std::sync_wait(nested_4_sndr).value();
+    auto [result1] = test_std::sync_wait(nested_4_sndr).value_or({0});
     ASSERT(result1 == 67);
 }
 } // namespace
 
 TEST(exec_recv_concepts) {
-    test_valid_completion_for();
-    test_has_completions();
-    test_receiver_of();
-    test_inlinable_receiver();
+    BEMAN_EXECUTION_TRY {
+        test_valid_completion_for();
+        test_has_completions();
+        test_receiver_of();
+        test_inlinable_receiver();
+    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

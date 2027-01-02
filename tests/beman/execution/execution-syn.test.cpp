@@ -136,12 +136,10 @@ struct single_type_sender {
         completion_signatures<test_std::set_error_t(error), test_std::set_error_t(int), test_std::set_stopped_t()>;
     template <typename, typename... E>
     static consteval auto get_completion_signatures() {
-        if constexpr (sizeof...(E) == 0)
+        if constexpr (sizeof...(E) == 0 || (std::same_as<test_env, E> && ... && true))
             return test_signatures();
         else if constexpr ((std::same_as<test_std::env<>, E> && ... && true))
             return empty_signatures();
-        else if constexpr ((std::same_as<test_env, E> && ... && true))
-            return test_signatures();
         else if constexpr ((std::same_as<no_value_env, E> && ... && true))
             return no_value_signatures();
     }
@@ -257,9 +255,7 @@ struct sender_with_get {
 
     template <typename, typename... E>
     static consteval auto get_completion_signatures() {
-        if constexpr (sizeof...(E) == 0)
-            return empty_sigs();
-        else if constexpr ((std::same_as<test_std::env<>, E> && ... && true))
+        if constexpr (sizeof...(E) == 0 || (std::same_as<test_std::env<>, E> && ... && true))
             return empty_sigs();
         else if constexpr ((std::same_as<env, E> && ... && true))
             return env_sigs();
@@ -502,7 +498,7 @@ auto test_as_awaitable() -> void {
     static_assert(std::same_as<const test_std::as_awaitable_t, decltype(test_std::as_awaitable)>);
 
     await_completion_promise promise{};
-    auto                     awaitable{test_std::as_awaitable(await_completion_source_sender{}, promise)};
+    [[maybe_unused]] auto    awaitable{test_std::as_awaitable(await_completion_source_sender{}, promise)};
     static_assert(std::same_as<as_awaitable_awaiter, decltype(awaitable)>);
 }
 
@@ -512,8 +508,7 @@ auto test_exec_env() -> void {
 }
 
 auto test_dependent_sender_error() -> void {
-    static_assert(0 < sizeof(test_std::dependent_sender_error));
-    test_std::dependent_sender_error{};
+    [[maybe_unused]] test_std::dependent_sender_error name{};
     static_assert(std::is_base_of_v<std::exception, test_std::dependent_sender_error>);
 }
 

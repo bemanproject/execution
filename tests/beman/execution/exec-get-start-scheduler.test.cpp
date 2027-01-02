@@ -79,35 +79,40 @@ auto test_scheduler::schedule() const -> test_sched_sender { return {scheduler_i
 } // namespace
 
 TEST(exec_get_start_scheduler) {
-    static_assert(std::same_as<const test_std::get_start_scheduler_t, decltype(test_std::get_start_scheduler)>);
-    static_assert(test_std::forwarding_query(test_std::get_start_scheduler));
-    auto sched = test_std::get_start_scheduler(test_sched_env{42});
-    static_assert(noexcept(test_std::get_start_scheduler(test_sched_env{42})));
-    static_assert(::std::same_as<test_scheduler, decltype(sched)>);
-    ASSERT(sched == test_scheduler{43});
+    BEMAN_EXECUTION_TRY {
+        static_assert(std::same_as<const test_std::get_start_scheduler_t, decltype(test_std::get_start_scheduler)>);
+        static_assert(test_std::forwarding_query(test_std::get_start_scheduler));
+        auto sched = test_std::get_start_scheduler(test_sched_env{42});
+        static_assert(noexcept(test_std::get_start_scheduler(test_sched_env{42})));
+        static_assert(::std::same_as<test_scheduler, decltype(sched)>);
+        ASSERT(sched == test_scheduler{43});
 
-    {
-        test_scheduler sched{42};
-        auto sndr = test_std::schedule(sched) |
-                    test_std::let_value([]() noexcept { return test_std::read_env(test_std::get_start_scheduler); }) |
-                    test_std::then([](test_scheduler sched) noexcept { ASSERT(sched == test_scheduler{42}); });
-        test_std::sync_wait(std::move(sndr));
+        {
+            test_scheduler sched{42};
+            auto           sndr =
+                test_std::schedule(sched) |
+                test_std::let_value([]() noexcept { return test_std::read_env(test_std::get_start_scheduler); }) |
+                test_std::then([](test_scheduler sched) noexcept { ASSERT(sched == test_scheduler{42}); });
+            test_std::sync_wait(sndr);
+        }
+        {
+            test_std::sync_wait(
+                test_std::schedule(test_std::inline_scheduler{}) |
+                test_std::let_value([]() noexcept { return test_std::read_env(test_std::get_start_scheduler); }) |
+                test_std::then([](auto sched) noexcept {
+                    // `sched` is the scheduler of the run_loop inside sync_wait
+                    static_assert(
+                        std::same_as<decltype(sched), decltype(std::declval<test_std::run_loop>().get_scheduler())>);
+                }));
+        }
+        {
+            static_assert(test_std::scheduler<test_scheduler>);
+            auto sched = test_scheduler{114514};
+            auto [start_sched] =
+                test_std::sync_wait(test_std::starts_on(sched, test_std::read_env(test_std::get_start_scheduler)))
+                    .value_or({});
+            ASSERT(start_sched == sched);
+        }
     }
-    {
-        test_std::sync_wait(
-            test_std::schedule(test_std::inline_scheduler{}) |
-            test_std::let_value([]() noexcept { return test_std::read_env(test_std::get_start_scheduler); }) |
-            test_std::then([](auto sched) noexcept {
-                // `sched` is the scheduler of the run_loop inside sync_wait
-                static_assert(
-                    std::same_as<decltype(sched), decltype(std::declval<test_std::run_loop>().get_scheduler())>);
-            }));
-    }
-    {
-        static_assert(test_std::scheduler<test_scheduler>);
-        auto sched = test_scheduler{114514};
-        auto [start_sched] =
-            test_std::sync_wait(test_std::starts_on(sched, test_std::read_env(test_std::get_start_scheduler))).value();
-        ASSERT(start_sched == sched);
-    }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

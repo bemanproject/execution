@@ -99,14 +99,13 @@ struct as_awaitable_t {
             auto sndr = ::beman::execution::detail::transform_and_adapt_for_await_completion(
                 ::std::forward<Expr>(expr), promise);
             return ::std::move(sndr).as_awaitable(promise);
-        } else if constexpr (::beman::execution::detail::directly_awaitable<Expr, Promise>) {
+        } else if constexpr (::beman::execution::detail::directly_awaitable<Expr, Promise> ||
+                             !::beman::execution::detail::await_completion_sender<Expr, Promise>) {
             return (static_cast<void>(promise), ::std::forward<Expr>(expr));
-        } else if constexpr (::beman::execution::detail::await_completion_sender<Expr, Promise>) {
+        } else {
             auto sndr = ::beman::execution::detail::transform_and_adapt_for_await_completion(
                 ::std::forward<Expr>(expr), promise);
             return ::beman::execution::detail::sender_awaitable<decltype(sndr), Promise>{::std::move(sndr), promise};
-        } else {
-            return (static_cast<void>(promise), ::std::forward<Expr>(expr));
         }
     }
 };

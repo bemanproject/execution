@@ -225,6 +225,6 @@ TEST(exec_spawn) {
 
         test_spawn();
     } catch (...) {
-        ASSERT(nullptr == "Unexpected exception caught");
+        ASSERT_UNREACHABLE();
     }
 }

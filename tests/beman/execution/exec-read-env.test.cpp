@@ -112,14 +112,14 @@ auto test_read_env_attrs() -> void {
     auto               sndr = test_std::read_env(test_std::get_start_scheduler);
     auto          expected  = test_std::get_completion_scheduler<test_std::set_value_t>(test_std::get_env(sndr), env);
     test_receiver rcvr{expected, env};
-    auto          op = test_std::connect(sndr, std::move(rcvr));
+    auto               op = test_std::connect(sndr, rcvr);
     test_std::start(op);
     ASSERT(loop.get_scheduler() == expected);
 }
 
 auto test_read_env() -> void {
     static_assert(test_std::receiver<receiver>);
-    ASSERT(domain{} == test_std::get_domain(env{17}));
+    static_assert(domain{} == test_std::get_domain(env{17}));
     ASSERT(domain{} == test_std::get_domain(test_std::get_env(receiver{17, 0})));
     ASSERT(domain{17} == get_test_domain(env{17}));
     ASSERT(domain{17} == get_test_domain(test_std::get_env(receiver{17, 0})));
