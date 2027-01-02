@@ -119,9 +119,9 @@ struct allocator {
     explicit allocator(std::pmr::memory_resource* r) : resource(r) {}
     template <typename U>
     explicit allocator(const allocator<U>& other) : resource(other.resource) {}
-    T*   allocate(std::size_t n) { return static_cast<T*>(resource->allocate(n * sizeof(T))); }
-    void deallocate(T* p, std::size_t) noexcept { resource->deallocate(p, 0, alignof(T)); }
-    bool operator==(const allocator&) const noexcept = default;
+    T*       allocate(std::size_t n) { return static_cast<T*>(resource->allocate(n * sizeof(T))); }
+    void     deallocate(T* p, std::size_t) noexcept { resource->deallocate(p, 0, alignof(T)); }
+    bool     operator==(const allocator&) const noexcept = default;
     explicit operator std::pmr::memory_resource*() const noexcept { return resource; }
 };
 

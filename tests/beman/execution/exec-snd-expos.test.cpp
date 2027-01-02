@@ -1495,22 +1495,23 @@ auto test_allocator_aware_forward() -> void {
     }
 }
 
+struct connect_with_receiver {
+    using receiver_concept = test_std::receiver_tag;
+};
+
 template <typename Tag, bool Expect>
-auto test_basic_sender_conenct_with() -> void {
+auto test_basic_sender_connect_with() -> void {
     using sender = test_detail::basic_sender<Tag, int>;
-    struct receiver {
-        using receiver_concept = test_std::receiver_tag;
-    };
-    using type = typename receiver::receiver_concept;
+    using type   = typename connect_with_receiver::receiver_concept;
     static_assert(std::same_as<type, test_std::receiver_tag>);
     static_assert(test_std::sender<sender>);
-    static_assert(test_std::receiver<receiver>);
+    static_assert(test_std::receiver<connect_with_receiver>);
 
     static_assert(Expect == requires {
         { Tag::impls_for::connect };
     });
 
-    [[maybe_unused]] auto state{test_std::connect(sender{}, receiver{})};
+    [[maybe_unused]] auto state{test_std::connect(sender{}, connect_with_receiver{})};
     static_assert(Expect == std::same_as<decltype(state), typename Tag::state>);
 }
 
@@ -1528,8 +1529,8 @@ struct basic_sender_connect_custom_tag {
 };
 
 auto test_basic_sender_connect() -> void {
-    test_basic_sender_conenct_with<basic_sender_connect_default_tag, false>();
-    test_basic_sender_conenct_with<basic_sender_connect_custom_tag, true>();
+    test_basic_sender_connect_with<basic_sender_connect_default_tag, false>();
+    test_basic_sender_connect_with<basic_sender_connect_custom_tag, true>();
 }
 } // namespace
 
