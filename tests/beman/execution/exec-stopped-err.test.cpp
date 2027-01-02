@@ -30,7 +30,7 @@ auto test_stopped_as_error_signatures() -> void {
     test_std::sender auto sndr1 = test_std::just(42) | test_std::stopped_as_error(-1);
     using sigs_of_sndr1         = test_std::completion_signatures_of_t<decltype(sndr1), test_detail::sync_wait_env>;
     static_assert(std::same_as<sigs_of_sndr1, test_std::completion_signatures<test_std::set_value_t(int)>>);
-    auto [i] = test_std::sync_wait(sndr1).value_or({0});
+    auto [i] = test_std::sync_wait(sndr1).value_or(std::tuple<int>{0});
     ASSERT(i == 42);
 
     test_std::sender auto sndr2 = test_std::stopped_as_error(test::optional_sender<int>{}, 114514);
@@ -73,9 +73,9 @@ TEST(exec_stopped_as_error) {
     BEMAN_EXECUTION_TRY {
         test_stopped_as_error_signatures();
 #ifdef __cpp_exceptions
-    test_stopped_as_std_error_code();
+        test_stopped_as_std_error_code();
 #endif
-    test_stopped_as_error_attributes();
+        test_stopped_as_error_attributes();
     }
     BEMAN_EXECUTION_CATCH(...) { assert(nullptr == "unexpected exception"); }
 }

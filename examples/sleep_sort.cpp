@@ -40,7 +40,7 @@ auto main() -> int {
     BEMAN_EXECUTION_TRY {
         auto        tick = std::chrono::steady_clock::now();
         std::vector input{5, 10, 1, 3, 4, 2, 9, 11, 8, 6, 7, 3, 4};
-        auto [result] = ex::sync_wait(sleep_sort(input)).value_or({});
+        auto [result] = ex::sync_wait(sleep_sort(input)).value_or(std::tuple<std::vector<int>>{});
         auto tock     = std::chrono::steady_clock::now();
         std::println(
             "result = {}, take {}", result, std::chrono::duration_cast<std::chrono::milliseconds>(tock - tick));

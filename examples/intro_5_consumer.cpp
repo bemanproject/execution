@@ -24,7 +24,7 @@ import beman.execution.detail;
 namespace ex = ::beman::execution;
 using namespace std::string_literals;
 
-namespace {
+// namespace {
 template <typename T, typename E>
 struct expected {
     std::variant<std::monostate, T, E> value_or_error{};
@@ -141,7 +141,7 @@ struct expected_to_channel_t {
     auto operator()() const { return ex::detail::make_sender_adaptor(*this); }
 };
 inline constexpr expected_to_channel_t expected_to_channel{};
-} // namespace
+//} // namespace
 
 int main() {
     ex::sync_wait(ex::just(expected<success, failure>(success::one)) | expected_to_channel() |

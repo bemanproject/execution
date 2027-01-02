@@ -217,8 +217,8 @@ add_value(Sender) -> add_value<Sender>;
 
 template <typename Result, test_std::sender... Sender>
 auto test_when_all_results(Result&& res, Sender&&... sender) -> void {
-    auto [result]{
-        test_std::sync_wait(test_sender(test_std::when_all(std::forward<Sender>(sender)...), res)).value_or(false)};
+    auto [result]{test_std::sync_wait(test_sender(test_std::when_all(std::forward<Sender>(sender)...), res))
+                      .value_or(std::tuple<bool>{false})};
     ASSERT(result);
 }
 
@@ -737,11 +737,11 @@ TEST(exec_when_all) {
         test_when_all_exception_signatures();
         test_when_all_env_forwarding();
 
-    test_when_all_attributes();
+        test_when_all_attributes();
 
-    test::lifetime(test_std::when_all(test_std::just(42),
-                                      std::invoke([]() -> test_std::task<> { co_await test_std::just_stopped(); })));
-    test::lifetime([](const auto& sched) { return test_std::when_all(test_std::schedule(sched)); });
+        test::lifetime(test_std::when_all(
+            test_std::just(42), std::invoke([]() -> test_std::task<> { co_await test_std::just_stopped(); })));
+        test::lifetime([](const auto& sched) { return test_std::when_all(test_std::schedule(sched)); });
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

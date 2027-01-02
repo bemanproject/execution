@@ -41,14 +41,14 @@ auto test_stopped_as_optional() -> void {
     using sigs_of_sndr1         = test_std::completion_signatures_of_t<decltype(sndr1), test_detail::sync_wait_env>;
     static_assert(
         std::same_as<sigs_of_sndr1, test_std::completion_signatures<test_std::set_value_t(std::optional<int>)>>);
-    auto [i] = test_std::sync_wait(sndr1).value_or({});
+    auto [i] = test_std::sync_wait(sndr1).value_or(std::tuple<std::optional<int>>{});
     ASSERT(i == 42);
 
     test_std::sender auto sndr2 = test_std::stopped_as_optional(test::optional_sender<int>{});
     using sigs_of_sndr2 = test_std::completion_signatures_of_t<decltype(sndr2), test_std::detail::sync_wait_env>;
     static_assert(
         std::same_as<sigs_of_sndr2, test_std::completion_signatures<test_std::set_value_t(std::optional<int>)>>);
-    auto [opt] = test_std::sync_wait(sndr2).value_or({});
+    auto [opt] = test_std::sync_wait(sndr2).value_or(std::tuple<std::optional<int>>{std::optional<int>{0}});
     ASSERT(!opt.has_value());
 }
 

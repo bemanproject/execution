@@ -110,7 +110,7 @@ TEST(exec_get_start_scheduler) {
             auto sched = test_scheduler{114514};
             auto [start_sched] =
                 test_std::sync_wait(test_std::starts_on(sched, test_std::read_env(test_std::get_start_scheduler)))
-                    .value_or({});
+                    .value_or(std::tuple<test_scheduler>{});
             ASSERT(start_sched == sched);
         }
     }

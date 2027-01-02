@@ -104,7 +104,7 @@ auto test_let_value() {
                                          }
                                          return test_std::just(std::move(v));
                                      }))
-                     .value_or({});
+                     .value_or(std::tuple<std::vector<int>>{});
     ASSERT((vec == std::vector{2, 4, 6}));
 }
 

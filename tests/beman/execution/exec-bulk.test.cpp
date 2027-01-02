@@ -92,7 +92,8 @@ auto test_bulk_predecessor_result() {
                         ASSERT(ptr && *ptr == 114);
                         ASSERT(i == 0);
                      });
-        auto [ptr] = test_std::sync_wait(std::move(sndr)).value_or({std::unique_ptr<int>()});
+        auto [ptr] =
+            test_std::sync_wait(std::move(sndr)).value_or(std::tuple<std::unique_ptr<int>>{std::unique_ptr<int>()});
         ASSERT(ptr && *ptr == 114);
     }
     {
@@ -101,7 +102,8 @@ auto test_bulk_predecessor_result() {
                         ASSERT(ptr && *ptr == 514);
                         ASSERT(i == 0 && j == 1);
                      });
-        auto [ptr] = test_std::sync_wait(std::move(sndr)).value_or({std::unique_ptr<int>()});
+        auto [ptr] =
+            test_std::sync_wait(std::move(sndr)).value_or(std::tuple<std::unique_ptr<int>>{std::unique_ptr<int>()});
         ASSERT(ptr && *ptr == 514);
     }
     {
@@ -110,7 +112,8 @@ auto test_bulk_predecessor_result() {
                         ASSERT(ptr && *ptr == 114);
                         ASSERT(i == 0);
                      });
-        auto [ptr] = test_std::sync_wait(std::move(sndr)).value_or({std::unique_ptr<int>()});
+        auto [ptr] =
+            test_std::sync_wait(std::move(sndr)).value_or(std::tuple<std::unique_ptr<int>>{std::unique_ptr<int>()});
         ASSERT(ptr && *ptr == 114);
     }
     {
@@ -118,7 +121,7 @@ auto test_bulk_predecessor_result() {
             test_std::sync_wait(
                 test_std::just(std::vector{1, 2, 3, 4}) |
                 test_std::bulk(test_std::par, 4uz, [](std::size_t i, std::vector<int>& vec) noexcept { vec[i] *= 2; }))
-                .value_or({std::vector<int>()});
+                .value_or(std::tuple<std::vector<int>>{std::vector<int>()});
         ASSERT((vec == std::vector{2, 4, 6, 8}));
     }
 }

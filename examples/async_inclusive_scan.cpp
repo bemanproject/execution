@@ -66,7 +66,8 @@ auto main() -> int {
         std::vector<int>       output(input.size());
         std::iota(input.begin(), input.end(), 1); // NOLINT
         [[maybe_unused]] auto _ =
-            ex::sync_wait(async_inclusive_scan(scheduler, 4, input.begin(), input.end(), output.begin())).value_or({});
+            ex::sync_wait(async_inclusive_scan(scheduler, 4, input.begin(), input.end(), output.begin()))
+                .value_or(std::tuple<std::ranges::iterator_t<std::vector<int>>>{});
         std::println("{}", output);
     }
     BEMAN_EXECUTION_CATCH(...) {}

@@ -28,13 +28,13 @@ auto test_unstoppable() -> void {
     auto [result1] =
         test_std::sync_wait(
             test_std::write_env(sender, test_std::env{test_std::prop{test_std::get_stop_token, source.get_token()}}))
-            .value_or({});
+            .value_or(std::tuple<bool>{});
     ASSERT(result1 == false);
     auto [result2] =
         test_std::sync_wait(
             test_std::write_env(test_std::unstoppable(sender),
                                 test_std::env{test_std::prop{test_std::get_stop_token, source.get_token()}}))
-            .value_or({});
+            .value_or(std::tuple<bool>{});
     ASSERT(result2 == true);
 }
 

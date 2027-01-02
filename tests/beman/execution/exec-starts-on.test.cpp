@@ -111,7 +111,7 @@ auto test_starts_on_completions() {
 auto test_starts_on_start_scheduler() {
     auto [sched] =
         test_std::sync_wait(test_std::starts_on(scheduler{}, test_std::read_env(test_std::get_start_scheduler)))
-            .value_or({});
+            .value_or(std::tuple<scheduler>{});
     static_assert(std::same_as<decltype(sched), scheduler>);
 }
 

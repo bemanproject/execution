@@ -220,7 +220,7 @@ struct counting_resource : std::pmr::memory_resource {
     std::size_t count{};
 
   private:
-    auto        do_allocate(std::size_t size, std::size_t) -> void* override {
+    auto do_allocate(std::size_t size, std::size_t) -> void* override {
         ++this->count;
         return operator new(size);
     }
@@ -338,8 +338,8 @@ auto test_remapped_completion_attributes() -> void {
     auto unchanged   = child | test_std::then([](int i) noexcept { return i; });
     auto throwing    = child | test_std::then([](int i) { return i; });
     auto optional    = child | test_std::stopped_as_optional;
-    test::use(mixed_value, mixed_error, unchanged, throwing, optional);
     auto empty_env   = test_std::env{};
+    test::use(mixed_value, mixed_error, unchanged, throwing, optional);
     static_assert(!has_completion_scheduler<test_std::set_value_t, decltype(mixed_value), decltype(empty_env)>);
     static_assert(!has_completion_scheduler<test_std::set_error_t, decltype(mixed_error), decltype(empty_env)>);
     static_assert(std::same_as<decltype(test_std::get_completion_domain<test_std::set_value_t>(
@@ -392,8 +392,8 @@ auto test_optional_construction_error_origin() -> void {
     auto               copy_child =
         attribute_sender<const potentially_throwing_copy&>{value_scheduler, error_scheduler, value_scheduler};
     auto move_child = attribute_sender<potentially_throwing_copy>{value_scheduler, error_scheduler, value_scheduler};
-    [[maybe_unused]] auto copy       = copy_child | test_std::stopped_as_optional;
-    auto move       = move_child | test_std::stopped_as_optional;
+    [[maybe_unused]] auto copy = copy_child | test_std::stopped_as_optional;
+    auto                  move = move_child | test_std::stopped_as_optional;
 
     static_assert(!has_completion_scheduler<test_std::set_error_t, decltype(copy), decltype(env)>);
     static_assert(

@@ -396,8 +396,8 @@ TEST(exec_task_scheduler) {
         test_task_scheduler_stops_before_scheduling();
         test_task_scheduler_destroy_without_start();
 #ifdef __cpp_exceptions
-    test_task_scheduler_schedule_sender_connect_failed();
-    test_task_scheduler_schedule_op_state_allocation_failed();
+        test_task_scheduler_schedule_sender_connect_failed();
+        test_task_scheduler_schedule_op_state_allocation_failed();
 #endif
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }

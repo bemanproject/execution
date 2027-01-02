@@ -390,7 +390,7 @@ auto test_task_starts_on_own_scheduler(std::thread::id pool_thread) -> void {
     };
 
     // connected to a receiver
-    auto [connected] = test_std::sync_wait(child()).value_or({false});
+    auto [connected] = test_std::sync_wait(child()).value_or(std::tuple<bool>{false});
     ASSERT(connected);
 
     // awaited by a task with another scheduler
@@ -400,12 +400,12 @@ auto test_task_starts_on_own_scheduler(std::thread::id pool_thread) -> void {
         ASSERT(std::this_thread::get_id() == id); // back on the parent's scheduler
         co_return result;
     };
-    auto [awaited_by_sender] = test_std::sync_wait(parent()).value_or({false});
+    auto [awaited_by_sender] = test_std::sync_wait(parent()).value_or(std::tuple<bool>{false});
     ASSERT(awaited_by_sender);
 
     // awaited directly, i.e. without affine
     auto inline_parent        = []() -> test_std::task<bool, no_affinity> { co_return co_await child(); };
-    auto [awaited_by_awaiter] = test_std::sync_wait(inline_parent()).value_or({false});
+    auto [awaited_by_awaiter] = test_std::sync_wait(inline_parent()).value_or(std::tuple<bool>{false});
     ASSERT(awaited_by_awaiter);
 }
 
@@ -416,7 +416,7 @@ auto test_task_start_scheduling() -> void {
 
     auto [pool_thread] = test_std::sync_wait(test_std::schedule(pool.get_scheduler()) |
                                              test_std::then([] { return std::this_thread::get_id(); }))
-                             .value_or({});
+                             .value_or(std::tuple<std::thread::id>{});
     ASSERT(pool_thread != std::this_thread::get_id());
 
     test_task_starts_on_own_scheduler<false>(pool_thread);
@@ -533,11 +533,11 @@ auto test_task_propagates_stop_token() -> void {
         auto [value] =
             test_std::sync_wait(stop_token_task() |
                                 test_std::write_env(test_std::prop{test_std::get_stop_token, source.get_token()}))
-                .value_or({});
+                .value_or(std::tuple<bool>{});
         ASSERT(value);
     }
     {
-        auto [value] = test_std::sync_wait(stop_token_task()).value_or({});
+        auto [value] = test_std::sync_wait(stop_token_task()).value_or(std::tuple<bool>{});
         ASSERT(!value);
     }
 }
@@ -585,7 +585,8 @@ struct test_env {
 
 auto test_task_env() -> void {
     static auto tsk = []() -> test_std::task<int, test_env> { co_return co_await test_std::read_env(test_query); };
-    auto [result]   = test_std::sync_wait(tsk() | test_std::write_env(test_std::prop{test_query, 67})).value_or({});
+    auto [result] =
+        test_std::sync_wait(tsk() | test_std::write_env(test_std::prop{test_query, 67})).value_or(std::tuple<int>{});
     ASSERT(result == 67);
 }
 
@@ -609,7 +610,7 @@ auto test_lvalue_reference() -> void {
         auto [rw]              = test_std::sync_wait(tsk() | test_std::then([](int& i) noexcept {
                                             return std::ref(i); // Avoid decay-copying
                                                      }))
-                                     .value_or({dummy_int});
+                                     .value_or(std::tuple<int&>{dummy_int});
         static_assert(std::same_as<decltype(rw), std::reference_wrapper<int>>);
         ASSERT(rw == 67);
         ASSERT(&rw.get() == &lvalue_int);
@@ -621,7 +622,7 @@ auto test_lvalue_reference() -> void {
         auto [rw]               = test_std::sync_wait(tsk() | test_std::then([](std::unique_ptr<int>& p) noexcept {
                                             return std::ref(p); // Avoid decay-copying
                                                       }))
-                                      .value_or({dummy_uptr});
+                                      .value_or(std::tuple<std::unique_ptr<int>&>{dummy_uptr});
         static_assert(std::same_as<decltype(rw), std::reference_wrapper<std::unique_ptr<int>>>);
         ASSERT(rw.get() == lvalue_uptr);
         ASSERT(&rw.get() == &lvalue_uptr);
