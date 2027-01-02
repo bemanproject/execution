@@ -16,6 +16,7 @@ import beman.execution;
 #include <beman/execution.hpp>
 #endif
 
+// NOLINTBEGIN(misc-use-internal-linkage)
 // namespace {
 struct noop {
     explicit noop(const auto&...) noexcept {}
@@ -82,6 +83,7 @@ struct no_affinity {
 
 auto nested() -> test_std::task<void, no_affinity> { co_await test_dangling_stop_token(); }
 //} // namespace
+// NOLINTEND(misc-use-internal-linkage)
 
 TEST(issue_370) {
     BEMAN_EXECUTION_TRY {

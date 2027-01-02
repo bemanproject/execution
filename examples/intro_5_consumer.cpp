@@ -24,6 +24,7 @@ import beman.execution.detail;
 namespace ex = ::beman::execution;
 using namespace std::string_literals;
 
+// NOLINTBEGIN(misc-use-internal-linkage)
 // namespace {
 template <typename T, typename E>
 struct expected {
@@ -142,6 +143,7 @@ struct expected_to_channel_t {
 };
 inline constexpr expected_to_channel_t expected_to_channel{};
 //} // namespace
+// NOLINTEND(misc-use-internal-linkage)
 
 int main() {
     ex::sync_wait(ex::just(expected<success, failure>(success::one)) | expected_to_channel() |
