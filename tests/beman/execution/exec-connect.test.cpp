@@ -526,7 +526,7 @@ TEST(exec_connect) {
         test_connect_with_awaiter();
         test_connect_noexcept();
 #ifdef __cpp_exceptions
-    test_connect_exception_propagation();
+        test_connect_exception_propagation();
 #endif
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }

@@ -627,11 +627,11 @@ TEST(exec_enter_scopes) {
         test_invalid_scopes();
         test_reference_error();
 #ifdef __cpp_exceptions
-    test_throwing_scope_move();
-    test_throwing_scope_copy();
-    test_connect_signatures();
-    test_connect_failure();
-    test_exception_rollback();
+        test_throwing_scope_move();
+        test_throwing_scope_copy();
+        test_connect_signatures();
+        test_connect_failure();
+        test_exception_rollback();
 #endif
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }

@@ -124,7 +124,7 @@ auto test_store_with_complex_signatures() -> void {
     storage_t sut;
     bool      executed{false};
     // NOLINTBEGIN(performance-unnecessary-value-param)
-    auto      recv = func_receiver{[&](auto tag, auto... args) noexcept {
+    auto recv = func_receiver{[&](auto tag, auto... args) noexcept {
         ASSERT((std::same_as<decltype(tag), test_std::set_value_t>));
         if constexpr (std::is_same_v<std::tuple<decltype(args)...>, std::tuple<double, double, double>>) {
             auto [x, y, z] = std::forward_as_tuple(args...);
@@ -180,7 +180,7 @@ auto test_throw_on_move_when_storing() -> void {
     storage_t sut;
     bool      executed{false};
     // NOLINTBEGIN(performance-unnecessary-value-param)
-    auto      recv = func_receiver{[&](auto tag, auto data) noexcept {
+    auto recv = func_receiver{[&](auto tag, auto data) noexcept {
         ASSERT((std::same_as<decltype(tag), test_std::set_error_t>));
         if constexpr (std::is_same_v<std::remove_cvref_t<decltype(data)>, std::exception_ptr>) {
             try {
@@ -213,7 +213,7 @@ auto test_throw_on_move_when_completing() -> void {
     storage_t sut;
     bool      executed{false};
     // NOLINTBEGIN(performance-unnecessary-value-param)
-    auto      recv = func_receiver{[&](auto tag, auto data) noexcept {
+    auto recv = func_receiver{[&](auto tag, auto data) noexcept {
         ASSERT((std::same_as<decltype(tag), test_std::set_error_t>));
         if constexpr (std::is_same_v<std::remove_cvref_t<decltype(data)>, std::exception_ptr>) {
             try {

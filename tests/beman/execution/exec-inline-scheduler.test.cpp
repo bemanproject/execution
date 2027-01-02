@@ -146,7 +146,7 @@ auto test_connect_and_start() {
 }
 
 auto test_sender_env_is_inline_attrs() {
-    auto sndr  = test_std::schedule(test_std::inline_scheduler{});
+    auto                  sndr  = test_std::schedule(test_std::inline_scheduler{});
     [[maybe_unused]] auto attrs = test_std::get_env(sndr);
     static_assert(std::same_as<decltype(attrs), test_detail::inline_attrs<test_std::set_value_t>>);
 

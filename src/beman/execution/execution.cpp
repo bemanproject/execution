@@ -5,4 +5,4 @@
 namespace beman::execution {
 extern int version;
 int        version{030};
-}
+} // namespace beman::execution

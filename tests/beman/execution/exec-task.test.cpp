@@ -638,16 +638,16 @@ TEST(exec_task) {
         test_task_start_scheduling();
         test_task_stopped_completion();
 #ifdef __cpp_exceptions
-    test_task_errors();
-    test_task_connect_failed();
+        test_task_errors();
+        test_task_connect_failed();
 #endif
-    test_task_uses_pmr_allocator_arg();
-    test_task_allocator_arg_unrelated_to_allocator_type();
-    test_task_propagates_stop_token();
-    test_task_env();
-    test_error_convertible();
-    test_lifetimes();
-    test_lvalue_reference();
+        test_task_uses_pmr_allocator_arg();
+        test_task_allocator_arg_unrelated_to_allocator_type();
+        test_task_propagates_stop_token();
+        test_task_env();
+        test_error_convertible();
+        test_lifetimes();
+        test_lvalue_reference();
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

@@ -210,7 +210,7 @@ auto test_spawn() {
 } // namespace
 
 TEST(exec_spawn) {
-    try {
+    BEMAN_EXECUTION_TRY {
         static_assert(std::same_as<decltype(test_std::spawn), const test_std::spawn_t>);
         test_overload<true>(sender<true>{}, token<true>{}, env{});
         test_overload<false>(sender<false>{}, token<true>{}, env{});
@@ -224,7 +224,6 @@ TEST(exec_spawn) {
         test_spawn_state(std::allocator<void>{}, token<true>{}, sender<true>{});
 
         test_spawn();
-    } catch (...) {
-        ASSERT_UNREACHABLE();
     }
+    BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

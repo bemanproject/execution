@@ -174,7 +174,7 @@ auto test_just_attrs() -> void {
 
         test::thread_pool::scheduler sch;
     };
-    test_env env{pool.get_scheduler()};
+    test_env              env{pool.get_scheduler()};
     [[maybe_unused]] auto domain1 =
         test_std::get_completion_domain<test_std::set_value_t>(test_std::get_env(test_std::just()), env);
     [[maybe_unused]] auto domain2 =
@@ -210,7 +210,7 @@ struct counting_resource : std::pmr::memory_resource {
     std::size_t count{};
 
   private:
-    auto        do_allocate(std::size_t size, std::size_t) -> void* override {
+    auto do_allocate(std::size_t size, std::size_t) -> void* override {
         ++this->count;
         return operator new(size);
     }

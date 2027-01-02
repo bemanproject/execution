@@ -149,7 +149,7 @@ auto test_basic_closure_validity() -> void {
 }
 
 auto test_basic_pipe_syntax() -> void {
-    auto sndr    = test_std::just(1);
+    auto                  sndr    = test_std::just(1);
     [[maybe_unused]] auto adapted = sndr | wrapping_closure{};
     static_assert(std::same_as<decltype(adapted), wrapping_sender<decltype(sndr)>>);
 }
@@ -163,7 +163,7 @@ auto test_composition_syntax() -> void {
     static_assert(test_detail::is_sender_adaptor_closure<decltype(composed)>);
 
     // snd | composed
-    auto sndr    = test_std::just(1);
+    auto                  sndr    = test_std::just(1);
     [[maybe_unused]] auto adapted = sndr | composed;
 
     // should be wrapped twice: wrapper<wrapper<just>>
@@ -185,8 +185,8 @@ auto test_associativity() -> void {
 
 auto test_pipe_equivalence() -> void {
     [[maybe_unused]] auto sndr = test_std::just(1);
-    using left_t = decltype(wrapping_closure{}(sndr));
-    using pipe_t = decltype(sndr | wrapping_closure{});
+    using left_t               = decltype(wrapping_closure{}(sndr));
+    using pipe_t               = decltype(sndr | wrapping_closure{});
     static_assert(std::same_as<left_t, pipe_t>);
 }
 
@@ -194,7 +194,7 @@ auto test_partial_application() -> void {
     auto closure = adaptor_cpo{}(1995);
     static_assert(test_detail::is_sender_adaptor_closure<decltype(closure)>);
 
-    auto sndr   = test_std::just(1);
+    auto                  sndr   = test_std::just(1);
     [[maybe_unused]] auto direct = closure(sndr);
     [[maybe_unused]] auto piped  = sndr | closure;
     static_assert(std::same_as<decltype(direct), decltype(piped)>);
@@ -220,7 +220,7 @@ auto test_composed_call_pattern() -> void {
     auto sndr = test_std::just(1);
 
     // composed(sndr) should wrap twice: wrapping_sender<wrapping_sender<sndr>>
-    auto composed = wrapping_closure{} | wrapping_closure{};
+    auto                  composed = wrapping_closure{} | wrapping_closure{};
     [[maybe_unused]] auto result   = composed(sndr);
 
     using inner_t    = wrapping_sender<std::decay_t<decltype(sndr)>>;
@@ -228,10 +228,10 @@ auto test_composed_call_pattern() -> void {
     static_assert(std::same_as<decltype(result), expected_t>);
 
     // multi-level: c(b(a(arg)))
-    auto abc             = wrapping_closure{} | wrapping_closure{} | wrapping_closure{};
-    [[maybe_unused]] auto result_abc      = sndr | abc;
-    using middle_t       = wrapping_sender<inner_t>;
-    using expected_abc_t = wrapping_sender<middle_t>;
+    auto                  abc        = wrapping_closure{} | wrapping_closure{} | wrapping_closure{};
+    [[maybe_unused]] auto result_abc = sndr | abc;
+    using middle_t                   = wrapping_sender<inner_t>;
+    using expected_abc_t             = wrapping_sender<middle_t>;
     static_assert(std::same_as<decltype(result_abc), expected_abc_t>);
 }
 

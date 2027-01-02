@@ -330,10 +330,10 @@ struct failing_work {
 /// Copying the lvalue into the data is non-throwing, but moving that data into the sender can throw.
 auto test_within_construction_failure() -> void {
     // Arrange
-    auto                              scope  = empty_scope();
-    auto                              simple = test_std::just();
+    auto scope  = empty_scope();
+    auto simple = test_std::just();
     test::use(simple);
-    bool                              fail   = true;
+    bool                              fail = true;
     failing_work<setup_failure::move> work{fail};
 
     // Act & assert
@@ -367,13 +367,13 @@ using failing_scope = test::scopes::throwing_entry<setup_failure::connect>;
 /// Initial connection is non-throwing only if both connecting the scope and storing the work sender are.
 auto test_initial_connect_noexcept() -> void {
     // Arrange
-    bool               fail          = false;
-    auto               simple        = test_std::within(empty_scope(), test_std::just());
-    auto               scope_failure = test_std::within(failing_scope{}, test_std::just());
-    auto               move_failure  = test_std::within(empty_scope(), failing_work<setup_failure::move>{fail});
-    auto               later_failure = test_std::within(empty_scope(), failing_work<setup_failure::connect>{fail});
+    bool fail          = false;
+    auto simple        = test_std::within(empty_scope(), test_std::just());
+    auto scope_failure = test_std::within(failing_scope{}, test_std::just());
+    auto move_failure  = test_std::within(empty_scope(), failing_work<setup_failure::move>{fail});
+    auto later_failure = test_std::within(empty_scope(), failing_work<setup_failure::connect>{fail});
     test::use(simple, scope_failure, move_failure, later_failure);
-    int                exits         = 0;
+    int                exits = 0;
     std::exception_ptr error;
 
     // Act & assert
@@ -637,16 +637,16 @@ TEST(exec_within) {
         test_work_completes_with_error();
         test_work_completes_with_stopped();
 #ifdef __cpp_exceptions
-    test_work_storage_failure<storage_failure::store_result>();
-    test_work_storage_failure<storage_failure::move_into_exit_state>();
-    test_within_construction_failure();
-    test_initial_connect_noexcept();
-    test_initial_connect_failure();
-    test_scope_enter_completes_with_error();
-    test_work_setup_failure<setup_failure::move>();
-    test_work_setup_failure<setup_failure::connect>();
+        test_work_storage_failure<storage_failure::store_result>();
+        test_work_storage_failure<storage_failure::move_into_exit_state>();
+        test_within_construction_failure();
+        test_initial_connect_noexcept();
+        test_initial_connect_failure();
+        test_scope_enter_completes_with_error();
+        test_work_setup_failure<setup_failure::move>();
+        test_work_setup_failure<setup_failure::connect>();
 #endif
-    test_scope_enter_completes_with_stopped();
+        test_scope_enter_completes_with_stopped();
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
 }

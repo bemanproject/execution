@@ -503,12 +503,12 @@ TEST(exec_nest_scopes) {
         test_noncopyable_error_reference();
         test_environment();
 #ifdef __cpp_exceptions
-    test_throwing_scope_move();
-    test_throwing_scope_copy();
-    test_connect_signatures();
-    test_initial_connect_failure();
-    test_exception_rollback<throwing_entry<17>>();
-    test_exception_rollback<storage_failure>();
+        test_throwing_scope_move();
+        test_throwing_scope_copy();
+        test_connect_signatures();
+        test_initial_connect_failure();
+        test_exception_rollback<throwing_entry<17>>();
+        test_exception_rollback<storage_failure>();
 #endif
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }

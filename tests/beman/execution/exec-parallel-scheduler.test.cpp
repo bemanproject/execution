@@ -355,7 +355,7 @@ TEST(exec_parallel_scheduler) {
         test_parallel_scheduler_schedule();
         test_parallel_bulk_completion_attributes();
 #ifdef __cpp_exceptions
-    test_parallel_scheduler_exception_propagation();
+        test_parallel_scheduler_exception_propagation();
 #endif
     }
     BEMAN_EXECUTION_CATCH(...) { ASSERT_UNREACHABLE(); }
